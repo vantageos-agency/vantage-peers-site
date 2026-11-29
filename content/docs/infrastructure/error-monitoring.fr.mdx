@@ -1,32 +1,55 @@
 ---
 title: Monitoring d'erreurs
-description: Détection proactive d'erreurs sur les déploiements Convex avec création automatique d'issues GitHub.
+description: Détection proactive d'erreurs sur les déploiements Convex avec création automatique d'issues GitHub, limitées à la forme de l'erreur.
 ---
 
 # Monitoring d'erreurs
 
 VantagePeers surveille proactivement vos déploiements Convex pour détecter les erreurs. Quand une erreur est détectée, une issue GitHub est automatiquement créée et le Protocole de Résolution d'Issues prend le relais.
 
-## Fonctionnement
+## Où cela s'exécute
 
-Un cron job s'exécute toutes les 5 minutes, interrogeant les logs d'erreurs de chaque déploiement surveillé via l'API REST Convex. Les nouvelles erreurs sont dédupliquées par nom de fonction + message d'erreur, et les erreurs uniques déclenchent la création automatique d'issues GitHub.
+La lecture des logs et la création des issues GitHub s'exécutent dans un petit processus planifié **hors** du déploiement backend, toutes les 5 minutes. Le backend ne garde que la comptabilité : enregistrements d'erreurs, curseur de lecture, seuils et déduplication. Ce n'est plus un cron du backend, et aucune clé de déploiement ni aucun token GitHub n'est stocké dans l'environnement du déploiement.
+
+- **VantagePeers Cloud** : l'équipe VantagePeers exécute ce processus pour vous. Rien à installer.
+- **Self-host** : vous l'exécutez vous-même. Voir [L'exécuter vous-même (Self-host)](#lexécuter-vous-même-self-host).
 
 ```
-Cron (toutes les 5 min)
+Processus planifié (toutes les 5 min)
        |
        v
-Interroger les logs d'erreurs de chaque déploiement
+Lire le flux de logs du déploiement
        |
        v
-Nouvelle erreur détectée ? ──Non──> Ignorer (dédup par hash)
+Backend : regrouper, filtrer, appliquer les seuils, dédupliquer
+       |
+       v
+Nouvelle erreur au-dessus du seuil ? ──Non──> Ignorer (dédup par hash)
        |
       Oui
        v
-Créer une issue GitHub avec la stack trace
+Créer une issue GitHub limitée à la forme de l'erreur
        |
        v
 Le webhook IRP se déclenche (auto-commentaire + mission 14 tâches)
 ```
+
+## Identifiants
+
+Le processus a besoin de deux identifiants :
+
+- une **clé de déploiement**, utilisée uniquement pour lire le flux de logs de ce déploiement ;
+- un **token GitHub**, utilisé uniquement pour créer des issues et les commenter.
+
+Les deux sont lus **par leur nom** dans un gestionnaire de secrets au démarrage et n'existent que dans l'environnement de ce processus. Ils ne sont jamais stockés dans l'environnement du déploiement, jamais affichés, jamais écrits dans un fichier ni dans un log. La clé de déploiement n'est envoyée qu'à l'hôte de son propre déploiement (une adresse HTTPS `*.convex.cloud`). Si un identifiant manque, l'exécution s'arrête avec un code d'échec nommé et n'émet aucune requête.
+
+## Ce que contient une issue publique
+
+Les issues sont créées sur le dépôt que vous configurez, qui peut être public : elles ne contiennent donc que la **forme** de l'erreur.
+
+Publié : le ou les noms de fonction, la classe d'erreur (et un code d'erreur connu tel que `RBAC_DENIED`), le nom du déploiement, les dates de première et dernière occurrence, le nombre d'occurrences, et le `fichier:ligne` du dépôt où l'erreur est levée.
+
+Jamais publié : le texte du message d'erreur, les échos d'arguments ou de valeurs, le contenu des lignes de données, les identifiants, les lignes de message des stack traces, les emails, ni aucune donnée client. Ce détail reste dans l'enregistrement d'erreur privé de votre backend.
 
 ## Ajouter un déploiement
 
@@ -43,11 +66,48 @@ Enregistrez un déploiement à surveiller via MCP :
 }
 ```
 
-Puis définissez la clé de déploiement comme variable d'environnement Convex :
+L'enregistrement ne stocke que de la configuration (URL, dépôt, orchestrateur assigné et un libellé pour la clé). Le champ `deployKeyEnvVar` est un nom, pas une valeur : ne définissez pas la clé de déploiement comme variable d'environnement Convex. La clé est fournie au processus planifié par votre gestionnaire de secrets (voir ci-dessous).
 
-```bash
-npx convex env set DEPLOY_KEY_MYREELDREAM=your-admin-deploy-key
+## L'exécuter vous-même (Self-host)
+
+En Self-host, vous exécutez le processus planifié. Le dépôt fournit un script, `scripts/error-monitor-host-poll.mjs`, qui effectue une lecture par exécution.
+
+1. Récupérez l'identifiant de ligne de votre déploiement enregistré (son `_id` dans la table des déploiements surveillés). C'est de la configuration, pas un identifiant secret. Marquez la ligne inactive pour que la lecture interne au backend ne surveille pas le même déploiement une seconde fois.
+2. Lancez le script sous votre propre gestionnaire de secrets, qui doit injecter deux variables d'environnement dans le processus :
+
+   | Variable | Usage |
+   |----------|-------|
+   | `CONVEX_DEPLOY_KEY_PROD_VP` | Lire le flux de logs du déploiement |
+   | `GITHUB_TOKEN` | Créer des issues et les commenter |
+
+   ```bash
+   <votre-gestionnaire-de-secrets> run -- node scripts/error-monitor-host-poll.mjs --row-id <id de ligne>
+   ```
+
+   Ne passez que l'identifiant de ligne en argument. Ne mettez jamais un identifiant secret sur la ligne de commande.
+3. Planifiez-le toutes les 5 minutes. Un modèle de timer utilisateur systemd (`scripts/systemd/error-monitor-host-poll.service` et `.timer`) est fourni dans le dépôt ; une entrée cron convient aussi.
+
+### Comment savoir que ça fonctionne
+
+Chaque exécution affiche une ligne de synthèse avec des compteurs :
+
 ```
+error-monitor-host-poll ok=1 entries=N candidates=N filed=N commented=N unfiled=N unlinked=N failures=N
+```
+
+Le code de sortie est `0` pour une exécution propre et `1` en cas d'échec. Un échec affiche `FAILURE code=<CODE>` sur stderr et, si le backend répond, y est aussi enregistré. Codes courants :
+
+| Code | Signification |
+|------|---------------|
+| `ARGS_INVALID` | L'identifiant de ligne est absent ou mal formé |
+| `DEPLOY_KEY_MISSING` | La variable de la clé de déploiement n'est pas définie (aucune requête émise) |
+| `GITHUB_TOKEN_MISSING` | La variable du token GitHub n'est pas définie (aucune requête émise) |
+| `DEPLOYMENT_NOT_FOUND` | Aucun déploiement enregistré ne correspond à l'identifiant de ligne |
+| `DEPLOYMENT_URL_REFUSED` | L'URL de la ligne n'est pas une adresse HTTPS `*.convex.cloud` : la clé n'est pas envoyée |
+| `LOG_FETCH_HTTP_<status>` | La requête sur le flux de logs a été refusée ou a échoué |
+| `ISSUE_CREATE_HTTP_<status>` | GitHub a refusé de créer l'issue |
+
+Si un appel GitHub échoue, l'erreur reste non liée dans son enregistrement et est proposée de nouveau au prochain franchissement de seuil.
 
 ## Déduplication
 
@@ -64,10 +124,10 @@ Les erreurs sont dédupliquées à l'aide d'un hash de `functionName + errorMess
 
 ## Intégration avec l'IRP
 
-Quand le moniteur d'erreurs crée une issue GitHub, le pipeline webhook existant gère la suite :
+Cette partie est inchangée. Quand le moniteur d'erreurs crée une issue GitHub, le pipeline webhook existant gère la suite :
 
 1. Issue créée avec le préfixe `[Auto]` et les labels `bug` + `auto-detected`
 2. Le webhook déclenche l'IRP : auto-commentaire + mission 14 tâches
 3. L'orchestrateur assigné reçoit la mission et commence la résolution
 
-Cela signifie que les erreurs sont détectées et assignées avant que les utilisateurs ne les signalent.
+Voir [Issues](/docs/fr/infrastructure/issues) et [Résolution d'issues](/docs/fr/infrastructure/issue-resolution) pour la cascade issue vers mission.
