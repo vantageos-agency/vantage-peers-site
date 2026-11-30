@@ -1,6 +1,7 @@
 import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import { RootProvider } from "fumadocs-ui/provider/next";
 import { Geist, Geist_Mono } from "next/font/google";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { source } from "@/lib/source";
 import "fumadocs-ui/style.css";
@@ -58,7 +59,7 @@ export default async function Layout({
 									>
 										{lang === "fr" ? "EN" : "FR"}
 									</a>
-									<a
+									<Link
 										href="/"
 										style={{
 											fontSize: "0.875rem",
@@ -68,7 +69,7 @@ export default async function Layout({
 										}}
 									>
 										← Back to Home
-									</a>
+									</Link>
 								</div>
 							),
 						}}
