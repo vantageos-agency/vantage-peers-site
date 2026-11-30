@@ -1,7 +1,6 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Check, X } from 'lucide-react';
 import type { Locale } from './team-landing-page';
 
 const content = {
