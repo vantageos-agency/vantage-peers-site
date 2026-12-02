@@ -5,6 +5,7 @@ import { Check } from "lucide-react";
 import { PeersCompareTracks } from "./peers-compare-tracks";
 import { PeersPricingCloud } from "./peers-pricing-cloud";
 import { PeersPricingFaq } from "./peers-pricing-faq";
+import { BOOKING_URL } from "@/lib/booking";
 
 interface PricingTier {
 	name: string;
@@ -78,7 +79,7 @@ const content: Record<"en" | "fr", PricingContent> = {
 					"Email support for 1 year",
 				],
 				cta: "Book a Call",
-				ctaHref: "mailto:contact@vantageos.com?subject=QuickStart",
+				ctaHref: BOOKING_URL,
 				highlight: true,
 				badge: "Most popular",
 			},
@@ -94,8 +95,8 @@ const content: Record<"en" | "fr", PricingContent> = {
 					"Schema review + optimization",
 					"Upgrade assistance",
 				],
-				cta: "Contact Us",
-				ctaHref: "mailto:contact@vantageos.com?subject=Pro%20Support",
+				cta: "Book a Call",
+				ctaHref: BOOKING_URL,
 				highlight: false,
 			},
 		],
@@ -151,7 +152,7 @@ const content: Record<"en" | "fr", PricingContent> = {
 					"Support email pendant 1 an",
 				],
 				cta: "Réserver un appel",
-				ctaHref: "mailto:contact@vantageos.com?subject=QuickStart",
+				ctaHref: BOOKING_URL,
 				highlight: true,
 				badge: "Le plus populaire",
 			},
@@ -167,8 +168,8 @@ const content: Record<"en" | "fr", PricingContent> = {
 					"Revue + optimisation du schéma",
 					"Assistance aux mises à jour",
 				],
-				cta: "Nous contacter",
-				ctaHref: "mailto:contact@vantageos.com?subject=Support%20Pro",
+				cta: "Réserver un appel",
+				ctaHref: BOOKING_URL,
 				highlight: false,
 			},
 		],
@@ -257,6 +258,9 @@ export function PeersPricing({ locale }: PeersPricingProps) {
 
 							<a
 								href={tier.ctaHref}
+								{...(tier.ctaHref === BOOKING_URL
+									? { target: "_blank", rel: "noopener noreferrer" }
+									: {})}
 								className={`inline-flex items-center justify-center rounded-4xl font-medium min-h-[44px] px-6 transition-colors ${
 									tier.highlight
 										? "bg-primary text-primary-foreground hover:bg-primary/90"
