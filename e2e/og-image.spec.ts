@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { heroCopy, ogAlt } from "../lib/landing-copy";
 
 const locales = [
 	{ path: "/", key: "en" as const },
@@ -34,7 +35,6 @@ for (const l of locales) {
 				.locator('meta[property="og:image:alt"]')
 				.first()
 				.getAttribute("content");
-			const { ogAlt } = await import("../lib/landing-copy");
 			expect(alt).toBe(ogAlt[l.key]);
 			expect(alt?.toLowerCase()).not.toContain("swarm");
 		});
@@ -42,7 +42,6 @@ for (const l of locales) {
 		test("D1: the hero shows the exact copy the share image draws", async ({
 			page,
 		}) => {
-			const { heroCopy } = await import("../lib/landing-copy");
 			const t = heroCopy[l.key];
 			await page.goto(l.path, { waitUntil: "domcontentloaded" });
 			const hero = page.locator("#hero");
