@@ -1,5 +1,4 @@
 import { renderHomeCard } from "@/lib/og-card";
-import type { LandingLocale } from "@/lib/landing-copy";
 
 export async function GET(
 	_req: Request,

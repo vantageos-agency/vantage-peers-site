@@ -6,6 +6,11 @@ const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 const withMDX = createMDX();
 
 const nextConfig: NextConfig = {
+	// Share image fonts are read from disk at runtime: make sure they ship with the routes.
+	outputFileTracingIncludes: {
+		"/og/v2/[locale]": ["./assets/fonts/**"],
+		"/opengraph-image": ["./assets/fonts/**"],
+	},
 	async redirects() {
 		return [
 			// D88: connect-cloud moved from getting-started to cloud section
