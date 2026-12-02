@@ -134,7 +134,7 @@ const content: Record<"en" | "fr", CloudContent> = {
 					"SSO + contrôle d’accès avancé",
 					"Onboarding + formation dédiés",
 				],
-				cta: "Prendre rendez-vous",
+				cta: "Réserver un appel",
 				ctaHref: BOOKING_URL,
 				highlight: false,
 				noPriceLabel: "Tarification sur mesure",
