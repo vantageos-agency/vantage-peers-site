@@ -67,7 +67,8 @@ export async function renderHomeCard(locale: LandingLocale) {
 						color: FG,
 					}}
 				>
-					Vantage<span style={{ color: MUTED }}>Peers</span>
+					<span style={{ display: "flex" }}>Vantage</span>
+					<span style={{ display: "flex", color: MUTED, marginLeft: -8 }}>Peers</span>
 				</div>
 			</div>
 
