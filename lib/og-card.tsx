@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { ImageResponse } from "next/og";
 import { heroCopy, type LandingLocale } from "@/lib/landing-copy";
 
@@ -8,9 +10,10 @@ const FG = "#fafafa";
 const MUTED = "#a1a1a1";
 const BORDER = "#3a3a3a";
 
+// Read from disk (node runtime); next.config.ts traces assets/fonts into the routes.
 async function loadFont(file: string): Promise<ArrayBuffer> {
-	const res = await fetch(new URL(`../assets/fonts/${file}`, import.meta.url));
-	return res.arrayBuffer();
+	const buf = await readFile(path.join(process.cwd(), "assets", "fonts", file));
+	return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer;
 }
 
 /** Share image of the home page: same look and same copy as the hero. */
