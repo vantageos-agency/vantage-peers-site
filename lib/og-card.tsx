@@ -37,11 +37,11 @@ export async function renderHomeCard(locale: LandingLocale) {
 				backgroundImage: `linear-gradient(to right, rgba(250,250,250,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(250,250,250,0.06) 1px, transparent 1px)`,
 				backgroundSize: "60px 60px",
 				fontFamily: "Geist",
-				padding: "48px 80px",
+				padding: "48px 40px",
 			}}
 		>
 			{/* Logo + wordmark */}
-			<div style={{ display: "flex", alignItems: "center", marginBottom: 34 }}>
+			<div style={{ display: "flex", alignItems: "center", marginBottom: 34, flexShrink: 0 }}>
 				<div
 					style={{
 						width: 56,
@@ -83,6 +83,7 @@ export async function renderHomeCard(locale: LandingLocale) {
 					fontSize: 22,
 					fontWeight: 400,
 					marginBottom: 30,
+					flexShrink: 0,
 				}}
 			>
 				{t.badge}
@@ -95,7 +96,7 @@ export async function renderHomeCard(locale: LandingLocale) {
 					flexDirection: "column",
 					alignItems: "center",
 					textAlign: "center",
-					fontSize: locale === "fr" ? 54 : 60,
+					fontSize: locale === "fr" ? 42 : 48,
 					fontWeight: 700,
 					color: FG,
 					lineHeight: 1.15,
@@ -107,7 +108,7 @@ export async function renderHomeCard(locale: LandingLocale) {
 			</div>
 
 			{/* Stats */}
-			<div style={{ display: "flex", marginTop: 44 }}>
+			<div style={{ display: "flex", marginTop: 44, flexShrink: 0 }}>
 				{t.stats.map((stat) => (
 					<div
 						key={stat.label}
