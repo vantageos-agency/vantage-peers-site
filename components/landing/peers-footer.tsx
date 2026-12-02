@@ -8,7 +8,7 @@ const content = {
 	en: {
 		tagline: "Open-source agent memory coordination. FSL License.",
 		founderNote:
-			"Built by Laurent Perello (Perello Consulting / ElPi Corp), who runs a fleet of 12+ Claude Code orchestrators in production every day.",
+			"Built by Laurent Perello (Perello Consulting / ElPi Corp), who runs a fleet of 50+ Orchestrators in production every day.",
 		copyright: "Perello Consulting / ElPi Corp. All rights reserved.",
 		links: [
 			{ label: "Features", href: "#features" },
@@ -27,7 +27,7 @@ const content = {
 	fr: {
 		tagline: "Coordination de mémoire d’agents open-source. Licence FSL.",
 		founderNote:
-			"Construit par Laurent Perello (Perello Consulting / ElPi Corp), qui opère une flotte de 12+ orchestrateurs Claude Code en production chaque jour.",
+			"Construit par Laurent Perello (Perello Consulting / ElPi Corp), qui opère une flotte de 50+ orchestrateurs en production chaque jour.",
 		copyright: "Perello Consulting / ElPi Corp. Tous droits réservés.",
 		links: [
 			{ label: "Fonctionnalités", href: "#features" },

@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { Check } from "lucide-react";
+import { BOOKING_URL } from "@/lib/booking";
 
 interface CloudTier {
 	name: string;
@@ -14,6 +15,7 @@ interface CloudTier {
 	highlight: boolean;
 	badge?: string;
 	noPriceLabel?: string;
+	disabled?: boolean;
 }
 
 interface CloudContent {
@@ -39,8 +41,9 @@ const content: Record<"en" | "fr", CloudContent> = {
 					"Web dashboard access",
 					"Email support",
 				],
-				cta: "Start Solo",
-				ctaHref: "mailto:contact@vantageos.com?subject=Cloud%20Solo",
+				cta: "Coming soon",
+				ctaHref: "",
+				disabled: true,
 				highlight: false,
 				badge: "Launch price",
 			},
@@ -56,8 +59,9 @@ const content: Record<"en" | "fr", CloudContent> = {
 					"Team audit trail",
 					"Priority email support",
 				],
-				cta: "Start Team",
-				ctaHref: "mailto:contact@vantageos.com?subject=Cloud%20Team",
+				cta: "Coming soon",
+				ctaHref: "",
+				disabled: true,
 				highlight: true,
 			},
 			{
@@ -73,7 +77,7 @@ const content: Record<"en" | "fr", CloudContent> = {
 					"Dedicated onboarding + training",
 				],
 				cta: "Book a Call",
-				ctaHref: "mailto:contact@vantageos.com?subject=Enterprise",
+				ctaHref: BOOKING_URL,
 				highlight: false,
 				noPriceLabel: "Custom pricing",
 			},
@@ -95,8 +99,9 @@ const content: Record<"en" | "fr", CloudContent> = {
 					"Accès au tableau de bord web",
 					"Support email",
 				],
-				cta: "Commencer Solo",
-				ctaHref: "mailto:contact@vantageos.com?subject=Cloud%20Solo",
+				cta: "Bientôt disponible",
+				ctaHref: "",
+				disabled: true,
 				highlight: false,
 				badge: "Prix de lancement",
 			},
@@ -112,8 +117,9 @@ const content: Record<"en" | "fr", CloudContent> = {
 					"Journal d’audit équipe",
 					"Support email prioritaire",
 				],
-				cta: "Commencer Équipe",
-				ctaHref: "mailto:contact@vantageos.com?subject=Cloud%20%C3%89quipe",
+				cta: "Bientôt disponible",
+				ctaHref: "",
+				disabled: true,
 				highlight: true,
 			},
 			{
@@ -129,7 +135,7 @@ const content: Record<"en" | "fr", CloudContent> = {
 					"Onboarding + formation dédiés",
 				],
 				cta: "Prendre rendez-vous",
-				ctaHref: "mailto:contact@vantageos.com?subject=Entreprise",
+				ctaHref: BOOKING_URL,
 				highlight: false,
 				noPriceLabel: "Tarification sur mesure",
 			},
@@ -212,16 +218,29 @@ export function PeersPricingCloud({ locale }: PeersPricingCloudProps) {
 							))}
 						</ul>
 
-						<a
-							href={tier.ctaHref}
-							className={`inline-flex items-center justify-center rounded-4xl font-medium min-h-[44px] px-6 transition-colors ${
-								tier.highlight
-									? "bg-primary text-primary-foreground hover:bg-primary/90"
-									: "bg-muted text-foreground hover:bg-muted/80"
-							}`}
-						>
-							{tier.cta}
-						</a>
+						{tier.disabled ? (
+							<button
+								type="button"
+								disabled
+								aria-disabled="true"
+								className="inline-flex items-center justify-center rounded-4xl font-medium min-h-[44px] px-6 bg-muted text-muted-foreground cursor-not-allowed opacity-70"
+							>
+								{tier.cta}
+							</button>
+						) : (
+							<a
+								href={tier.ctaHref}
+								target="_blank"
+								rel="noopener noreferrer"
+								className={`inline-flex items-center justify-center rounded-4xl font-medium min-h-[44px] px-6 transition-colors ${
+									tier.highlight
+										? "bg-primary text-primary-foreground hover:bg-primary/90"
+										: "bg-muted text-foreground hover:bg-muted/80"
+								}`}
+							>
+								{tier.cta}
+							</a>
+						)}
 					</motion.div>
 				))}
 			</div>
