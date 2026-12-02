@@ -3,37 +3,26 @@
 import { motion } from "framer-motion";
 import { CircleDollarSign, Clock, Database, Wrench } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { heroCopy } from "@/lib/landing-copy";
+
+const statIcons = [Database, Wrench, CircleDollarSign, Clock];
 
 const content = {
 	en: {
-		badge: "Open-source — FSL License",
-		headline: "The coordination layer for AI agent teams.",
-		headlineSub: "Memory. Messaging. Tasks. Knowledge.",
+		...heroCopy.en,
 		subheadline:
 			"VantagePeers gives your agents shared memory, cross-machine messaging, task coordination, fix pattern knowledge base, issue tracking, and mission planning — one Convex deployment, zero monthly bills.",
 		cta1: "View on GitHub",
 		cta2: "See How It Works",
-		stats: [
-			{ value: "20", label: "DB Tables", icon: Database },
-			{ value: "82", label: "MCP Tools", icon: Wrench },
-			{ value: "Free", label: "FSL License", icon: CircleDollarSign },
-			{ value: "<10 min", label: "Setup", icon: Clock },
-		],
+		stats: heroCopy.en.stats.map((stat, i) => ({ ...stat, icon: statIcons[i] })),
 	},
 	fr: {
-		badge: "Open-source — Licence FSL",
-		headline: "La couche de coordination pour \u00e9quipes d\u2019agents IA.",
-		headlineSub: "M\u00e9moire. Messagerie. T\u00e2ches. Connaissances.",
+		...heroCopy.fr,
 		subheadline:
 			"VantagePeers donne \u00e0 vos agents une m\u00e9moire partag\u00e9e, une messagerie cross-machine, une coordination de t\u00e2ches, une base de connaissances de fix patterns, un suivi d\u2019issues et une planification de missions \u2014 un d\u00e9ploiement Convex, z\u00e9ro facture mensuelle.",
 		cta1: "Voir sur GitHub",
 		cta2: "Comment ça marche",
-		stats: [
-			{ value: "20", label: "Tables BD", icon: Database },
-			{ value: "82", label: "Outils MCP", icon: Wrench },
-			{ value: "Gratuit", label: "Licence FSL", icon: CircleDollarSign },
-			{ value: "<10 min", label: "Installation", icon: Clock },
-		],
+		stats: heroCopy.fr.stats.map((stat, i) => ({ ...stat, icon: statIcons[i] })),
 	},
 };
 

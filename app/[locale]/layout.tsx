@@ -1,3 +1,4 @@
+import { OG_IMAGE_PATH, ogAlt } from "@/lib/landing-copy";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
@@ -84,13 +85,10 @@ export async function generateMetadata({
 			url: canonicalUrl,
 			images: [
 				{
-					url: "/opengraph-image",
+					url: OG_IMAGE_PATH(locale === "fr" ? "fr" : "en"),
 					width: 1200,
 					height: 630,
-					alt:
-						locale === "fr"
-							? "VantagePeers - Mémoire partagée pour essaims d’agents IA"
-							: "VantagePeers - Shared Memory for AI Agent Swarms",
+					alt: ogAlt[locale === "fr" ? "fr" : "en"],
 				},
 			],
 		},
@@ -98,7 +96,7 @@ export async function generateMetadata({
 			card: "summary_large_image",
 			title: m.ogTitle,
 			description: m.ogDesc,
-			images: ["/opengraph-image"],
+			images: [OG_IMAGE_PATH(locale === "fr" ? "fr" : "en")],
 		},
 		icons: {
 			apple: "/apple-touch-icon.png",
