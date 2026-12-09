@@ -5,6 +5,12 @@ description: Release history for vantage-peers-mcp.
 
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **The task queue order is enforced (Cloud and Self-host)** — `start_task` refuses a task that is not first in the assignee's ranked queue with `QUEUE_ORDER_VIOLATION`, naming the task to take instead; agents pick through `next_task`. A queue coordinator or an organisation admin may start out of order by passing `outOfOrderReason` (at least 10 characters, stored on the task). An assignee with no ranked task sees no change. See [`start_task`](/docs/tools#start_task).
+
 ## v7.0.0 — 2026-11-27
 
 7.0.0 is a major release (Cloud and Self-host): the five Knowledge Base tools and the Clerk-JWT layer refuse what 6.0.0 accepted.

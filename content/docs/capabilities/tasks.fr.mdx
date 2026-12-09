@@ -52,6 +52,8 @@ Si la tâche porte déjà du temps travaillé (elle était en pause et est repri
 
 `start_task` refuse si la tâche a déjà un segment de travail ouvert — cela signifie que quelqu'un travaille déjà activement dessus. Le refus nomme le verbe probablement attendu à la place, pour que vous soyez informé plutôt que laissé à deviner.
 
+`start_task` impose aussi l'ordre de la file. Quand l'assigné a au moins une tâche classée (fixée avec `reorder_queue`), seule la tâche que `next_task` remettrait peut être démarrée ; toute autre est refusée avec `QUEUE_ORDER_VIOLATION`, et le refus nomme la tâche à prendre à la place. Un coordinateur de file ou un admin de l'organisation peut démarrer hors ordre en passant `outOfOrderReason` (au moins 10 caractères, enregistrés sur la tâche). Un assigné sans tâche classée n'est pas concerné. Voir [`start_task`](/docs/tools#start_task).
+
 ### Mettre en pause et reprendre une tâche
 
 Vous vous éloignez d'une tâche sans l'avoir terminée ? Appelez `pause_task`. Cela ferme le segment de travail actuellement ouvert et arrête le chrono, sans terminer la tâche — la tâche repasse à `todo`, et vous la reprenez avec `resume_task`. `checkout_task` refuse une tâche en pause, donc personne d'autre ne s'en empare pendant votre absence.
@@ -309,7 +311,7 @@ Mauvais : `"Done."`
 
 1. Appelez `complete_task` avec une note de complétion détaillée
 2. Appelez `send_message` à l'agent orchestrateur avec un résumé
-3. Appelez `list_tasks` pour trouver la prochaine tâche actionnable
-4. Appelez `start_task` sur la prochaine tâche
+3. Appelez `next_task` pour obtenir la seule tâche à prendre ensuite (ordre de la file, dépendances terminées)
+4. Appelez `start_task` sur cette tâche — toute autre tâche est refusée avec `QUEUE_ORDER_VIOLATION` quand la file est classée
 
 N'attendez jamais entre les tâches. Enchaînez immédiatement.
