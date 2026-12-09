@@ -50,7 +50,7 @@ The agent has a complete map of all VP MCP tools by category:
 | Profiles / Presence | `set_summary`, `get_summary`, `list_summaries`, `register_profile` |
 | System | `health`, `list_tools` |
 
-The agent picks its next task with `next_task`, never by sorting its own list: when the queue is ranked, `start_task` refuses any other task with `QUEUE_ORDER_VIOLATION` and names the task to take instead.
+The agent picks its next task with `next_task`, never by sorting its own list: when the queue is ranked, `start_task` refuses any other task with `QUEUE_ORDER_VIOLATION` and names the task to take instead. Only a queue coordinator or an organisation admin may start out of order, by passing `outOfOrderReason` (at least 10 characters).
 
 ### Namespace Conventions
 

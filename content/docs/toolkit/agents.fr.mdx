@@ -50,7 +50,7 @@ L'agent dispose d'une cartographie complète de tous les outils MCP VP par caté
 | Profils / Présence | `set_summary`, `get_summary`, `list_summaries`, `register_profile` |
 | Système | `health`, `list_tools` |
 
-L'agent choisit sa prochaine tâche avec `next_task`, jamais en triant sa propre liste : quand la file est classée, `start_task` refuse toute autre tâche avec `QUEUE_ORDER_VIOLATION` et nomme la tâche à prendre à la place.
+L'agent choisit sa prochaine tâche avec `next_task`, jamais en triant sa propre liste : quand la file est classée, `start_task` refuse toute autre tâche avec `QUEUE_ORDER_VIOLATION` et nomme la tâche à prendre à la place. Seul un coordinateur de file ou un admin de l'organisation peut démarrer hors ordre, en passant `outOfOrderReason` (au moins 10 caractères).
 
 ### Conventions de namespace
 
