@@ -41,7 +41,7 @@ The agent has a complete map of all VP MCP tools by category:
 | Category | Key tools |
 |----------|-----------|
 | Memory | `store_memory`, `recall`, `list_memories`, `get_memory`, `update_memory`, `delete_memory` |
-| Tasks | `create_task`, `list_tasks`, `start_task`, `pause_task`, `resume_task`, `complete_task`, `update_task`, `block_task` |
+| Tasks | `create_task`, `list_tasks`, `next_task`, `reorder_queue`, `start_task`, `pause_task`, `resume_task`, `complete_task`, `update_task`, `block_task` |
 | Missions | `create_mission`, `list_missions`, `get_mission`, `update_mission`, `start_mission`, `complete_mission` |
 | Messaging | `send_message`, `check_messages`, `mark_as_read`, `list_messages` |
 | Briefing Notes | `create_briefing_note`, `list_briefing_notes`, `get_briefing_note`, `update_briefing_note` |
@@ -49,6 +49,8 @@ The agent has a complete map of all VP MCP tools by category:
 | Fix Patterns | `store_fix_pattern`, `recall_fix_patterns`, `list_fix_patterns`, `apply_fix_pattern` |
 | Profiles / Presence | `set_summary`, `get_summary`, `list_summaries`, `register_profile` |
 | System | `health`, `list_tools` |
+
+The agent picks its next task with `next_task`, never by sorting its own list: when the queue is ranked, `start_task` refuses any other task with `QUEUE_ORDER_VIOLATION` and names the task to take instead.
 
 ### Namespace Conventions
 

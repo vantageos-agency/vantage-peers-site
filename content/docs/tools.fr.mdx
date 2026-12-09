@@ -323,7 +323,7 @@ Paramètres : `assignedToAgentId` (l'`agentId` de l'agent) ou `assignedTo` (son 
 
 Le retour est `{ found, task?, message? }`. Avec `found: true`, `task` contient `_id`, `_creationTime`, `title`, `description?`, `status`, `priority`, `assignedTo`, `missionId?` et `queueRank?`. Avec `found: false`, un `message` en donne la raison : une réponse vide est annoncée, jamais silencieuse.
 
-`next_task` ne fait que lire. C'est `start_task` qui prend la tâche.
+`next_task` ne fait que lire. C'est `start_task` qui prend la tâche, et il refuse toute autre tâche avec `QUEUE_ORDER_VIOLATION` tant que l'assigné a une tâche classée (voir [`start_task`](#start_task)).
 
 <Callout type="info">
 L'ordre est une propriété de la file, pas une dépendance. `reorder_queue` fixe l'ordre sans dépendances : une tâche listée avant une tâche dont elle dépend n'est toujours pas remise par `next_task` tant que ses dépendances ne sont pas terminées. Réservez les dépendances aux vrais prérequis. L'ordre de file est disponible sur Cloud comme sur Self-host, et ne change rien pour un appelant qui ne définit jamais de rang.
@@ -381,6 +381,22 @@ Refuse si la tâche a déjà un segment de travail ouvert (quelqu'un travaille d
   "taskId": "task-abc123"
 }
 ```
+
+**L'ordre de la file est imposé.** Quand l'assigné a au moins une tâche classée (fixée avec `reorder_queue`), `start_task` n'accepte que la tâche que `next_task` remettrait. Toute autre tâche `todo` est refusée avec `QUEUE_ORDER_VIOLATION`, et le refus nomme la tâche à prendre à la place (`take <taskId> ("<titre>") instead`). Prenez cette tâche, ou appelez `next_task` et démarrez ce qu'il renvoie.
+
+| Paramètre | Notes |
+|-------|-------|
+| `taskId` | La tâche à démarrer. |
+| `outOfOrderReason` | Optionnel. Permet à un coordinateur de file de l'organisation de la tâche, ou à un admin de l'organisation, de démarrer une tâche hors ordre. Au moins 10 caractères, enregistrés sur la tâche. Trop court : `QUEUE_ORDER_REASON_TOO_SHORT`. Passé par quelqu'un d'autre : `RBAC_DENIED`. |
+
+```json
+{
+  "taskId": "task-abc123",
+  "outOfOrderReason": "panne client, ce correctif passe avant le rang 1"
+}
+```
+
+Cas inchangés : un assigné sans tâche classée démarre n'importe quelle tâche comme avant ; une tâche bloquée par des dépendances non terminées est sautée au choix de la prochaine tâche, elle ne provoque donc jamais de refus ; l'ordre se lit par organisation. Un assigné qui détient trop de tâches `todo` pour que la file soit jugée est refusé avec `QUEUE_TOO_LARGE`.
 
 ### `pause_task`
 

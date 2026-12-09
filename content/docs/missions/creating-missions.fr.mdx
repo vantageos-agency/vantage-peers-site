@@ -116,7 +116,7 @@ Cette page couvre le cycle de vie complet d'une mission, de la création à la c
 
     <Tabs items={["Délégation en ligne", "Délégation via Agent tool"]}>
       <Tab value="Délégation en ligne">
-        Démarrez la première tâche et travaillez-la directement dans la session actuelle :
+        Démarrez la première tâche et travaillez-la directement dans la session actuelle. Si la file de l'assigné est classée, démarrez la tâche que renvoie `next_task` : toute autre est refusée avec `QUEUE_ORDER_VIOLATION`, qui nomme la tâche à prendre à la place.
 
         ```ts
         mcp__vantage-peers__start_task({ taskId: "kTASK_T0" })

@@ -116,7 +116,7 @@ This page covers the full mission lifecycle from creation to evidence-bound clos
 
     <Tabs items={["Inline dispatch", "Agent tool dispatch"]}>
       <Tab value="Inline dispatch">
-        Start the first task and begin working it directly in the current session:
+        Start the first task and begin working it directly in the current session. If the assignee's queue is ranked, start the task `next_task` returns: any other is refused with `QUEUE_ORDER_VIOLATION`, which names the task to take instead.
 
         ```ts
         mcp__vantage-peers__start_task({ taskId: "kTASK_T0" })

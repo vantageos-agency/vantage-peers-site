@@ -5,6 +5,12 @@ description: Historique des versions de vantage-peers-mcp.
 
 # Journal des modifications
 
+## Non publié
+
+### Modifié
+
+- **L'ordre de la file de tâches est imposé (Cloud et Self-host)** — `start_task` refuse une tâche qui n'est pas la première de la file classée de l'assigné avec `QUEUE_ORDER_VIOLATION`, en nommant la tâche à prendre à la place ; les agents choisissent via `next_task`. Un coordinateur de file ou un admin de l'organisation peut démarrer hors ordre en passant `outOfOrderReason` (au moins 10 caractères, enregistrés sur la tâche). Un assigné sans tâche classée ne voit aucun changement. Voir [`start_task`](/docs/tools#start_task).
+
 ## v7.0.0 — 2026-11-27
 
 La 7.0.0 est une version majeure (Cloud et Self-host) : les cinq outils de la base de connaissances et la couche JWT Clerk refusent ce que la 6.0.0 acceptait.
