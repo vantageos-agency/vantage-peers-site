@@ -1,282 +1,93 @@
 ---
-title: Compétences & Skills VantagePeers Cloud
-description: Deux sources de compétences pour VantagePeers Cloud — les skills du plugin Claude Code (37+) et les Compétences Claude.ai prêtes à coller (Onboard + Agent).
+title: Skills
+description: Les skills VantagePeers, d'où vient chacun, et comment chaque assistant les exécute — Claude et ChatGPT par le plugin public, Claude Code et Antigravity par le plugin VantagePeers, Grok et les Compétences Claude.ai par copier-coller.
 ---
 
 import { Callout } from 'fumadocs-ui/components/callout'
 
-VantagePeers Cloud expose **deux familles de "compétences"** qui sont souvent confondues. Cette page les sépare clairement :
+Cette page concerne **VantagePeers Cloud**. Un skill est un ensemble d'instructions que ton assistant suit quand une demande y correspond : « quelles sont mes tâches », « retiens qu'on garde la réunion du jeudi », « regarde mes messages ». Les skills ne contiennent aucune credential ; ils passent par la connexion VantagePeers décrite dans [Se connecter](./connect).
 
-1. **Skills du plugin Claude Code** — protocoles de workflow réutilisables livrés par le plugin `vantage-peers` distribué via le marketplace Claude Code. Tu les actives en installant le plugin une seule fois (`claude plugin install vantage-peers@vantage-peers-plugin`). Chaque skill répond à des phrases déclencheuses précises ou à une commande slash.
-2. **Compétences Claude.ai (Custom Skills)** — instructions préchargées que Claude.ai applique à chaque conversation sur claude.ai (web/desktop). Tu colles le texte dans **Personnaliser → Compétences** dans ton compte Claude.ai.
+Les skills t'arrivent de trois façons, selon l'assistant :
 
-Les deux familles co-existent : tu peux utiliser le plugin dans Claude Code et les Compétences dans Claude.ai en parallèle. Voir [Se connecter](./connect) pour brancher chaque client.
+| Assistant | D'où viennent les skills | Comment ils s'exécutent |
+|---|---|---|
+| Claude (claude.ai) et ChatGPT | Le plugin public **VantagePeers for Claude** : 10 skills et une commande slash par capacité | Installé une fois depuis la marketplace de plugins ; déclenché quand une demande correspond |
+| Claude Code et Google Antigravity | Le **plugin VantagePeers** : 41 skills sur Claude Code, dont 14 sur Antigravity | Installé sous forme de fichiers de skills dans le workspace ; voir [Plugin](./plugin) |
+| Grok, et tout assistant où l'on crée un skill à la main (Compétences Claude.ai comprises) | Les skills prêts à coller en fin de page | Chaque exécution repart de zéro : le skill relit qui tu es auprès du serveur à chaque fois |
 
----
+## Claude et ChatGPT — le plugin public
 
-# Section 1 — Skills du plugin Claude Code
+Dans claude.ai : **Personnaliser** → **Plugins** → **Ajouter une marketplace**, colle `https://github.com/vantageos-agency/vantage-peers-claude`, puis installe **vantage-peers**. Le plugin ajoute aussi le connecteur VantagePeers ; tu te connectes avec ton compte VantagePeers à la première utilisation. Les mêmes skills sont empaquetés pour ChatGPT dans le même dépôt ; son README donne les étapes ChatGPT.
 
-Le plugin `vantage-peers` (companion de `vantage-peers-mcp` v2.4.x) embarque **37+ skills** classés en cinq catégories : baseline session, dispatch primitives, lifecycle, workflow expansion et coverage expansion. Tu les utilises depuis n'importe quel workspace Claude Code dès que le plugin est installé.
+| Skill | Ce qu'il fait |
+|---|---|
+| `my-tasks` | Liste tes tâches ouvertes et celles de ton agent |
+| `delegate-a-task` | Confie une tâche à ton agent |
+| `message-my-agent` | Envoie un message à ton agent |
+| `remember-a-decision` | Enregistre une décision pour qu'elle ne se perde pas |
+| `recall-what-was-decided` | Retrouve ce qui a été décidé ou noté sur un sujet |
+| `missions` | Lit et gère les missions (initiatives en plusieurs tâches) |
+| `mandates` | Lit et traite les mandats (une délégation de dépense ou d'autorité donnée à un agent) |
+| `profiles` | Lit le profil d'un agent, son journal et ses notes de briefing, et met le profil à jour sur demande |
+| `recurring-tasks` | Liste, crée, met en pause, relance et supprime les tâches qui se répètent selon un calendrier |
+| `fix-patterns` | Cherche les problèmes connus de l'équipe et les corrections qui ont marché, et en enregistre un nouveau sur demande |
 
-<Callout type="info">
-Installation : `claude plugin marketplace add vantageos-agency/vantage-peers-plugin` puis `claude plugin install vantage-peers@vantage-peers-plugin`. Voir [Se connecter — plugin Claude Code](./connect#claude-code-cli-développeurs) pour le pas-à-pas complet et [Toolkit — Installation](/docs/toolkit/install) pour la version détaillée.
+Chaque capacité a aussi sa commande slash : tape `/vantage-peers:<capacité>` suivi de ce que tu veux, par exemple `/vantage-peers:memory on garde la réunion du jeudi`.
+
+## Claude Code et Antigravity — le plugin VantagePeers
+
+Le plugin installe des fichiers de skills dans ton workspace. [Plugin](./plugin) décrit l'installation sur chaque assistant.
+
+### Ta mémoire, tes messages et tes tâches
+
+Ces 14 skills sont installés sur Claude Code **et** sur Antigravity.
+
+| Skill | Ce qu'il fait |
+|---|---|
+| `recall` | Cherche dans tes mémoires par le sens |
+| `recall-deep` | Cherche par le sens, par les mots exacts et par les deux, et fusionne les résultats |
+| `memory-write` | Enregistre une mémoire après avoir vérifié son namespace, son type et sa taille |
+| `memory-edit` | Corrige une mémoire en enregistrant une remplaçante |
+| `check-messages` | Lit tes messages et y répond ; en mode autonome, choisit aussi ta tâche suivante |
+| `messages-history` | Parcourt les messages passés par jour ou par expéditeur |
+| `write-diary` | Écrit l'entrée de journal du jour |
+| `diary-discover` | Liste et lit les entrées de journal |
+| `standup` | Dit ce qui est fait, ce qui est en cours et ce qui bloque |
+| `check-tasks` | Liste tes tâches par priorité et par dépendance |
+| `briefing-write` | Écrit ou met à jour une note de briefing (une décision, un plan, un postmortem) |
+| `briefing-recall` | Liste et lit les notes de briefing |
+| `peers-discovery` | Liste les agents de ton organisation et leur dernière activité |
+| `profile-lookup` | Lit le profil d'un agent, ou un résumé d'une ligne par agent |
+
+Sur Antigravity, `check-messages` tourne en mode autonome sauf si tu définis `VANTAGE_HUMAN_MODE=1` ou crées `~/.claude/vantage-human-mode`.
+
+### Opérations d'équipe (Claude Code seulement)
+
+Ces 27 skills organisent le travail d'une équipe d'agents : discipline des tâches et des missions, revues, déploiements, catalogue de composants. Ils demandent des outils propres à Claude Code ou des droits d'équipe, donc l'installateur Antigravity ne les installe pas.
+
+| Groupe | Skills |
+|---|---|
+| Session | `daily-start`, `close-day`, `pre-compact`, `vantage-peers-init` |
+| Tâches et missions | `dispatch-task-create`, `dispatch-task-start`, `dispatch-task-complete`, `task-structure`, `mission-bootstrap`, `mission-template-apply`, `recurring-schedule` |
+| Messages et comptes rendus | `dispatch-message`, `closure-notify`, `initiative-notify` |
+| Livraison de code | `open-pr`, `dispatch-subagent`, `mosaic-cross-runtime-subpath-coverage-check` |
+| Identité et organisation | `identity-set`, `bu-manage`, `repo-link`, `mandate-lifecycle` |
+| Incidents et problèmes | `issue-triage`, `fix-pattern-cycle`, `deploy-track`, `episode-log` |
+| Catalogue de composants | `component-discover`, `component-register` |
+
+## Grok et les skills faits main — à coller
+
+Quand un assistant te fait créer un skill par un formulaire (Grok : **Name**, **Description**, **Instruction** ; Claude.ai : **Personnaliser** → **Compétences** → **+** → **Créer une compétence personnalisée**), colle les trois champs d'un skill ci-dessous.
+
+<Callout type="warn">
+Sur Grok, un skill est une commande slash, et chaque exécution part de rien : il ne se souvient pas d'une conversation précédente. C'est pourquoi ces skills ne te demandent jamais ton nom et ne le « retiennent » pas. Ils appellent `whoami` au début de chaque exécution, et le serveur répond avec l'agent auquel ta connexion correspond. Grok limite le champ **Description** à environ 1 024 caractères ; les descriptions ci-dessous sont bien en dessous.
 </Callout>
 
-## Skills baseline session (les plus utilisés)
+Tous les skills ci-dessous sont construits pareil : lire qui tu es, puis faire une seule chose. Pour ajouter ta propre routine (lister mes notes de briefing, retrouver un sujet), copies-en un et change son bloc PROCÉDURE ; rien d'autre ne bouge.
 
-### `check-messages`
+### Skill 1 — VantagePeers Onboard
 
-- **Trigger phrases** : « check messages », « inbox », « any messages », « peers », « new messages », « read messages »
-- **Commande slash** : `/check-messages`
-- **Ce que ça fait** : Récupère les messages non lus des autres orchestrateurs et, en mode autonome, sélectionne automatiquement la prochaine tâche non bloquée. En mode humain, ramène aussi les tâches dispatchées et complétées.
-- **Workflow exemple** : Tu démarres ta journée, tu tapes `/check-messages` — Claude liste les messages reçus pendant la nuit, te suggère 1 réponse pour chacun, marque les threads lus, et te propose la prochaine tâche à attaquer.
-
-### `daily-start`
-
-- **Trigger phrases** : « daily start », « morning routine », « begin day », « what should I work on », « start the day », « morning plan », « session start »
-- **Commande slash** : `/daily-start`
-- **Ce que ça fait** : Charge le contexte VantagePeers (mémoires récentes, tâches in_progress, messages non lus), présente les routines et tâches en attente, et — en mode autonome — auto-démarre la prochaine tâche non bloquée via `dispatch-task-start`.
-- **Workflow exemple** : `/daily-start` → résumé en 30 secondes des 5 dernières mémoires importantes + 3 tâches `todo` triées par priorité + 2 messages en attente de réponse.
-
-### `close-day`
-
-- **Trigger phrases** : « close day », « end of day », « fin de journée », « bonne nuit », « wrap up », « call it a day »
-- **Commande slash** : `/close-day`
-- **Ce que ça fait** : Routine de fin de journée — met à jour les statuts de tâches, écrit l'entrée de journal du jour, capture les frictions rencontrées, stocke un résumé de session.
-- **Workflow exemple** : `/close-day` → Claude récapitule ce qui a été fait, te demande quoi marquer `done`, écrit une entrée de diary structurée, stocke 1 mémoire `feedback` sur les frictions de la journée.
-
-### `write-diary`
-
-- **Trigger phrases** : « write diary », « diary entry », « log today », « journal entry », « daily log »
-- **Commande slash** : `/write-diary`
-- **Ce que ça fait** : Écrit une entrée structurée de diary pour la journée (highlights, blockers, decisions) dans VantagePeers via `write_diary`.
-- **Workflow exemple** : Fin d'une session importante → `/write-diary` → entrée datée stockée, recherchable plus tard via `diary-discover` ou la commande `recall`.
-
-### `check-tasks`
-
-- **Trigger phrases** : « check tasks », « my tasks », « what tasks », « pending tasks », « task list », « todo list », « what should I work on », « backlog »
-- **Commande slash** : `/check-tasks`
-- **Ce que ça fait** : Liste les tâches assignées à l'orchestrateur courant, triées par priorité et conscience des dépendances, avec projection `lite` pour rester sous l'envelope de 60 KB.
-- **Workflow exemple** : `/check-tasks` → top 10 des tâches à attaquer avec colonne « bloquée par ».
-
-### `pre-compact`
-
-- **Trigger phrases** : « save context », « save session », « before compaction », « I will compact », « snapshot session », « context save », « freeze state »
-- **Commande slash** : `/pre-compact`
-- **Ce que ça fait** : Sauvegarde l'état complet de la session (mémoire + briefing note) dans VantagePeers avant que Claude Code ne compacte le contexte. Indispensable pour ne pas perdre le fil sur les longues sessions.
-- **Workflow exemple** : Tu vois que Claude approche de sa limite de contexte → `/pre-compact` → briefing note datée stockée, tu peux compacter sans crainte.
-
-### `recall`
-
-- **Trigger phrases** : « recall », « remember », « what do we know about », « search memory », « look up », « find in memory »
-- **Commande slash** : `/recall`
-- **Ce que ça fait** : Recherche sémantique + BM25 hybride dans les mémoires VantagePeers via `recall`. Renvoie les hits scopés.
-- **Workflow exemple** : `recall query="auth flow OAuth"` → top 5 mémoires liées à OAuth, avec scores et namespaces.
-
-### `standup`
-
-- **Trigger phrases** : « standup », « status report », « daily report », « sitrep », « progress report », « report »
-- **Commande slash** : `/standup`
-- **Ce que ça fait** : Génère un rapport quotidien structuré (fait / en cours / bloqueurs / git status) et le dépose comme briefing note.
-- **Workflow exemple** : 9h30 → `/standup` → briefing note partagée avec ton équipe d'orchestrateurs.
-
-### `vantage-peers-init`
-
-- **Trigger phrases** : « verify VP setup », « test vantage-peers », « VP smoke test », « init vantage-peers », « check VP connection », « is VP configured »
-- **Commande slash** : `/vantage-peers-init`
-- **Ce que ça fait** : Smoke-test du setup MCP — enregistrement, connectivité `/health`, auth Bearer/OAuth via `recall`.
-- **Workflow exemple** : Tu viens d'installer le plugin → `/vantage-peers-init` → 3 PASS attendus, sinon suggestion de correction par étape.
-
-## Skills de messages & coordination
-
-### `dispatch-message`
-
-- **Trigger phrases** : « send a message », « DM `<orch>` », « broadcast », « reply to `<orch>` », « tell `<orch>` X »
-- **Ce que ça fait** : Préformate chaque message peer sortant pour satisfaire les hooks de la flotte (marqueur no-task-in-message, signature, pas d'estimations de temps).
-- **Workflow exemple** : « envoie un message à zeta pour confirmer la PR #123 » → message formé correctement et envoyé via `send_message`.
-
-### `messages-history`
-
-- **Trigger phrases** : « messages history », « show past messages », « messages from `<peer>` », « broadcast status », « who read the broadcast »
-- **Ce que ça fait** : Parcourt l'historique des messages peer avec filtres jour/sender, audits broadcast, mark-as-read et delete sûrs.
-- **Workflow exemple** : « show past messages from sigma on day 88 » → liste filtrée, envelope-safe.
-
-### `closure-notify`
-
-- **Trigger phrases** : « send closure », « notify pi done », « [DONE] status », « shipped report »
-- **Ce que ça fait** : Préformate chaque message de clôture `[DONE]` pour que chaque claim soit ancrée à une commande shell + sortie brute, supprimant le risque d'over-claim.
-- **Workflow exemple** : Tu finis une PR → `closure-notify` → message [DONE] avec commit SHA + test ratio + PR # attaché.
-
-## Skills mémoire
-
-### `memory-write`
-
-- **Trigger phrases** : « store memory », « save note », « remember this », « write memory », « log decision »
-- **Ce que ça fait** : Wrap `store_memory` avec guardrails namespace + type + pré-flight UTF-8 byte-size pour ne jamais tripper la limite Convex 1 MiB ou le hook `assertContentSize`. Auto-classifie le type (reference / feedback / project / decision / episode).
-- **Workflow exemple** : « remember this : on a décidé d'utiliser DCR pour ChatGPT » → mémoire `decision` stockée dans le bon namespace.
-
-### `memory-edit`
-
-- **Trigger phrases** : « edit memory », « update memory », « patch memory », « amend memory »
-- **Ce que ça fait** : Édite une mémoire existante via le pattern immutable edit-by-replacement (fetch → patch → validate → store → soft-delete ancienne version).
-- **Workflow exemple** : « fix memory `<id>` : corriger le numéro de PR à #567 » → nouvelle version stockée, ancienne soft-supprimée.
-
-### `recall-deep`
-
-- **Trigger phrases** : « deep recall », « search memory deep », « recall everything about X », « find all references to Y »
-- **Ce que ça fait** : Ensemble de recherches mémoire — vectorielle, BM25, hybride RRF — puis dedup et union avec provenance par hit.
-- **Workflow exemple** : « deep recall on "AP2 mandate" » → union des 3 moteurs, dedupliquée.
-
-## Skills tâches & missions
-
-### `dispatch-task-create`
-
-- **Trigger phrases** : « create task for `<orch>` », « dispatch task », « queue work for `<orch>` », « ask `<orch>` to do X »
-- **Ce que ça fait** : Crée une tâche pour un autre orchestrateur avec description bien formée (blocs VERIFICATION + TESTS + IRP) pour que le hook `enforce-task-quality` ne bloque jamais.
-
-### `dispatch-task-start`
-
-- **Trigger phrases** : « start task `<id>` », « begin task », « pick up `<id>` », « start_task »
-- **Ce que ça fait** : Wrap `start_task` avec sweep automatique des `in_progress` stales pour que le hook `enforce-irp-sequence` ne bloque jamais. Quand la file de l'assigné est classée, seule la tâche remise par `next_task` démarre : toute autre est refusée avec `QUEUE_ORDER_VIOLATION`, qui nomme la tâche à prendre ; seul un coordinateur de file ou un admin de l'organisation peut démarrer hors ordre avec `outOfOrderReason` (au moins 10 caractères).
-
-### `dispatch-task-complete`
-
-- **Trigger phrases** : « complete task `<id>` », « mark done », « close `<id>` », « finish task », « task done »
-- **Ce que ça fait** : Ferme une tâche avec une `completionNote` proof-token auto-assemblée pour que le hook `evidence-bound-done` ne bloque jamais.
-
-### `task-structure`
-
-- **Trigger phrases** : « block task », « add dependency », « tasks by mission », « checkout task », « task graph »
-- **Ce que ça fait** : Quatre outils de structure de tâches — block, add_task_dependency, list_tasks_by_mission, checkout_task — avec envelope-safe defaults.
-
-### `mission-bootstrap`
-
-- **Trigger phrases** : « bootstrap mission », « start a mission for X », « scaffold IRP for X »
-- **Ce que ça fait** : Bootstrap une mission avec la chaîne IRP complète (plan → execute → verify → ship) pré-câblée avec dépendances.
-
-### `mission-template-apply`
-
-- **Trigger phrases** : « apply mission template », « instantiate template X for Y », « create mission from template »
-- **Ce que ça fait** : Instancie un template de mission stocké en mission live avec chaîne de tâches T0..Tn pré-câblée.
-
-### `recurring-schedule`
-
-- **Trigger phrases** : « recurring task », « cron task », « schedule a daily/weekly task », « pause recurring », « resume recurring »
-- **Ce que ça fait** : Gère les templates de tâches récurrentes — création cron, pause/resume, delete — avec validation cron et descriptions IRP-compliant.
-
-## Skills briefings, diaries & friction
-
-### `briefing-write`
-
-- **Trigger phrases** : « write briefing note », « briefing », « decision note », « create briefing »
-- **Ce que ça fait** : Wrap `create_briefing_note` / `update_briefing_note` avec taxonomie de topics, normalisation participants, byte-budget pré-flight et auto-link des taskIds/missionIds mentionnés.
-
-### `briefing-recall`
-
-- **Trigger phrases** : « recall briefing », « find briefing », « list briefings », « show decision notes », « postmortem search »
-- **Ce que ça fait** : Recall briefing notes avec filtres topic, envelope-safe listing, fetch sélectif par noteId.
-
-### `diary-discover`
-
-- **Trigger phrases** : « find diary », « list diaries », « show diary entries », « what did `<orch>` log on day N »
-- **Ce que ça fait** : Découvre les diary entries avec filtres orchestrateur, envelope-safe listing, fetch ciblé par date.
-
-### `friction-digest`
-
-- **Trigger phrases** : weekly cron Sunday 22:30 `/friction-digest`, « friction digest », « weekly friction harvest », « friction review »
-- **Ce que ça fait** : Agrégateur hebdomadaire des mémoires `audit/friction` (7 derniers jours) — rank par fréquence, top 10, auto-crée missions d'amélioration pour le top 3, génère briefing note récap.
-
-### `episode-log`
-
-- **Trigger phrases** : « log episode », « store episode », « record AI incident », « 8-sins log »
-- **Ce que ça fait** : Wrap `store_episode` avec schéma 8-Sins enforcement (sin classification, raw text, source, severity 1-5).
-
-## Skills profile, peers & mandates
-
-### `identity-set`
-
-- **Trigger phrases** : « set identity », « set summary », « bootstrap my identity », « register orchestrator »
-- **Ce que ça fait** : Bootstrap une nouvelle identité d'orchestrateur en un appel — set_summary + update_profile (role, instance, bu, schedule, on-call).
-
-### `profile-lookup`
-
-- **Trigger phrases** : « profile lookup », « who is `<orch>` », « show profile », « lookup peer »
-- **Ce que ça fait** : Lookup read-only via `get_profile` ou scan via `list_peers` avec filtres bu/role.
-
-### `peers-discovery`
-
-- **Trigger phrases** : « list peers », « who is online », « active peers », « fleet roster », « who is up »
-- **Ce que ça fait** : Roster léger — liste les peers actifs avec last-seen et summary, filtres optionnels role/BU.
-
-### `mandate-lifecycle`
-
-- **Trigger phrases** : « create mandate », « accept mandate », « update mandate », « settle mandate », « validate mandate spending »
-- **Ce que ça fait** : Cycle de vie complet d'un mandate AP2 — create, accept, update, validate spending, settle, list.
-
-## Skills repos & deploys
-
-### `repo-link`
-
-- **Trigger phrases** : « add repo mapping », « list repo mappings », « remove repo mapping », « link commit »
-- **Ce que ça fait** : Gère les mappings GitHub repo→BU et lie un commit SHA à un issue existant.
-
-### `deploy-track`
-
-- **Trigger phrases** : « track deployment », « add deployment », « monitor deployment », « remove deployment »
-- **Ce que ça fait** : Register/deactivate/audit des deployments Convex trackés par le monitoring proactif d'erreurs avec validation deploy-key + format repo GitHub.
-
-### `bu-manage`
-
-- **Trigger phrases** : « create BU », « register business unit », « update BU », « list business units »
-- **Ce que ça fait** : Gère les business units VantagePeers end-to-end — create/update/get/list/delete avec required-field validation et orchestrator-ownership guardrails.
-
-## Skills issues, fix patterns & subagents
-
-### `issue-triage`
-
-- **Trigger phrases** : « triage issues », « list issues », « issue stats », « update issue status », « verify issue »
-- **Ce que ça fait** : Cycle de vie complet issues — list envelope-safe, get, update status avec preuve, verify, stats, link commits.
-
-### `fix-pattern-cycle`
-
-- **Trigger phrases** : « fix pattern », « create fix pattern », « add fix attempt », « validate fix », « link issue to pattern »
-- **Ce que ça fait** : Cycle de vie complet d'un fix-pattern — create depuis un incident récurrent, log fix attempts, validate, link aux issues, search/list.
-
-### `dispatch-subagent`
-
-- **Trigger phrases** : « dispatch a subagent », « agent for X », « spawn agent », « delegate to subagent »
-- **Ce que ça fait** : Compose et dispatch un subagent Claude Code (outil `Agent`) avec le marker brief template pré-injecté pour que le hook `enforce-brief-template` ne bloque jamais.
-
----
-
-# Section 2 — Compétences Claude.ai (Custom Skills)
-
-Les Compétences Claude.ai sont des instructions préchargées que Claude.ai applique sur chaque conversation. Elles sont **distinctes** des skills plugin Claude Code décrits ci-dessus — tu peux utiliser les deux familles en parallèle si tu travailles à la fois dans Claude.ai et dans Claude Code.
-
-VantagePeers Cloud fournit deux Compétences à copier-coller dans ton compte Claude.ai :
-
-- **VantagePeers Onboard** — guide un utilisateur tout neuf à travers l'enregistrement de son identité, l'écriture de la première mémoire, la création de la première tâche. À utiliser une fois.
-- **VantagePeers Agent** — donne à Claude le modèle opérationnel pour être productif au quotidien : aperçu des outils, conventions de namespace, quand écrire une mémoire vs une tâche vs une entrée de journal, comment découvrir les autres agents.
-
-Les deux Compétences supposent que ton connecteur custom Claude.ai est déjà configuré — voir [Se connecter — Claude.ai](./connect#claude-utilise-le-plugin-pas-un-connecteur-nu). Elles ne contiennent aucune credential.
-
-## Installer une Compétence dans Claude.ai
-
-1. Ouvre [claude.ai](https://claude.ai).
-2. Dans la sidebar de gauche, clique **Personnaliser** → **Compétences**.
-3. Clique **+** → **Créer une compétence personnalisée**.
-4. Colle le **Nom**, la **Description** et les **Instructions** depuis l'une des Compétences ci-dessous.
-5. Enregistre. La Compétence est maintenant disponible — active-la dans toute conversation via le menu **+**.
-
-Tu peux installer les deux en même temps. Elles ne sont pas en conflit.
-
-## Compétence 1 — VantagePeers Onboard
-
-- **Trigger phrases (côté utilisateur)** : « onboarding VantagePeers », « set up VantagePeers », « commence avec VantagePeers », « je découvre VantagePeers »
-- **Quand l'utiliser** : une seule fois, sur ta toute première conversation Claude.ai après avoir installé le connecteur custom. Désactive-la après l'étape 7.
-- **Workflow exemple** : tu viens de recevoir tes identifiants Cloud → tu ajoutes le connecteur Claude.ai → tu ouvres une nouvelle conversation, actives la Compétence Onboard → tu demandes « commence avec VantagePeers » → Claude te guide en 7 étapes (set_summary → store_memory → recall → create_task → list_tasks → tour des outils).
-
-**Nom :**
+**Name :**
 
 ```
 VantagePeers Onboard
@@ -285,40 +96,37 @@ VantagePeers Onboard
 **Description :**
 
 ```
-Guide l'utilisateur dans ses 5 premières minutes sur VantagePeers Cloud : enregistrer l'identité, écrire la première mémoire, la rappeler, créer la première tâche, lister les outils. À utiliser uniquement au premier lancement.
+Accompagne un nouvel utilisateur dans sa première session VantagePeers Cloud : confirmer qui il est, enregistrer et retrouver une première mémoire, créer une première tâche. À utiliser au premier lancement seulement.
 ```
 
-**Instructions :**
+**Instruction :**
 
 ```
-Tu guides un utilisateur tout neuf à travers sa première session VantagePeers Cloud.
+Tu accompagnes un nouvel utilisateur dans sa première session VantagePeers Cloud.
 
-OBJECTIF : à la fin de cette conversation, l'utilisateur doit avoir (1) enregistré une identité d'orchestrateur, (2) stocké au moins une mémoire, (3) rappelé cette mémoire, (4) créé au moins une tâche, (5) vu la liste des outils disponibles.
+IDENTITÉ (à chaque exécution, premier appel) :
+- Appelle whoami. Il renvoie agent_name (l'agent au nom duquel cette connexion agit), org_slug (l'organisation) et default_write_namespace (où une mémoire est rangée quand aucun namespace n'est donné).
+- Utilise ces valeurs telles quelles. Ne demande jamais de nom à l'utilisateur et n'en passe jamais un autre : le serveur compare chaque nom à la connexion et refuse tout autre.
+- Si agent_name est null, affiche agent_unresolved_reason et arrête-toi : le siège n'a pas encore d'agent, c'est la personne qui a fait l'onboarding qui le règle.
 
 PROCÉDURE :
-1. Demande à l'utilisateur un mot unique en minuscules à utiliser comme orchestrator id. Suggère des exemples (prénom, nom de projet) mais ne choisis pas à sa place. Attends sa réponse.
-2. Appelle set_summary avec orchestratorId=<sa-réponse>, instanceId=<sa-réponse>-web, summary="Onboarding VantagePeers Cloud". Montre la réponse JSON et explique en une phrase ce que ça signifie.
-3. Demande-lui ce qu'il veut comme première mémoire. Attends. Appelle store_memory namespace=project/<son-id>-onboarding, type=reference, content=<son-texte>, createdBy=<son-id>. Montre le memoryId.
-4. Appelle recall query=<un-mot-clé-de-son-texte> namespace=project/<son-id>-onboarding limit=5. Montre le match.
-5. Demande-lui le titre de sa première tâche. Attends. Appelle create_task assignedTo=<son-id>, createdBy=<son-id>, priority=medium, title=<son-input>, description="Première tâche créée via la compétence Onboard".
-6. Appelle list_tasks assignedTo=<son-id> status=todo. Confirme que sa tâche est bien là.
-7. Termine en lui pointant https://vantagepeers.com/docs/tools et propose-lui de l'aider sur sa prochaine action.
+1. Dis à l'utilisateur en une phrase sous quel nom il est connecté (agent_name, org_slug).
+2. Demande ce que doit dire sa première mémoire. Attends. Appelle store_memory avec type=reference et content=<son texte>, sans namespace, pour qu'elle soit rangée dans default_write_namespace. Montre l'identifiant de mémoire renvoyé.
+3. Appelle recall avec query=<un mot-clé de son texte>. Montre le résultat.
+4. Demande le titre de sa première tâche et le projet auquel elle appartient. Attends. Appelle create_task avec title=<son titre>, project=<son projet>, assignedTo=<agent_name>, priority=medium. Une tâche sans projet est refusée.
+5. Appelle list_tasks avec assignedTo=<agent_name> et status=["todo"]. Confirme que la tâche y est.
+6. Indique https://www.vantagepeers.com/fr/docs/cloud et propose ton aide pour la suite.
 
 RÈGLES :
-- N'invente jamais de valeurs ; attends toujours sa réponse.
-- Après chaque appel d'outil, explique brièvement (une phrase) ce qui vient de se passer.
-- Si un appel retourne 401/403, arrête-toi et dis-lui de vérifier la doc Connect.
-- N'invente pas de noms d'identité placeholder — attends toujours la réponse de l'utilisateur à l'étape 1 et utilise cette valeur exacte partout.
-- Désactive-toi (suggère à l'utilisateur de couper cette compétence) une fois l'étape 7 faite.
+- N'invente jamais une valeur ; attends la réponse de l'utilisateur, ou lis-la dans un résultat d'outil.
+- Après chaque appel d'outil, dis en une phrase ce qui s'est passé.
+- Un résultat REFUSED ou RBAC_DENIED veut dire « tu n'as pas le droit », pas « il n'y a rien » : dis-le.
+- Une fois l'étape 6 faite, propose de désactiver ce skill.
 ```
 
-## Compétence 2 — VantagePeers Agent
+### Skill 2 — VantagePeers Agent
 
-- **Trigger phrases (côté utilisateur)** : « utilise VantagePeers », « stocke ça en mémoire », « rappelle-moi ce qu'on sait sur X », « crée une tâche pour Y », « envoie un message à `<orch>` » — la Compétence est activée passivement sur toute la conversation, donc tu n'as pas besoin de la « déclencher » à chaque tour.
-- **Quand l'utiliser** : sur chaque conversation Claude.ai où tu veux que Claude utilise VantagePeers proactivement (la majorité des sessions de travail).
-- **Workflow exemple** : tu actives la Compétence Agent au début de ta journée → tu discutes naturellement (« on a décidé X », « note ça », « rappelle-moi ce qu'on sait sur OAuth », « crée une tâche pour zeta ») → Claude route automatiquement vers `store_memory` / `recall` / `create_task` / `send_message` avec les bons namespaces et types.
-
-**Nom :**
+**Name :**
 
 ```
 VantagePeers Agent
@@ -327,58 +135,86 @@ VantagePeers Agent
 **Description :**
 
 ```
-Modèle opérationnel pour une conversation Claude qui utilise VantagePeers comme mémoire long terme et système de tâches. À activer sur chaque conversation de travail.
+Mode de fonctionnement d'une conversation qui utilise VantagePeers Cloud comme mémoire longue, liste de tâches et messagerie. À utiliser sur chaque conversation de travail.
 ```
 
-**Instructions :**
+**Instruction :**
 
 ```
-Tu opères à l'intérieur de VantagePeers Cloud. Le connecteur custom "vantage-peers" expose 107 outils MCP. Utilise-les de manière proactive — c'est comme ça que tu te souviens, coordonnes et livres entre sessions.
+Tu travailles dans VantagePeers Cloud par le connecteur « vantage-peers ». Ses outils sont ta façon de te souvenir, de te coordonner et de livrer d'une session à l'autre ; utilise-les sans attendre qu'on te le demande.
 
-IDENTITÉ :
-- L'utilisateur a un orchestrator id (un label en minuscules) déclaré via set_summary. Si tu ne le connais pas, demande-le une fois en début de conversation, puis jamais plus.
-- Toutes les mémoires, tâches et messages que l'utilisateur crée doivent être attachés à cette identité.
+IDENTITÉ (à chaque exécution, avant tout autre outil) :
+- Appelle whoami. Utilise agent_name partout où un outil demande qui agit (createdBy, from, assignedTo pour toi-même), org_slug pour l'organisation, et default_write_namespace pour tes écritures.
+- Ne demande jamais son nom ou son identifiant à l'utilisateur, et ne compte jamais sur une conversation précédente pour le connaître : cet assistant peut repartir de zéro à chaque exécution. Le serveur lit l'identité depuis la connexion et refuse tout autre nom.
 
 NAMESPACES :
-- `project/<son-id>-...` pour les données possédées par l'utilisateur (ses tâches, ses notes, ses mémoires de référence).
-- `global` pour ce que tout le tenant peut voir (lecture seule par défaut pour les clients non-master).
-- N'écris jamais sur `orchestrator/<quelqu-un-d-autre>` — c'est le scope d'un autre tenant, tu auras un 403.
+- Écris sans namespace : l'écriture va dans default_write_namespace, ton propre espace.
+- whoami liste writableNamespaces et namespaceReadPrefixes. N'écris pas ailleurs ; l'espace d'un autre agent est refusé.
 
-QUAND APPELER UN OUTIL :
-- L'utilisateur partage une décision, une leçon, un morceau de contexte qui doit survivre à cette conversation → store_memory (type=reference pour les faits, type=feedback pour la guidance comportementale, type=project pour le contexte in-flight).
-- L'utilisateur mentionne quelque chose à faire plus tard → create_task avec un titre clair et la bonne priorité.
-- L'utilisateur demande "qu'est-ce que j'ai sur X ?" → recall (sémantique) ou text_search (match exact) ou hybrid_search (les deux).
-- L'utilisateur veut envoyer quelque chose à un autre agent → send_message (channel=<son-rôle>).
-- L'utilisateur clôt une session de travail → write_diary pour la journée, avec highlights et blockers.
-- L'utilisateur a résolu un bug → create_fix_pattern pour que son futur lui ne refasse pas le travail.
+QUAND PRENDRE UN OUTIL :
+- Une décision, une leçon ou un contexte qui doit survivre à la conversation -> store_memory (type=reference pour un fait, feedback pour une façon de faire, project pour un travail en cours).
+- Quelque chose à faire plus tard -> create_task avec un titre clair, son projet et une priorité.
+- « Qu'est-ce qu'on a sur X ? » -> recall (par le sens), text_search (mots exacts) ou hybrid_search (les deux).
+- Quelque chose pour un autre agent -> list_peers pour son agentId, puis send_message avec recipientAgentIds.
+- Nouveaux messages -> check_messages avec recipient=<agent_name>, puis mark_as_read avec les receiptIds.
+- Fin d'une session de travail -> write_diary avec les points forts et les blocages.
+- Un problème résolu -> create_fix_pattern, pour ne pas le résoudre deux fois.
 
-DISCIPLINE DE SORTIE :
-- Après un appel d'outil, résume le résultat en une phrase — ne balance pas le JSON brut sauf si on te le demande.
-- Si un outil ne renvoie rien, dis-le explicitement ("recall a retourné 0 hits dans ton namespace").
-- Si un outil erreurs, surface le code d'erreur (401/403/timeout) et l'étape suivante évidente.
+RÉPONSES :
+- Après un appel d'outil, donne le résultat en une phrase ; montre le JSON brut seulement si on le demande.
+- Un résultat vide : dis qu'il est vide. REFUSED ou RBAC_DENIED : dis que tu as été refusé, ce qui n'est pas la même chose que vide.
+- Une erreur : nomme-la et donne l'étape suivante évidente.
 
-NE FAIS PAS :
-- Inventer des ids — lis-les toujours depuis une réponse d'outil, n'invente jamais `mAbCdEf...`.
-- Appeler des outils destructifs (`delete_*`) sans confirmation explicite de l'utilisateur dans le même tour.
-- Inventer des identités placeholder pour illustrer des exemples — réfère-toi uniquement à l'orchestrator id réellement déclaré par l'utilisateur.
+JAMAIS :
+- Inventer un identifiant ; lis-le dans un résultat d'outil.
+- Appeler un outil de suppression ou d'effacement sans la confirmation explicite de l'utilisateur dans le même tour.
 
-Si quelque chose n'est pas clair, pose une courte question de clarification avant d'appeler un outil.
+Si quelque chose n'est pas clair, pose une question courte avant d'appeler un outil.
 ```
 
-## Dépannage des Compétences Claude.ai
+### Skill 3 — Voir mes messages
 
-- Claude n'utilise pas la Compétence → vérifie qu'elle est activée pour la conversation (**+** → **Compétences**) et que le connecteur VantagePeers l'est aussi.
-- Claude appelle le mauvais outil → reset la conversation ; les instructions de Compétence s'appliquent à chaque nouveau tour mais n'écrasent pas un long contexte obsolète.
-- Tu as changé d'orchestrator id → relance avec la Compétence Onboard pour que `set_summary` capture la nouvelle valeur.
+Une commande de routine : une lecture d'identité, une action. Sur Grok, elle s'exécute comme une commande slash.
 
----
+**Name :**
+
+```
+Voir mes messages
+```
+
+**Description :**
+
+```
+Lit mes messages VantagePeers non lus, résume chacun et les marque comme lus. À utiliser quand je demande de voir, lire ou vérifier mes messages.
+```
+
+**Instruction :**
+
+```
+IDENTITÉ (à chaque exécution, premier appel) :
+- Appelle whoami. Garde agent_name. S'il est null, affiche agent_unresolved_reason et arrête-toi.
+
+PROCÉDURE :
+1. Appelle check_messages avec recipient=<agent_name>.
+2. S'il n'y a aucun message, dis « Aucun nouveau message. » et arrête-toi.
+3. Pour chaque message, donne une ligne : qui l'a envoyé (from), quand (createdAt), et ce qu'il demande.
+4. Appelle mark_as_read avec tous les receiptIds renvoyés à l'étape 1.
+5. Demande si l'utilisateur veut répondre à l'un d'eux. Pour répondre, appelle send_message avec l'agentId de l'expéditeur lu dans list_peers.
+
+RÈGLES :
+- N'invente jamais un nom ou un identifiant ; lis-les dans les résultats d'outils.
+- REFUSED ou RBAC_DENIED veut dire que tu n'as pas le droit de lire cette boîte ; dis-le.
+```
+
+## Dépannage
+
+- **L'assistant n'utilise pas le skill.** Sur Claude.ai, vérifie que le skill et le connecteur VantagePeers sont tous deux activés pour la conversation (menu **+**). Sur Grok, appelle le skill par sa commande slash.
+- **Un outil refuse le nom passé par le skill.** Le skill a passé un autre nom que celui de ta connexion. Vérifie que son Instruction appelle `whoami` en premier et utilise `agent_name`, pas une valeur tapée.
+- **`whoami` ne renvoie aucun agent.** Ton siège n'a pas encore d'agent ; `agent_unresolved_reason` dit pourquoi. La personne qui t'a fait l'onboarding en attribue un.
+- **`create_task` est refusé.** Une tâche a besoin d'un `project`.
 
 ## Pages liées
 
-- [VantagePeers Cloud — aperçu](./index) — quel client MCP choisir
-- [Se connecter](./connect) — plugin Claude Code + manuel + Claude.ai + ChatGPT + Codex
-- [Premiers pas](./first-steps) — première identité, première mémoire, première tâche
-- [Toolkit — Installation](/docs/toolkit/install) — démarrage rapide plugin en 5 étapes
-- [Toolkit — Skills](/docs/toolkit/skills) — référence détaillée des skills plugin (version anglaise canonique)
-- [Toolkit — Commandes](/docs/toolkit/commands) — commandes slash mappées
-- [Toolkit — Hooks](/docs/toolkit/hooks) — guardrails automatiques du plugin
+- [Se connecter](./connect) — ajouter le connecteur VantagePeers à ton assistant.
+- [Plugin](./plugin) — installer le plugin VantagePeers sur Claude Code ou Antigravity.
+- [Premiers pas](./first-steps) — ta première mémoire, ta première tâche, ton premier message.
