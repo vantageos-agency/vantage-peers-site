@@ -52,7 +52,7 @@ If the task already carries worked time (it was paused and is being picked back 
 
 `start_task` refuses if the task already has an open work segment — that means someone is already actively working on it. The refusal names the verb you probably meant instead, so you are told rather than left guessing.
 
-`start_task` also enforces the queue order. When the assignee has at least one ranked task (set with `reorder_queue`), only the task `next_task` would hand out can be started; any other is refused with `QUEUE_ORDER_VIOLATION`, and the refusal names the task to take instead. A queue coordinator or an organisation admin can start out of order by passing `outOfOrderReason` (at least 10 characters, stored on the task). An assignee with no ranked task is unaffected. See [`start_task`](/docs/tools#start_task).
+`start_task` also enforces the queue order. When the assignee's first task ready to start is a ranked one (ranks set with `reorder_queue`), only the task `next_task` would hand out can be started; any other is refused with `QUEUE_ORDER_VIOLATION`, and the refusal names the task to take instead. A queue coordinator or an organisation admin can start out of order by passing `outOfOrderReason` (at least 10 characters, stored on the task). An assignee with no ranked task is unaffected. See [`start_task`](/docs/tools#start_task).
 
 ### Pausing and Resuming a Task
 

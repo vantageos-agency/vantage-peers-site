@@ -52,7 +52,7 @@ Si la tâche porte déjà du temps travaillé (elle était en pause et est repri
 
 `start_task` refuse si la tâche a déjà un segment de travail ouvert — cela signifie que quelqu'un travaille déjà activement dessus. Le refus nomme le verbe probablement attendu à la place, pour que vous soyez informé plutôt que laissé à deviner.
 
-`start_task` impose aussi l'ordre de la file. Quand l'assigné a au moins une tâche classée (fixée avec `reorder_queue`), seule la tâche que `next_task` remettrait peut être démarrée ; toute autre est refusée avec `QUEUE_ORDER_VIOLATION`, et le refus nomme la tâche à prendre à la place. Un coordinateur de file ou un admin de l'organisation peut démarrer hors ordre en passant `outOfOrderReason` (au moins 10 caractères, enregistrés sur la tâche). Un assigné sans tâche classée n'est pas concerné. Voir [`start_task`](/docs/tools#start_task).
+`start_task` impose aussi l'ordre de la file. Quand la première tâche prête à démarrer de l'assigné est une tâche classée (rangs fixés avec `reorder_queue`), seule la tâche que `next_task` remettrait peut être démarrée ; toute autre est refusée avec `QUEUE_ORDER_VIOLATION`, et le refus nomme la tâche à prendre à la place. Un coordinateur de file ou un admin de l'organisation peut démarrer hors ordre en passant `outOfOrderReason` (au moins 10 caractères, enregistrés sur la tâche). Un assigné sans tâche classée n'est pas concerné. Voir [`start_task`](/docs/tools#start_task).
 
 ### Mettre en pause et reprendre une tâche
 

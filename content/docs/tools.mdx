@@ -394,7 +394,7 @@ Read-only. Returns the one task an agent should take next: among the agent's `to
 
 Output is `{ found, task?, message? }`. With `found: true`, `task` holds `_id`, `_creationTime`, `title`, `description?`, `status`, `priority`, `assignedTo`, `missionId?` and `queueRank?`. With `found: false`, a `message` says why: an empty answer is stated, never silent.
 
-`next_task` only reads. `start_task` is what takes the task, and it refuses any other task with `QUEUE_ORDER_VIOLATION` while the assignee has a ranked task (see [`start_task`](#start_task)).
+`next_task` only reads. `start_task` is what takes the task, and it refuses any other task with `QUEUE_ORDER_VIOLATION` when the assignee's first task ready to start is a ranked one (see [`start_task`](#start_task)).
 
 <Callout type="info">
 Order is a property of the queue, not of a dependency. `reorder_queue` sets order without dependencies: a task listed before a task it depends on is still not handed out by `next_task` until its dependencies are done. Keep dependencies for real prerequisites. The queue features are available on both Cloud and Self-host, and change nothing for a caller that never sets a rank.
@@ -446,7 +446,7 @@ Refuses if the task already has an open work segment (someone is already activel
 }
 ```
 
-**The queue order is enforced.** When the assignee has at least one ranked task (set with `reorder_queue`), `start_task` accepts only the task `next_task` would hand out. Any other `todo` task is refused with `QUEUE_ORDER_VIOLATION`, and the refusal names the task to take instead (`take <taskId> ("<title>") instead`). Take that task, or call `next_task` and start what it returns.
+**The queue order is enforced.** When the assignee's first task ready to start is a ranked one (ranks set with `reorder_queue`), `start_task` accepts only the task `next_task` would hand out. Any other `todo` task is refused with `QUEUE_ORDER_VIOLATION`, and the refusal names the task to take instead (`take <taskId> ("<title>") instead`). Take that task, or call `next_task` and start what it returns.
 
 | Param | Notes |
 |-------|-------|
@@ -460,7 +460,7 @@ Refuses if the task already has an open work segment (someone is already activel
 }
 ```
 
-Unchanged cases: an assignee with no ranked task starts any task as before; a task blocked on unfinished dependencies is skipped when the next task is chosen, so it never forces a refusal; the order is read per organisation. An assignee holding too many `todo` tasks for the queue to be judged is refused with `QUEUE_TOO_LARGE`.
+Unchanged cases: an assignee with no ranked task starts any task as before; a task blocked on unfinished dependencies is skipped when the next task is chosen, so it never forces a refusal; the order is read per organisation. When a ranked task is among the `todo` tasks scanned, an assignee holding too many `todo` tasks for the queue to be judged is refused with `QUEUE_TOO_LARGE`; with no ranked task in the scan, the start goes through.
 
 ### `pause_task`
 
