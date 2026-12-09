@@ -137,7 +137,7 @@ Installation : `claude plugin marketplace add vantageos-agency/vantage-peers-plu
 ### `dispatch-task-start`
 
 - **Trigger phrases** : « start task `<id>` », « begin task », « pick up `<id>` », « start_task »
-- **Ce que ça fait** : Wrap `start_task` avec sweep automatique des `in_progress` stales pour que le hook `enforce-irp-sequence` ne bloque jamais. Quand la file de l'assigné est classée, seule la tâche remise par `next_task` démarre : toute autre est refusée avec `QUEUE_ORDER_VIOLATION`, qui nomme la tâche à prendre.
+- **Ce que ça fait** : Wrap `start_task` avec sweep automatique des `in_progress` stales pour que le hook `enforce-irp-sequence` ne bloque jamais. Quand la file de l'assigné est classée, seule la tâche remise par `next_task` démarre : toute autre est refusée avec `QUEUE_ORDER_VIOLATION`, qui nomme la tâche à prendre ; seul un coordinateur de file ou un admin de l'organisation peut démarrer hors ordre avec `outOfOrderReason` (au moins 10 caractères).
 
 ### `dispatch-task-complete`
 
