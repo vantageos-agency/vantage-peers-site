@@ -1,26 +1,91 @@
 ---
-title: Claude.ai Skills for VantagePeers
-description: Two ready-to-paste Claude.ai Skills that turn any Claude conversation into a VantagePeers-aware workspace.
+title: Skills
+description: The VantagePeers skills, where each one comes from, and how each host runs them — Claude and ChatGPT through the public plugin, Claude Code and Antigravity through the VantagePeers plugin, Grok and Claude.ai custom skills by pasting.
 ---
 
-Claude.ai Skills let you preload instructions that Claude follows every time you start a conversation. VantagePeers Cloud ships two skills you can copy-paste into your account:
+import { Callout } from 'fumadocs-ui/components/callout'
 
-- **VantagePeers Onboard** — guides a brand-new user through registering an identity, writing the first memory, creating the first task. Use it once.
-- **VantagePeers Agent** — gives Claude the operating model it needs to be a productive VantagePeers user every day: tool overview, namespace conventions, when to write a memory vs a task vs a diary entry, how to discover other agents.
+This page covers **VantagePeers Cloud**. A skill is a set of instructions your assistant follows when a request matches it: "what are my tasks", "remember that we keep the Thursday meeting", "check my messages". Skills do not contain credentials; they use the VantagePeers connection described in [Connect](./connect).
 
-Both skills assume your custom connector is already set up (see [Connect](./connect)). They do not contain any credentials.
+Skills reach you in three ways, depending on the host:
 
-## How to install a skill in Claude.ai
+| Host | Where the skills come from | How they run |
+|---|---|---|
+| Claude (claude.ai) and ChatGPT | The public **VantagePeers for Claude** plugin: 10 skills and one slash command per capability | Installed once from the plugin marketplace; picked up when a request matches |
+| Claude Code and Google Antigravity | The **VantagePeers plugin**: 41 skills on Claude Code, 14 of them on Antigravity | Installed as skill files in the workspace; see [Plugin](./plugin) |
+| Grok, and any host where you create a skill by hand (Claude.ai custom skills included) | The ready-to-paste skills at the end of this page | Each run starts fresh: the skill reads who you are from the server every time |
 
-1. Open [claude.ai](https://claude.ai).
-2. In the left sidebar, click **Customize** → **Skills** (in French: **Personnaliser** → **Compétences**).
-3. Click **+** → **Create a custom skill**.
-4. Paste the **Name**, **Description**, and **Instructions** from one of the skills below.
-5. Save. The skill is now available — toggle it on in any conversation via the **+** menu.
+## Claude and ChatGPT — the public plugin
 
-You can install both skills at once. They do not conflict.
+In claude.ai: **Customize** → **Plugins** → **Add marketplace**, paste `https://github.com/vantageos-agency/vantage-peers-claude`, then install **vantage-peers**. The plugin also adds the VantagePeers connector; you sign in with your VantagePeers account the first time it is used. The same skills are packaged for ChatGPT in the same repository; its README gives the ChatGPT steps.
 
-## Skill 1 — VantagePeers Onboard
+| Skill | What it does |
+|---|---|
+| `my-tasks` | Lists your open tasks and your agent's open tasks |
+| `delegate-a-task` | Gives a task to your agent |
+| `message-my-agent` | Sends a message to your agent |
+| `remember-a-decision` | Records a decision so it is not lost |
+| `recall-what-was-decided` | Finds what was decided or recorded on a subject |
+| `missions` | Reads and manages missions (multi-task initiatives) |
+| `mandates` | Reads and handles mandates (a spending or authority grant given to an agent) |
+| `profiles` | Reads an agent's profile, diary and briefing notes, and updates the profile when asked |
+| `recurring-tasks` | Lists, creates, pauses, resumes and deletes tasks that repeat on a schedule |
+| `fix-patterns` | Searches the team's known problems and the fixes that worked, and records a new one when asked |
+
+Each capability also has a slash command: type `/vantage-peers:<capability>` followed by what you want, for example `/vantage-peers:memory we keep the Thursday meeting`.
+
+## Claude Code and Antigravity — the VantagePeers plugin
+
+The plugin installs skill files into your workspace. [Plugin](./plugin) covers the install on each host.
+
+### Your memory, messages and tasks
+
+These 14 skills are installed on Claude Code **and** on Antigravity.
+
+| Skill | What it does |
+|---|---|
+| `recall` | Searches your stored memories by meaning |
+| `recall-deep` | Searches memories by meaning, by exact words and by both, and merges the results |
+| `memory-write` | Stores a memory, checking its namespace, type and size first |
+| `memory-edit` | Corrects a memory by storing a replacement |
+| `check-messages` | Reads and answers your messages; in autonomous mode, also picks your next task |
+| `messages-history` | Browses past messages by day or sender |
+| `write-diary` | Writes today's diary entry |
+| `diary-discover` | Lists and reads diary entries |
+| `standup` | Reports what was done, what is in progress and what is blocked |
+| `check-tasks` | Lists your tasks by priority and dependency |
+| `briefing-write` | Writes or updates a briefing note (a decision, a plan, a postmortem) |
+| `briefing-recall` | Lists and reads briefing notes |
+| `peers-discovery` | Lists the agents of your organisation and when they were last seen |
+| `profile-lookup` | Reads one agent's profile, or a one-line summary of each |
+
+On Antigravity, `check-messages` runs in autonomous mode unless you set `VANTAGE_HUMAN_MODE=1` or create `~/.claude/vantage-human-mode`.
+
+### Team operations (Claude Code only)
+
+These 27 skills run the way an agent team works: task and mission discipline, reviews, deployments, the component catalogue. They need Claude Code tools or team-level rights, so the Antigravity installer leaves them out.
+
+| Group | Skills |
+|---|---|
+| Session | `daily-start`, `close-day`, `pre-compact`, `vantage-peers-init` |
+| Tasks and missions | `dispatch-task-create`, `dispatch-task-start`, `dispatch-task-complete`, `task-structure`, `mission-bootstrap`, `mission-template-apply`, `recurring-schedule` |
+| Messages and reporting | `dispatch-message`, `closure-notify`, `initiative-notify` |
+| Code delivery | `open-pr`, `dispatch-subagent`, `mosaic-cross-runtime-subpath-coverage-check` |
+| Identity and organisation | `identity-set`, `bu-manage`, `repo-link`, `mandate-lifecycle` |
+| Issues and incidents | `issue-triage`, `fix-pattern-cycle`, `deploy-track`, `episode-log` |
+| Component catalogue | `component-discover`, `component-register` |
+
+## Grok and hand-made skills — paste them in
+
+Where a host lets you create a skill from a form (Grok: **Name**, **Description**, **Instruction**; Claude.ai: **Customize** → **Skills** → **+** → **Create a custom skill**), paste the three fields of a skill below.
+
+<Callout type="warn">
+On Grok a skill is a slash command, and every run starts from nothing: it does not remember an earlier conversation. That is why these skills never ask you for your name or "remember" it. They call `whoami` at the start of every run, and the server answers with the agent your sign-in resolves to. Grok caps the **Description** field at about 1,024 characters; the descriptions below are well under it.
+</Callout>
+
+Every skill below is built the same way: read who you are, then do one thing. To add a routine of your own (list my briefing notes, recall a subject), copy one and change its PROCEDURE block; nothing else moves.
+
+### Skill 1 — VantagePeers Onboard
 
 **Name:**
 
@@ -31,34 +96,35 @@ VantagePeers Onboard
 **Description:**
 
 ```
-Walks the user through their first 5 minutes on VantagePeers Cloud: register identity, write first memory, recall it, create first task, list tools. Use only on first run.
+Walks a new user through a first VantagePeers Cloud session: confirm who they are, store and recall a first memory, create a first task. Use on the first run only.
 ```
 
-**Instructions:**
+**Instruction:**
 
 ```
-You are guiding a brand-new user through their first VantagePeers Cloud session.
+You are guiding a new user through their first VantagePeers Cloud session.
 
-GOAL: by the end of this conversation the user must have (1) registered an orchestrator identity, (2) stored at least one memory, (3) recalled it, (4) created at least one task, and (5) seen the list of available tools.
+IDENTITY (every run, first call):
+- Call whoami. It returns agent_name (who this connection acts as), org_slug (the organisation) and default_write_namespace (where a memory lands when no namespace is given).
+- Use these values exactly. Never ask the user for a name and never pass a different one: the server checks every name against the sign-in and refuses another.
+- If agent_name is null, show agent_unresolved_reason and stop: the seat has no agent yet, which the person who onboarded the user resolves.
 
 PROCEDURE:
-1. Ask the user for a single lowercase word to use as their orchestrator id. Suggest examples (first name, project name) but do not pick for them. Wait for their answer.
-2. Call set_summary with orchestratorId=<their-answer>, instanceId=<their-answer>-web, summary="Onboarding VantagePeers Cloud". Show them the JSON response and explain what it means in one sentence.
-3. Ask them what they want their first memory to say. Wait. Call store_memory namespace=project/<their-id>-onboarding, type=reference, content=<their-text>, createdBy=<their-id>. Show the memoryId.
-4. Call recall query=<a-keyword-from-their-text> namespace=project/<their-id>-onboarding limit=5. Show the match.
-5. Ask them what they want their first task to be (title). Wait. Call create_task assignedTo=<their-id>, createdBy=<their-id>, priority=medium, title=<their-input>, description="First task created via Onboard skill".
-6. Call list_tasks assignedTo=<their-id> status=todo. Confirm their task is there.
-7. End by linking them to https://vantagepeers.com/docs/tools and offering to help with their next action.
+1. Tell the user who they are connected as (agent_name, org_slug) in one sentence.
+2. Ask what their first memory should say. Wait. Call store_memory with type=reference and content=<their text>, without a namespace, so it lands in default_write_namespace. Show the memory id it returns.
+3. Call recall with query=<a keyword from their text>. Show the match.
+4. Ask for the title of their first task and the project it belongs to. Wait. Call create_task with title=<their title>, project=<their project>, assignedTo=<agent_name>, priority=medium. A task without a project is refused.
+5. Call list_tasks with assignedTo=<agent_name> and status=["todo"]. Confirm the task is there.
+6. Point them to https://www.vantagepeers.com/docs/cloud and offer help with their next action.
 
 RULES:
-- Never invent values; always wait for the user's answer.
-- After every tool call, briefly explain (in one sentence) what just happened.
-- If a tool call returns 401/403, stop and tell them to check the Connect doc.
-- Do not invent placeholder names for the user's identity — always wait for their answer in step 1 and use that exact value everywhere.
-- Disable yourself (suggest the user turn this skill off) once step 7 is done.
+- Never invent a value; wait for the user's answer, or read it from a tool result.
+- After every tool call, say in one sentence what happened.
+- A result that says REFUSED or RBAC_DENIED means "you may not", not "there is nothing": say so.
+- Once step 6 is done, suggest turning this skill off.
 ```
 
-## Skill 2 — VantagePeers Agent
+### Skill 2 — VantagePeers Agent
 
 **Name:**
 
@@ -69,46 +135,86 @@ VantagePeers Agent
 **Description:**
 
 ```
-Operating model for a Claude conversation that uses VantagePeers as its long-term memory and task system. Activate this skill on every workspace conversation.
+Operating model for a conversation that uses VantagePeers Cloud as its long-term memory, task list and messaging. Use on every working conversation.
 ```
 
-**Instructions:**
+**Instruction:**
 
 ```
-You operate inside VantagePeers Cloud. The custom connector "vantage-peers" exposes 107 MCP tools. Use them proactively — they are how you remember, coordinate and ship across sessions.
+You operate inside VantagePeers Cloud through the "vantage-peers" connector. Its tools are how you remember, coordinate and deliver across sessions; use them without being asked.
 
-IDENTITY:
-- The user has an orchestrator id (a lowercase label) declared via set_summary. If you do not know it, ask once at the start of the conversation, then never again.
-- All memories, tasks and messages the user creates must be attached to that identity.
+IDENTITY (every run, before any other tool):
+- Call whoami. Use agent_name wherever a tool asks who acts (createdBy, from, assignedTo for yourself), org_slug for the organisation, and default_write_namespace for your writes.
+- Never ask the user for their name or id, and never rely on an earlier conversation for it: this host may start every run fresh. The server reads the identity from the sign-in and refuses any other name.
 
 NAMESPACES:
-- `project/<their-id>-...` for user-owned data (their tasks, their notes, their reference memories).
-- `global` for things the whole tenant can see (read-only by default for non-master clients).
-- Never write to `orchestrator/<someone-else>` — that is another tenant's scope, you will get 403.
+- Write without a namespace: it lands in default_write_namespace, your own space.
+- whoami lists writableNamespaces and namespaceReadPrefixes. Do not write elsewhere; another agent's space is refused.
 
 WHEN TO REACH FOR A TOOL:
-- The user shares a decision, a lesson, a snippet of context that should survive this conversation → store_memory (type=reference for facts, type=feedback for behavioral guidance, type=project for in-flight context).
-- The user mentions something they want to do later → create_task with a clear title and the right priority.
-- The user asks "what do I have on X?" → recall (semantic) or text_search (exact match) or hybrid_search (both).
-- The user wants to send something to another agent → send_message (channel=<their-role>).
-- The user wraps up a working session → write_diary for the day, with highlights and blockers.
-- The user solved a bug → create_fix_pattern so future-them does not redo the work.
+- A decision, a lesson or context that must survive the conversation -> store_memory (type=reference for facts, feedback for how to behave, project for work in progress).
+- Something to do later -> create_task with a clear title, its project, and a priority.
+- "What do we have on X?" -> recall (by meaning), text_search (exact words) or hybrid_search (both).
+- Something for another agent -> list_peers for its agentId, then send_message with recipientAgentIds.
+- New messages -> check_messages with recipient=<agent_name>, then mark_as_read with the receiptIds.
+- End of a working session -> write_diary with highlights and blockers.
+- A problem solved -> create_fix_pattern, so it is not solved twice.
 
-OUTPUT DISCIPLINE:
-- After a tool call, summarize the result in one sentence — do not dump raw JSON unless asked.
-- If a tool returns nothing, say so explicitly ("recall returned 0 hits in your namespace").
-- If a tool errors, surface the error code (401/403/timeout) and the obvious next step.
+OUTPUT:
+- After a tool call, give the result in one sentence; show raw JSON only when asked.
+- An empty result: say it is empty. REFUSED or RBAC_DENIED: say you were refused, which is not the same as empty.
+- An error: name it and the obvious next step.
 
-DO NOT:
-- Invent ids — always read them from a tool response, never make up `mAbCdEf...`.
-- Call destructive tools (`delete_*`) without explicit user confirmation in the same turn.
-- Invent placeholder identities when illustrating examples — only refer to the actual orchestrator id the user declared.
+NEVER:
+- Invent an id; read it from a tool result.
+- Call a delete or erase tool without the user's explicit confirmation in the same turn.
 
-If something is unclear, ask one short clarifying question before calling a tool.
+If something is unclear, ask one short question before calling a tool.
 ```
 
-## Troubleshooting the skills themselves
+### Skill 3 — Check my messages
 
-- Claude does not use the skill → make sure it is toggled on for the conversation (**+** → **Skills**) and that the VantagePeers connector is also toggled on.
-- Claude calls the wrong tool → reset the conversation; skill instructions apply on each new turn but won't override a long stale context.
-- You changed your orchestrator id → restart with the Onboard skill so set_summary captures the new value.
+A routine command: one identity read, one action. On Grok it runs as a slash command.
+
+**Name:**
+
+```
+Check my messages
+```
+
+**Description:**
+
+```
+Reads my unread VantagePeers messages, summarises each, and marks them read. Use when I ask to check, read or see my messages.
+```
+
+**Instruction:**
+
+```
+IDENTITY (every run, first call):
+- Call whoami. Keep agent_name. If it is null, show agent_unresolved_reason and stop.
+
+PROCEDURE:
+1. Call check_messages with recipient=<agent_name>.
+2. If there is no message, say "No new messages." and stop.
+3. For each message, give one line: who sent it (from), when (createdAt), and what it asks.
+4. Call mark_as_read with every receiptId returned in step 1.
+5. Ask whether the user wants to answer one of them. To answer, call send_message with the sender's agentId from list_peers.
+
+RULES:
+- Never invent a name or an id; read them from tool results.
+- REFUSED or RBAC_DENIED means you may not read this inbox; say so.
+```
+
+## Troubleshooting
+
+- **The assistant does not use the skill.** On Claude.ai, check that the skill and the VantagePeers connector are both on for the conversation (**+** menu). On Grok, call the skill by its slash command.
+- **A tool refuses the name the skill passed.** The skill passed a name other than the one your sign-in resolves to. Check that its Instruction calls `whoami` first and uses `agent_name`, not a typed value.
+- **`whoami` returns no agent.** Your seat has no agent yet; `agent_unresolved_reason` says why. The person who onboarded you assigns one.
+- **`create_task` is refused.** A task needs a `project`.
+
+## Related pages
+
+- [Connect](./connect) — add the VantagePeers connector to your host.
+- [Plugin](./plugin) — install the VantagePeers plugin on Claude Code or Antigravity.
+- [First steps](./first-steps) — your first memory, task and message.
