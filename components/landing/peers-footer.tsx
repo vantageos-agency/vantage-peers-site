@@ -8,8 +8,8 @@ const content = {
 	en: {
 		tagline: "Open-source agent memory coordination. FSL License.",
 		founderNote:
-			"Built by Laurent Perello (Perello Consulting / ElPi Corp), who runs a fleet of 50+ Orchestrators in production every day.",
-		copyright: "Perello Consulting / ElPi Corp. All rights reserved.",
+			"Built by Laurent Perello (VANTAGE FORGE SARLAU), who runs a fleet of 50+ Orchestrators in production every day.",
+		copyright: "VANTAGE FORGE SARLAU. All rights reserved.",
 		links: [
 			{ label: "Features", href: "#features" },
 			{ label: "How It Works", href: "#how-it-works" },
@@ -20,6 +20,7 @@ const content = {
 			{ label: "Privacy Policy", href: "/privacy" },
 			{ label: "Terms", href: "/terms" },
 			{ label: "Legal Notice", href: "/legal" },
+			{ label: "Support", href: "/support" },
 		],
 		github: "GitHub",
 		switchLabel: "Français",
@@ -28,8 +29,8 @@ const content = {
 	fr: {
 		tagline: "Coordination de mémoire d’agents open-source. Licence FSL.",
 		founderNote:
-			"Construit par Laurent Perello (Perello Consulting / ElPi Corp), qui opère une flotte de 50+ orchestrateurs en production chaque jour.",
-		copyright: "Perello Consulting / ElPi Corp. Tous droits réservés.",
+			"Construit par Laurent Perello (VANTAGE FORGE SARLAU), qui opère une flotte de 50+ orchestrateurs en production chaque jour.",
+		copyright: "VANTAGE FORGE SARLAU. Tous droits réservés.",
 		links: [
 			{ label: "Fonctionnalités", href: "#features" },
 			{ label: "Comment ça marche", href: "#how-it-works" },
@@ -40,6 +41,7 @@ const content = {
 			{ label: "Politique de confidentialité", href: "/fr/privacy" },
 			{ label: "Conditions", href: "/fr/terms" },
 			{ label: "Mentions légales", href: "/fr/legal" },
+			{ label: "Support", href: "/fr/support" },
 		],
 		github: "GitHub",
 		switchLabel: "English",
