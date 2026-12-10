@@ -96,14 +96,15 @@ The answer must name the agent you chose on the consent page and your organisati
 
 **Audience:** developers with Claude Code installed locally.
 
-The recommended way to connect Claude Code is through the Claude Code plugin marketplace. One command gives you the MCP backend connection **plus** 37+ skills, 7 quality hooks, and 9 slash commands — no manual `.mcp.json` editing required.
+The recommended way to connect Claude Code is through the Claude Code plugin marketplace. The plugin gives you the MCP backend connection **plus** the VantagePeers skills, hooks and expert agent — no manual `.mcp.json` editing required. [Skills](./skills) lists what it installs on each host.
 
-The plugin (`@elpiarthera/vantage-peers-plugin`) ships with a `.claude-plugin/plugin.json` manifest at root, alongside `skills/`, `agents/`, `commands/`, and `hooks/` directories. It wires the VantagePeers MCP server in automatically and registers the full suite of memory, messaging, and task tools in your Claude Code workspace.
+The plugin (`vantage-peers`, from the `vantage-peers-plugin` marketplace at [vantageos-agency/vantage-peers-plugin](https://github.com/vantageos-agency/vantage-peers-plugin)) ships with a `.claude-plugin/plugin.json` manifest at root, alongside `skills/`, `agents/`, `commands/`, and `hooks/` directories. It wires the VantagePeers MCP server in automatically and registers the full suite of memory, messaging, and task tools in your Claude Code workspace.
 
 ### Install
 
 ```bash
-claude plugin install @elpiarthera/vantage-peers-plugin
+claude plugin marketplace add vantageos-agency/vantage-peers-plugin
+claude plugin install vantage-peers@vantage-peers-plugin
 ```
 
 For marketplace documentation and discovery, see the [Claude Code plugin marketplaces](https://code.claude.com/docs/fr/plugin-marketplaces) reference.
