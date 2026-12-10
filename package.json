@@ -7,6 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "check:docs-nav": "node scripts/check-docs-nav-resolves.mjs",
+    "check:docs-nav:probe": "node scripts/check-docs-nav-resolves.probe.mjs",
     "test:e2e": "npx playwright test",
     "test:e2e:ui": "npx playwright test --ui"
   },

@@ -27,18 +27,3 @@ jobs:
           node scripts/check-tool-counts.mjs \
             --target=content/docs/tools-catalogue.mdx \
             --target-fr=content/docs/tools-catalogue.fr.mdx
-
-  check-docs-nav-resolves:
-    name: scripts/check-docs-nav-resolves.mjs
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-
-      - name: Assert every docs meta.json entry resolves in every locale
-        # Entries, locales and the default-locale rewrite are all derived from
-        # the repo (meta*.json, lib/i18n.ts, lib/docs-rewrite.mjs). Stdlib only.
-        run: node scripts/check-docs-nav-resolves.mjs

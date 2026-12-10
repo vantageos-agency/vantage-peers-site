@@ -9,6 +9,11 @@
 //   2. the public URL (/docs/<slug>, /docs/<lang>/<slug>) ends up on a
 //      [lang]=<known locale> route: the default-locale rewrite must apply to a
 //      slug exactly when it carries no locale prefix.
+//   3. coverage fails closed (exit 2): a meta file carrying a key outside the
+//      Fumadocs meta schema, or a run that read zero entries, is refused, never
+//      reported as OK. Legal keys are derived from the installed fumadocs-core
+//      (dist/source/schema.js, metaSchema); if that cannot be read, the run refuses.
+// Exit codes: 0 ok, 1 unreachable entry, 2 refused (could not judge).
 // Stdlib only. Usage: node scripts/check-docs-nav-resolves.mjs [--root <dir>]
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -65,11 +70,45 @@ function landingLocale(url) {
 	return locales.includes(seg) ? seg : null; // null -> [lang] gets a non-locale
 }
 
+// The keys a meta file may carry, read from the installed Fumadocs schema.
+// Fumadocs strips unknown keys silently (z.object), so a renamed key is invisible
+// to the loader: this check is what names it.
+function readLegalMetaKeys() {
+	const schemaFile = join(root, "node_modules/fumadocs-core/dist/source/schema.js");
+	if (!existsSync(schemaFile))
+		refuse(`cannot derive the legal meta keys: ${relative(root, schemaFile)} not found (install dependencies first)`);
+	const m = readFileSync(schemaFile, "utf8").match(/metaSchema\s*=\s*z\.object\(\{([\s\S]*?)\n\s*\}\)/);
+	const keys = m ? [...m[1].matchAll(/^\s*(\w+)\s*:/gm)].map((k) => k[1]) : [];
+	if (!keys.includes("pages"))
+		refuse(`cannot derive the legal meta keys: no metaSchema key list (with "pages") in ${relative(root, schemaFile)}`);
+	return new Set(keys);
+}
+
+function refuse(msg) {
+	console.error(`REFUSING TO JUDGE: ${msg}`);
+	process.exit(2);
+}
+
+const legalKeys = readLegalMetaKeys();
+const files = metaFiles(docsDir);
 const problems = [];
+const unreadable = [];
 let checked = 0;
-for (const file of metaFiles(docsDir)) {
+for (const file of files) {
 	const dir = relative(docsDir, join(file, ".."));
 	const json = JSON.parse(readFileSync(file, "utf8"));
+	if (json === null || typeof json !== "object" || Array.isArray(json)) {
+		unreadable.push(`${relative(root, file)}: not a JSON object`);
+		continue;
+	}
+	for (const key of Object.keys(json))
+		if (!legalKeys.has(key))
+			unreadable.push(`${relative(root, file)}: key "${key}" is not a Fumadocs meta key (legal: ${[...legalKeys].join(", ")})`);
+	if ("pages" in json && !Array.isArray(json.pages)) {
+		unreadable.push(`${relative(root, file)}: "pages" is not an array`);
+		continue;
+	}
+	// A meta file without "pages" is legal: Fumadocs orders the folder itself.
 	for (const entry of json.pages ?? []) {
 		if (typeof entry !== "string") continue;
 		if (/^---.*---$/.test(entry) || entry === "..." || entry.startsWith("[") || entry.startsWith("!") || entry.startsWith("..."))
@@ -91,6 +130,14 @@ for (const file of metaFiles(docsDir)) {
 		}
 	}
 }
+
+if (unreadable.length) {
+	console.error(`REFUSING TO JUDGE: ${unreadable.length} meta file problem(s) the check cannot read`);
+	for (const u of unreadable) console.error(`  ${u}`);
+	process.exit(2);
+}
+if (checked === 0)
+	refuse(`${files.length} meta files read (${files.map((f) => relative(root, f)).join(", ") || "none"}), 0 nav entries checked`);
 
 if (problems.length) {
 	console.error(`FAIL: ${problems.length} unreachable nav entr${problems.length === 1 ? "y" : "ies"} (of ${checked} checked)`);
