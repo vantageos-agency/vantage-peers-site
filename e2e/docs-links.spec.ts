@@ -48,3 +48,14 @@ test.describe("docs Quick Links — no 404 regressions (#110, #111)", () => {
 		await expect(archLink).toBeVisible();
 	});
 });
+
+// Regression: "envelope-safety" starts with "en", which the default-locale
+// rewrite once mistook for the "en" locale prefix, so the page 404'd in EN.
+test.describe("docs slugs that start with a locale code resolve", () => {
+	for (const path of ["/docs/envelope-safety", "/docs/fr/envelope-safety"]) {
+		test(`GET ${path} returns 200`, async ({ request }) => {
+			const response = await request.get(path);
+			expect(response.status()).toBe(200);
+		});
+	}
+});

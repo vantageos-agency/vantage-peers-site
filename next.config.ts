@@ -1,6 +1,7 @@
 import { createMDX } from "fumadocs-mdx/next";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { docsDefaultLocaleRewriteSource, readDocsLocales } from "./lib/docs-rewrite.mjs";
 
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 const withMDX = createMDX();
@@ -70,7 +71,8 @@ const nextConfig: NextConfig = {
 				// /docs/fr/* stays as-is (matched by [lang])
 				// /docs/* (non-fr) → /docs/en/* for backwards compatibility
 				{
-					source: "/docs/:path((?!en|fr).*)",
+					// Locale = whole first segment only: "envelope-safety" starts with "en" but is not the "en" locale.
+					source: docsDefaultLocaleRewriteSource(readDocsLocales()),
 					destination: "/docs/en/:path*",
 				},
 			],
