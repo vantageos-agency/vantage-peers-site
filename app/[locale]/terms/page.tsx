@@ -23,12 +23,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+// Publisher (section 1): VANTAGE FORGE SARLAU, from the company register extract
+// the operator supplied on 2026-11-10 (task k1722pf8xvnkan6hqkza32cs858hza84, D4).
+//
 // Company-specific legal facts the operator has not confirmed are written as
 // visible "[TO VERIFY: ...]" placeholders and highlighted on render. They must
 // be replaced by confirmed facts, never by guesses.
 //
 // Facts reused verbatim from app/[locale]/privacy/page.tsx:
-//   - "Perello Consulting / ElPi Corp, represented by Laurent Perello"
 //   - contact "laurent@perello.fr"
 //   - "A Data Processing Agreement (DPA) is available on request"
 const content = {
@@ -38,7 +40,7 @@ const content = {
     sections: [
       {
         heading: '1. Provider',
-        body: 'These Terms of Service (the “Terms”) govern access to and use of VantagePeers. VantagePeers is provided by Perello Consulting / ElPi Corp, represented by Laurent Perello (as identified in our Privacy Policy). Legal form: [TO VERIFY: legal entity name and legal form]. Registered address: [TO VERIFY: registered address]. Registration number: [TO VERIFY: company registration number]. VAT number: [TO VERIFY: VAT number].',
+        body: 'These Terms of Service (the “Terms”) govern access to and use of VantagePeers. VantagePeers is provided by VANTAGE FORGE SARLAU, a single-member limited liability company (société à responsabilité limitée à associé unique) with a share capital of 10,000 MAD, represented by its managing director Laurent Perello. Registered office: Oasis Offices Latitudes, Route de l’Oasis, Bureau 304, Maarif, Casablanca, Morocco. Trade register: RC 749415, Tribunal de commerce de Casablanca. ICE: 004026362000006. Tax identifier (IF): 73376411. Professional tax (TP): 34754054.',
       },
       {
         heading: '2. Two distinct products',
@@ -104,7 +106,7 @@ const content = {
     sections: [
       {
         heading: '1. Prestataire',
-        body: 'Les présentes conditions d’utilisation (les « Conditions ») régissent l’accès à VantagePeers et son utilisation. VantagePeers est fourni par Perello Consulting / ElPi Corp, représenté par Laurent Perello (tel qu’identifié dans notre Politique de confidentialité). Forme juridique : [TO VERIFY: dénomination et forme juridique de l’entité]. Siège social : [TO VERIFY: adresse du siège social]. Numéro d’immatriculation : [TO VERIFY: numéro d’immatriculation]. Numéro de TVA : [TO VERIFY: numéro de TVA].',
+        body: 'Les présentes conditions d’utilisation (les « Conditions ») régissent l’accès à VantagePeers et son utilisation. VantagePeers est fourni par VANTAGE FORGE SARLAU, société à responsabilité limitée à associé unique au capital de 10 000 MAD, représentée par son gérant Laurent Perello. Siège social : Oasis Offices Latitudes, Route de l’Oasis, Bureau 304, Maarif, Casablanca, Maroc. Registre du commerce : RC 749415, Tribunal de commerce de Casablanca. ICE : 004026362000006. Identifiant fiscal (IF) : 73376411. Taxe professionnelle (TP) : 34754054.',
       },
       {
         heading: '2. Deux produits distincts',
