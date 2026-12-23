@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 const content = {
   en: {
     title: 'Privacy Policy',
-    lastUpdated: 'Last updated: March 2026',
+    lastUpdated: 'Last updated: December 2026',
     sections: [
       {
         heading: 'Data Controller',
@@ -51,6 +51,10 @@ const content = {
         body: 'Your data is retained for the duration of your subscription. Upon cancellation, your knowledge base and deliverables are exported to you. All data on our side is deleted within 30 days of cancellation.',
       },
       {
+        heading: 'Organisation Requests (VantagePeers Cloud)',
+        body: 'If you ask for an organisation, we keep your sign-in ID, your email address and the organisation name you asked for. The request is deleted 30 days after it is approved or refused, or 90 days after you made it if no decision has been taken.',
+      },
+      {
         heading: 'Your Rights (GDPR)',
         body: 'Under the General Data Protection Regulation (GDPR), you have the right to: access your personal data, rectify inaccurate data, request erasure of your data, restrict processing, data portability, and object to processing. To exercise any of these rights, contact laurent@perello.fr.',
       },
@@ -66,7 +70,7 @@ const content = {
   },
   fr: {
     title: 'Politique de confidentialit\u00e9',
-    lastUpdated: 'Derni\u00e8re mise \u00e0 jour\u00a0: mars 2026',
+    lastUpdated: 'Derni\u00e8re mise \u00e0 jour\u00a0: d\u00e9cembre 2026',
     sections: [
       {
         heading: 'Responsable du traitement',
@@ -91,6 +95,10 @@ const content = {
       {
         heading: 'Conservation des donn\u00e9es',
         body: 'Vos donn\u00e9es sont conserv\u00e9es pendant la dur\u00e9e de votre abonnement. En cas de r\u00e9siliation, votre base de connaissances et vos livrables vous sont export\u00e9s. Toutes les donn\u00e9es de notre c\u00f4t\u00e9 sont supprim\u00e9es sous 30 jours.',
+      },
+      {
+        heading: 'Demandes d\u2019organisation (VantagePeers Cloud)',
+        body: 'Si vous demandez une organisation, nous conservons votre identifiant de connexion, votre adresse e-mail et le nom d\u2019organisation demand\u00e9. La demande est supprim\u00e9e 30 jours apr\u00e8s son approbation ou son refus, ou 90 jours apr\u00e8s sa cr\u00e9ation si aucune d\u00e9cision n\u2019a \u00e9t\u00e9 prise.',
       },
       {
         heading: 'Vos droits (RGPD)',
