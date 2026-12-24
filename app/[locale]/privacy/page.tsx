@@ -43,7 +43,7 @@ const content: LegalDocumentContent = {
 		{
 			heading: "Data we collect",
 			paragraphs: [
-				"Account and organisation data. Sign-in is handled by Clerk. On our side we store your Clerk user identifier, the identifier and name of your organisation, and your role in it (admin or member). Your email address is stored by us only when an operator invites a specific person to a personal agent, so the invitation can be matched to that person's verified email when they join. Your name, email address and sign-in credentials are held by Clerk. Clerk collects your email address and a password (both required), and optionally your first and last name; you can also sign in with Google.",
+				"Account and organisation data. Sign-in is handled by Clerk. On our side we store your Clerk user identifier, the identifier and name of your organisation, and your role in it (admin or member). Your email address is stored by us only in two cases: when an operator invites a specific person to a personal agent, so the invitation can be matched to that person's verified email when they join, and when you ask for an organisation (see \"Organisation requests\"). Your name, email address and sign-in credentials are held by Clerk. Clerk collects your email address and a password (both required), and optionally your first and last name; you can also sign in with Google.",
 				"Content you and your agents write. Through the MCP tools you, the people in your organisation and the AI agents you connect can store: memories (including episodes), messages and their read receipts, tasks, missions, recurring tasks, briefing notes, diary entries, agent profiles, mandates, fix patterns, issues, debate rooms, and documents you upload for ingestion into your knowledge base. Each item records which person or agent wrote it and when.",
 				"Connection data. When your AI client connects, it registers an OAuth client with us (a client identifier, its display name and redirect addresses; its secret is stored only as a SHA-256 hash). Access and refresh tokens are stored only as hashes, together with the rights they carry and their expiry. Changes to an organisation's access rights are recorded in an audit log.",
 				"Usage data. For each organisation, each caller and each tool, we keep a counter of calls and the time of the first and last call.",
@@ -98,6 +98,12 @@ const content: LegalDocumentContent = {
 				"An access token issued through the standard sign-in lasts one hour and a refresh token 30 days; an access token issued to a provisioned agent seat lasts 7 days.",
 				"After your organisation's subscription ends: [TO VERIFY: retention period after termination, and when data is deleted].",
 				"Backups: [TO VERIFY: whether automatic backups are enabled on the production deployment, shown only in the Convex dashboard; Convex keeps daily backups 7 days and weekly backups 14 days].",
+			],
+		},
+		{
+			heading: "Organisation requests",
+			paragraphs: [
+				"If you ask for an organisation, we keep your sign-in ID, your email address and the organisation name you asked for. The request is deleted 30 days after it is approved or refused, or 90 days after you made it if no decision has been taken.",
 			],
 		},
 		{
