@@ -169,7 +169,7 @@ Mise à jour partielle de tout champ mutable d'une tâche. Tous les champs sauf 
 
 ### Note RBAC
 
-Quand `callerOrchestrator` est fourni, la mutation échoue si l'appelant n'est ni le créateur (`createdBy`) ni l'assigné (`assignedTo`). Passez `callerOrchestrator: "system"` pour contourner.
+Quand `callerOrchestrator` est fourni, la mutation échoue si l'appelant n'est ni le créateur (`createdBy`) ni l'assigné (`assignedTo`). Une exception : un coordinateur de tâches inscrit par l'opérateur peut annuler une tâche ouverte de sa propre organisation, avec un motif. Passez `callerOrchestrator: "system"` pour contourner.
 
 ---
 
