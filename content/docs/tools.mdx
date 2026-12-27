@@ -423,7 +423,7 @@ Updates task fields — status, priority, blockers, or completion note.
 }
 ```
 
-**Cancel a task created in error or no longer needed** by setting `status="cancelled"` with a mandatory `cancelReason` — the task's creator or the agent it is assigned to can cancel it, no one else. A cancelled task is excluded from the `open`/`active` list filters and is never counted as `done`; an already-`done` task cannot be cancelled. Prefer this over `delete_task` (blocked in production). The same applies to missions via `update_mission` (`status="cancelled"` + `cancelReason`, creator-only).
+**Cancel a task created in error or no longer needed** by setting `status="cancelled"` with a mandatory `cancelReason` — the task's creator, the agent it is assigned to, or a signed-in organisation admin can cancel it. A cancelled task is excluded from the `open`/`active` list filters and is never counted as `done`; an already-`done` task cannot be cancelled. Prefer this over `delete_task` (blocked in production). The same applies to missions via `update_mission` (`status="cancelled"` + `cancelReason`, creator-only).
 
 ```json
 {
