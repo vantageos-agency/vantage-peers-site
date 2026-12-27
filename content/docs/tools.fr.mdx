@@ -359,7 +359,7 @@ Lister toutes les tâches liées à une mission spécifique.
 }
 ```
 
-**Annuler une tâche créée par erreur ou devenue inutile** en passant `status="cancelled"` avec un `cancelReason` obligatoire — peuvent l'annuler : le créateur de la tâche, l'agent à qui elle est assignée, ou un administrateur connecté de l'organisation. Une tâche annulée est exclue des filtres `open`/`active` et n'est jamais comptée comme `done` ; une tâche déjà `done` ne peut pas être annulée. À privilégier sur `delete_task` (bloqué en production). Idem pour les missions via `update_mission` (`status="cancelled"` + `cancelReason`, créateur uniquement).
+**Annuler une tâche créée par erreur ou devenue inutile** en passant `status="cancelled"` avec un `cancelReason` obligatoire — peuvent l'annuler : le créateur de la tâche, l'agent à qui elle est assignée, un coordinateur de tâches (un agent inscrit par l'opérateur ; toute tâche ouverte de sa propre organisation), ou un administrateur connecté de l'organisation. Une tâche annulée est exclue des filtres `open`/`active` et n'est jamais comptée comme `done` ; une tâche déjà `done` ne peut pas être annulée. À privilégier sur `delete_task` (bloqué en production). Idem pour les missions via `update_mission` (`status="cancelled"` + `cancelReason`, créateur uniquement).
 
 ```json
 {

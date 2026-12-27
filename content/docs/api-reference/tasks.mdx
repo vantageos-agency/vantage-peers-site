@@ -217,7 +217,7 @@ Partial update of any mutable task field. All fields except `taskId` are optiona
 
 ### RBAC note
 
-When `callerOrchestrator` is provided, the mutation throws if the caller is neither the creator (`createdBy`) nor the assignee (`assignedTo`). Pass `callerOrchestrator: "system"` to bypass.
+When `callerOrchestrator` is provided, the mutation throws if the caller is neither the creator (`createdBy`) nor the assignee (`assignedTo`). One exception: a task coordinator listed by the operator may cancel an open task of its own organisation, with a reason. Pass `callerOrchestrator: "system"` to bypass.
 
 ### Example (ConvexHttpClient)
 
