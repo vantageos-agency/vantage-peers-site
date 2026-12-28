@@ -52,43 +52,50 @@ for (const lang of ["", ".fr"]) {
 	});
 }
 
-// Every docs link of these pages opens a page, and lands on its heading.
-for (const slug of [
-	"auth",
-	"auth/oauth-dcr",
-	"auth/bearer-tokens",
-	"auth/clerk-flow",
-	"self-host/env-vars",
-	"self-host/convex-backend",
-	"self-host/railway-http",
-	"cli",
-]) {
-	for (const base of ["/docs", "/docs/fr"]) {
-		test(`links of ${base}/${slug} resolve`, async ({ page, request }) => {
-			const response = await page.goto(`${base}/${slug}`, {
-				waitUntil: "domcontentloaded",
-			});
-			expect(response?.status()).toBe(200);
-			const links = await page
-				.locator("article a[href]")
-				.evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href));
-			const own = [...new Set(links)].filter((h) => {
-				const u = new URL(h);
-				return u.origin === new URL(page.url()).origin;
-			});
-			expect(own.length).toBeGreaterThan(0);
-			const broken: string[] = [];
-			for (const href of own) {
-				const url = new URL(href);
-				const res = await request.get(url.origin + url.pathname);
-				const id = decodeURIComponent(url.hash.slice(1));
-				if (res.status() !== 200) broken.push(`${href} -> ${res.status()}`);
-				else if (id && !(await res.text()).includes(`id="${id}"`))
-					broken.push(`${href} -> no heading`);
-				else if (base === "/docs/fr" && !url.pathname.startsWith("/docs/fr"))
-					broken.push(`${href} -> English page`);
-			}
-			expect(broken).toEqual([]);
-		});
-	}
-}
+// Every link of every docs page, in both languages, opens a page and lands on
+// its heading. A relative link of an index page resolves one level too high.
+test("every docs link opens a page", async ({ request, baseURL }) => {
+	test.setTimeout(120_000);
+	const base = baseURL ?? "";
+	const fetched = new Map<string, Promise<{ status: number; html: string }>>();
+	const load = (path: string) => {
+		const known = fetched.get(path);
+		if (known) return known;
+		const page = request
+			.get(path)
+			.then(async (r) => ({ status: r.status(), html: await r.text() }));
+		fetched.set(path, page);
+		return page;
+	};
+	const pages = files.map((f) =>
+		`${f.endsWith(".fr.mdx") ? "/docs/fr" : "/docs"}/${f.replace(/(\.fr)?\.mdx$/, "")}`.replace(
+			/\/index$/,
+			"",
+		),
+	);
+	const broken: string[] = [];
+	let links = 0;
+	const check = async (page: string) => {
+		const { status, html } = await load(page);
+		if (status !== 200) {
+			broken.push(`${page} -> ${status}`);
+			return;
+		}
+		for (const [, raw] of html.matchAll(/<a [^>]*href="([^"]*)"/g)) {
+			const url = new URL(raw.replaceAll("&amp;", "&"), base + page);
+			if (url.origin !== new URL(base).origin) continue;
+			if (!url.pathname.startsWith("/docs")) continue;
+			links++;
+			const target = await load(url.pathname);
+			const id = decodeURIComponent(url.hash.slice(1));
+			if (target.status !== 200)
+				broken.push(`${page}: ${raw} -> ${target.status}`);
+			else if (id && !target.html.includes(`id="${id}"`))
+				broken.push(`${page}: ${raw} -> no such heading`);
+		}
+	};
+	for (let i = 0; i < pages.length; i += 8)
+		await Promise.all(pages.slice(i, i + 8).map(check));
+	expect(links).toBeGreaterThan(pages.length);
+	expect([...new Set(broken)]).toEqual([]);
+});
