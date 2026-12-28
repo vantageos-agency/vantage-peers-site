@@ -101,3 +101,27 @@ test.describe("VantagePeers landing page", () => {
 		expect(response?.status()).not.toBe(404);
 	});
 });
+
+// The sections under the hero were once built in the browser only: the HTML sent
+// to search engines had no feature, no price and no question.
+test.describe("landing page as served, without JavaScript", () => {
+	test.use({ javaScriptEnabled: false });
+	for (const { path, texts } of [
+		{
+			path: "/",
+			texts: ["Two tracks. One mission.", "€49", "Frequently Asked Questions"],
+		},
+		{
+			path: "/fr",
+			texts: ["Deux tracks. Une mission.", "49€", "Questions fréquentes"],
+		},
+	]) {
+		test(`${path} carries every section`, async ({ page }) => {
+			await page.goto(path);
+			expect(await page.locator("h3").count()).toBeGreaterThanOrEqual(10);
+			for (const text of texts) {
+				await expect(page.locator("main")).toContainText(text);
+			}
+		});
+	}
+});

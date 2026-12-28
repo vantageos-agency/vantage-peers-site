@@ -27,11 +27,15 @@ test.describe("docs Quick Links — no 404 regressions (#110, #111)", () => {
 		page,
 	}) => {
 		await page.goto("/docs", { waitUntil: "domcontentloaded" });
-		const quickstartLink = page.locator(
+		// The sidebar links to the same pages; this is about the table in the page.
+		const quickLinks = page.locator("article table");
+		const quickstartLink = quickLinks.locator(
 			'a[href*="getting-started/quickstart"]',
 		);
 		await expect(quickstartLink).toBeVisible();
-		const archLink = page.locator('a[href*="core-concepts/architecture"]');
+		const archLink = quickLinks.locator(
+			'a[href*="core-concepts/architecture"]',
+		);
 		await expect(archLink).toBeVisible();
 	});
 
@@ -40,11 +44,15 @@ test.describe("docs Quick Links — no 404 regressions (#110, #111)", () => {
 		page,
 	}) => {
 		await page.goto("/docs/fr", { waitUntil: "domcontentloaded" });
-		const quickstartLink = page.locator(
+		// The sidebar links to the same pages; this is about the table in the page.
+		const quickLinks = page.locator("article table");
+		const quickstartLink = quickLinks.locator(
 			'a[href*="getting-started/quickstart"]',
 		);
 		await expect(quickstartLink).toBeVisible();
-		const archLink = page.locator('a[href*="core-concepts/architecture"]');
+		const archLink = quickLinks.locator(
+			'a[href*="core-concepts/architecture"]',
+		);
 		await expect(archLink).toBeVisible();
 	});
 });

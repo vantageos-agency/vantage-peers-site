@@ -7,62 +7,56 @@ import { PeersFooter } from "@/components/landing/peers-footer";
 import { PeersHeader } from "@/components/landing/peers-header";
 import { PeersHero } from "@/components/landing/peers-hero";
 
-// Below-fold sections: deferred to reduce TBT / main-thread blocking
+// Below-fold sections: one script each, to keep the main thread free. They are
+// still rendered on the server: without that, the HTML a search engine or a
+// reader without JavaScript receives stops after the hero.
 const PeersProblem = dynamic(
 	() =>
 		import("@/components/landing/peers-problem").then((m) => ({
 			default: m.PeersProblem,
 		})),
-	{ ssr: false },
 );
 const PeersFeatures = dynamic(
 	() =>
 		import("@/components/landing/peers-features").then((m) => ({
 			default: m.PeersFeatures,
 		})),
-	{ ssr: false },
 );
 const PeersHowItWorks = dynamic(
 	() =>
 		import("@/components/landing/peers-how-it-works").then((m) => ({
 			default: m.PeersHowItWorks,
 		})),
-	{ ssr: false },
 );
 const PeersComparison = dynamic(
 	() =>
 		import("@/components/landing/peers-comparison").then((m) => ({
 			default: m.PeersComparison,
 		})),
-	{ ssr: false },
 );
 const PeersCode = dynamic(
 	() =>
 		import("@/components/landing/peers-code").then((m) => ({
 			default: m.PeersCode,
 		})),
-	{ ssr: false },
 );
 const PeersPricing = dynamic(
 	() =>
 		import("@/components/landing/peers-pricing").then((m) => ({
 			default: m.PeersPricing,
 		})),
-	{ ssr: false },
 );
 const PeersFaq = dynamic(
 	() =>
 		import("@/components/landing/peers-faq").then((m) => ({
 			default: m.PeersFaq,
 		})),
-	{ ssr: false },
 );
 const PeersCta = dynamic(
 	() =>
 		import("@/components/landing/peers-cta").then((m) => ({
 			default: m.PeersCta,
 		})),
-	{ ssr: false },
 );
 
 export type Locale = "en" | "fr";
