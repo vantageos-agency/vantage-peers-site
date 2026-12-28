@@ -28,6 +28,15 @@ for (const [what, pattern] of [
 	});
 }
 
+test("no French page links to an English page", () => {
+	const english = /(\]\(|href=")\/docs(?!\/fr[/)"#])[^)"]*/g;
+	expect(
+		files
+			.filter((f) => f.endsWith(".fr.mdx"))
+			.flatMap((f) => (read(f).match(english) ?? []).map((l) => `${f} ${l}`)),
+	).toEqual([]);
+});
+
 for (const lang of ["", ".fr"]) {
 	test(`cloud/connect${lang} gives the whole renewal request`, () => {
 		const body = read(`cloud/connect${lang}.mdx`);
