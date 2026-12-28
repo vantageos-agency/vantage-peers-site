@@ -1,247 +1,194 @@
 ---
-title: Tools Catalogue
-description: Exhaustive catalogue of all MCP tools registered in vantage-peers-mcp — domain, purpose, and cursor/limit support flag for every tool.
+title: "Tools Catalogue"
+description: "All the MCP tools of VantagePeers on one page, one line each."
 ---
 
-import { Callout } from 'fumadocs-ui/components/callout'
+{/* Written by scripts/generate-tool-pages.mjs from data/. Do not edit this page. */}
 
 # Tools Catalogue
 
-Complete catalogue of every MCP tool registered in `vantage-peers-mcp`. Derived from `mcp-server/src/tools.ts` registered string literals. Current package version: `vantage-peers-mcp@2.13.1`.
-
-For full parameter documentation, see [Tools Reference](/docs/tools). For pagination behaviour on `list_*` tools, see [Cursor Pagination](/docs/pagination).
-
-<Callout type="info">
-Cursor/limit support (Y/N/EXCEPTION) reflects the Day-114 audit. All `list_*` tools carry cursor + 200-row cap post PR #978. Search tools (`search_*`) and single-entity getters (`get_*`) do not use the cursor envelope.
-</Callout>
+Every tool VantagePeers offers with server version 8.1.0, one line each. Each name leads to its parameters in the [Tools Reference](/docs/tools).
 
 ## Memory
 
-| Tool | Purpose | Cursor/Limit |
-|---|---|---|
-| `store_memory` | Store a typed, namespaced memory with optional vector embedding | N |
-| `get_memory` | Fetch a single memory by document ID | N |
-| `list_memories` | List memories in a namespace filtered by type; default limit 20, cap 200 | Y — fixed Day-114 PR #978 |
-| `soft_delete_memory` | Soft-delete a memory so it stops appearing in recall results | N |
-| `recall` | Semantic vector search over memories in a namespace (RRF fusion) | N |
-| `text_search` | BM25 full-text keyword search over memories | N |
-| `hybrid_search` | Combined vector + BM25 hybrid search using RRF fusion | N |
+| Tool | Purpose | Access |
+| --- | --- | --- |
+| [`store_memory`](/docs/tools#store_memory) | Store a typed memory entry in VantagePeers, optionally linked to an earlier memory. | write |
+| [`get_memory`](/docs/tools#get_memory) | Fetch a single memory by its memoryId, including relations and episode metadata. | read |
+| [`list_memories`](/docs/tools#list_memories) | List active (isLatest=true) memories for a namespace, ordered newest first. | read |
+| [`recall`](/docs/tools#recall) | Semantic vector search over VantagePeers memories, ranked by cosine similarity. | read |
+| [`text_search`](/docs/tools#text_search) | BM25 full-text keyword search over VantagePeers memories for exact term matching. | read |
+| [`hybrid_search`](/docs/tools#hybrid_search) | Combined vector + BM25 search via Reciprocal Rank Fusion for best semantic and keyword coverage. | read |
+| [`soft_delete_memory`](/docs/tools#soft_delete_memory) | Soft-delete a memory so it stops appearing in recall results while remaining in the audit log. | write, destructive |
+| [`erase_memory`](/docs/tools#erase_memory) | Permanently erase a secret (a credential, token or key) from a memory: the matching text is replaced in the stored body, the content hash is recomputed and the search index entry is re-indexed and purged, so the original text is gone (unlike soft_delete_memory, which leaves the body readable). | write, destructive |
 
 ## Episodes
 
-| Tool | Purpose | Cursor/Limit |
-|---|---|---|
-| `store_episode` | Store a structured episode (context, goal, action, outcome, insight, severity) | N |
-| `get_episode` | Fetch a single episode by memory document ID | N |
-| `list_episodes` | List episodes ordered newest first, optional namespace + orchestrator filters; default limit 20, cap 200 | Y — fixed Day-114 PR #978 |
-| `search_episodes_by_keyword` | BM25 full-text keyword search restricted to episodes | N |
-| `search_episodes_by_semantic` | Semantic vector search restricted to episodes, ranked by cosine similarity | N |
+| Tool | Purpose | Access |
+| --- | --- | --- |
+| [`store_episode`](/docs/tools#store_episode) | Store a structured episodic memory capturing context, goal, action, outcome, and insight from a past event. | write |
+| [`get_episode`](/docs/tools#get_episode) | Fetch a single episode by its memory document ID. | read |
+| [`list_episodes`](/docs/tools#list_episodes) | List episodes (memories with type='episode') ordered newest first. | read |
+| [`search_episodes_by_keyword`](/docs/tools#search_episodes_by_keyword) | BM25 full-text keyword search restricted to episodes (memories with type='episode'). | read |
+| [`search_episodes_by_semantic`](/docs/tools#search_episodes_by_semantic) | Semantic vector search restricted to episodes (memories with type='episode'), ranked by cosine similarity. | read |
 
-## Messaging
+## Documents
 
-| Tool | Purpose | Cursor/Limit |
-|---|---|---|
-| `send_message` | Send a message to a channel, role, or broadcast | N |
-| `check_messages` | Retrieve unread messages for a recipient; accepts `since` for incremental polling | N |
-| `mark_as_read` | Mark one or more messages as read using receipt IDs | N |
-| `delete_message` | Delete a message by ID (sender or system only) | N |
-| `get_message` | Fetch a single message by Convex document ID with full body and channel | N |
-| `list_messages` | List messages with optional from/channel filters; default limit 20, cap 200 | Y |
-| `list_broadcast_status` | Show who read a broadcast message and who did not | EXCEPTION — single-object shape |
-| `search_messages_by_keyword` | BM25 full-text keyword search over message content | N |
+| Tool | Purpose | Access |
+| --- | --- | --- |
+| [`generate_upload_url`](/docs/tools#generate_upload_url) | Mint a Convex storage upload URL for the Knowledge Base ingest flow. | write |
+| [`claim_upload`](/docs/tools#claim_upload) | Claim an uploaded blob for your organisation with the single-use ticket generate_upload_url returned. | write |
+| [`store_document_chunked`](/docs/tools#store_document_chunked) | Ingest a document binary (PDF, Markdown, plain text) into the Knowledge Base. storageId names a file already uploaded and claimed for your org: generate_upload_url (given the file's sha256) returns the upload URL and ticket, the file is POSTed there, and claim_upload (given the ticket) returns the storageId this tool takes. | write |
+| [`soft_delete_document`](/docs/tools#soft_delete_document) | Soft-delete all Knowledge Base chunks for a document. | write |
+
+## Messages
+
+| Tool | Purpose | Access |
+| --- | --- | --- |
+| [`send_message`](/docs/tools#send_message) | Send a message to one or more agents BY AGENT ID (recipientAgentIds, the `agentId` values list_peers returns), or via channel routing (broadcast / fleet role / instance). | write |
+| [`check_messages`](/docs/tools#check_messages) | Check for unread messages addressed to a recipient role, returning receiptIds for acknowledgment. | read |
+| [`mark_as_read`](/docs/tools#mark_as_read) | Mark one or more message receipts as read using receiptIds from check_messages. | write |
+| [`get_message`](/docs/tools#get_message) | Fetch a single peer message: its full body, sender, channel, session day and organisation. | read |
+| [`list_messages`](/docs/tools#list_messages) | List historical messages filtered by session day or sender, newest first; use check_messages for unread. | read |
+| [`search_messages_by_keyword`](/docs/tools#search_messages_by_keyword) | BM25 full-text keyword search over message content, ranked by relevance. | read |
+| [`list_broadcast_status`](/docs/tools#list_broadcast_status) | Show read/unread receipt status for a broadcast message by messageId. | read |
+| [`delete_message`](/docs/tools#delete_message) | Delete a message and all its receipts; only the original sender or system may delete. | write, destructive |
 
 ## Tasks
 
-| Tool | Purpose | Cursor/Limit |
-|---|---|---|
-| `create_task` | Create a new task and assign it to an orchestrator | N |
-| `get_task` | Fetch a single task by Convex document ID with all fields | N |
-| `list_tasks` | List tasks by assignee and/or status; `fields=lite|full`, `createdBy`, `updatedSince`, `excludeAutoGenerated`; default limit 20, cap 200; `sort="queue"` orders by the assignee's queue (one page, no cursor) | Y |
-| `reorder_queue` | Set the order of an agent's open tasks (ranks 1..N, first = next); full replacement, all or nothing, idempotent; empty `taskIds` clears the queue; caller: assignee or listed queue coordinator | N |
-| `next_task` | Read-only: the one task to take next for an agent (queue order, dependencies done); returns `found` true or false; `start_task` takes it, and refuses any other task with `QUEUE_ORDER_VIOLATION` when the assignee's first ready task is ranked | N |
-| `search_tasks_by_keyword` | BM25 full-text keyword search over task titles | N |
-| `update_task` | Update task fields — status, priority, blockers, or completion note; **cancel** via `status="cancelled"` + `cancelReason` (the task's creator, its assignee or a listed task coordinator) | N |
-| `start_task` | Mark a task as `in_progress` and record the start timestamp; resumes rather than restarts if worked time already exists; refuses if a work segment is already open; when the assignee's first ready task is ranked, refuses any other task (`QUEUE_ORDER_VIOLATION`, naming the task to take), unless a queue coordinator or organisation admin passes `outOfOrderReason` | N |
-| `pause_task` | Close the open work segment and stop the duration clock, without ending the task — paused is not blocked | N |
-| `resume_task` | Open a new work segment on a paused task and set it back to `in_progress` | N |
-| `complete_task` | Mark a task as `done` with a mandatory completion note | N |
-| `block_task` | Set a task to `blocked` status with a reason | N |
-| `add_task_dependency` | Link two tasks so one cannot start before the other completes | N |
-| `checkout_task` | Atomically claim a task (conflict-safe for multi-instance) | N |
-| `delete_task` | Permanently delete a task (creator or system only; blocked in production — **cancel** an erroneous task via `status="cancelled"` instead) | N |
-| `list_tasks_by_mission` | List all tasks linked to a specific mission; same `status`, `fields`, `createdBy`, `cursor` params as `list_tasks`; default limit 20, cap 200 | Y |
-| `bulk_complete_tasks` | Bulk-close multiple tasks with dry-run-default safety and RBAC gate | N |
-| `validate_task_payload` | Dry-run lint for VP write-path tools; returns failures with fix snippets | N |
+| Tool | Purpose | Access |
+| --- | --- | --- |
+| [`create_task`](/docs/tools#create_task) | Create a task assigned to an orchestrator with priority, status tracking, and optional mission link. | write |
+| [`get_task`](/docs/tools#get_task) | Fetch one task by its taskId. | read |
+| [`list_tasks`](/docs/tools#list_tasks) | List tasks with optional filters by assignee, status, project, or creator, newest first. | read |
+| [`search_tasks_by_keyword`](/docs/tools#search_tasks_by_keyword) | BM25 full-text keyword search over task titles, ranked by relevance. | read |
+| [`update_task`](/docs/tools#update_task) | Update any mutable field on a task; only provided fields are patched, updatedAt auto-set. | write |
+| [`start_task`](/docs/tools#start_task) | Set a task to in_progress and record the startedAt timestamp for duration tracking. | write |
+| [`pause_task`](/docs/tools#pause_task) | Close the task's open work segment and stop the duration clock, without ending the task. | write |
+| [`resume_task`](/docs/tools#resume_task) | Open a new work segment on a paused task and set it back to in_progress. | write |
+| [`checkout_task`](/docs/tools#checkout_task) | Atomically claim a todo task, preventing race conditions when multiple orchestrators compete. | write |
+| [`block_task`](/docs/tools#block_task) | Mark a task as blocked with an optional reason and blocking task IDs, setting status to blocked. | write, destructive |
+| [`complete_task`](/docs/tools#complete_task) | Mark a task as done with a mandatory completionNote; always notify the creator via send_message after. | write |
+| [`fail_task`](/docs/tools#fail_task) | Mark a task as failed (a terminal state distinct from done/cancelled) with a mandatory failureNote describing how the work ended. | write |
+| [`unpark_task`](/docs/tools#unpark_task) | Return a parked task to todo: the explicit decision that a backlog line should now be worked. | write |
+| [`delete_task`](/docs/tools#delete_task) | Permanently delete a task; only the creator or system role may delete. | write, destructive |
+| [`add_task_dependency`](/docs/tools#add_task_dependency) | Add dependency task IDs to a task so it cannot start until all listed tasks complete. | write |
+| [`list_blocked_on_me`](/docs/tools#list_blocked_on_me) | List the tasks that other peers have BLOCKED on one of YOUR live tasks (blockedOnTaskId), oldest wait first, with the age of each wait. | read |
+| [`bulk_complete_tasks`](/docs/tools#bulk_complete_tasks) | Bulk-close the open tasks matching a filter, in one atomic mutation. | write |
+| [`get_bulk_complete_run`](/docs/tools#get_bulk_complete_run) | Read the status of one live bulk_complete_tasks run by the `bulkRunId` its first call returned. | read |
+| [`bulk_delete_tasks`](/docs/tools#bulk_delete_tasks) | Permanently delete the tasks matching a filter, in one mutation. | write, destructive |
+| [`correct_task_segment`](/docs/tools#correct_task_segment) | Restate the real boundaries of ONE recorded work segment, when it grew across an unrecorded break (e.g. a station's session ended without pause_task and the segment stayed open for days). | write |
+| [`billing_summary_by_project`](/docs/tools#billing_summary_by_project) | Billing base per project for done tasks, in minutes. | read |
+
+## Task queue
+
+| Tool | Purpose | Access |
+| --- | --- | --- |
+| [`next_task`](/docs/tools#next_task) | Get the one task an agent should take next: among its todo tasks you may see, the first in queue order (ranked tasks by rank, then unranked by priority and age) whose dependencies are all done. | read |
+| [`reorder_queue`](/docs/tools#reorder_queue) | Set the explicit work queue of one agent: the listed tasks get ranks 1..N in the order given (1 = next), and every other open task of that agent loses its rank. | write |
 
 ## Missions
 
-| Tool | Purpose | Cursor/Limit |
-|---|---|---|
-| `create_mission` | Create a new mission and assign a pilot | N |
-| `get_mission` | Return a mission with all its linked tasks and current status | N |
-| `list_missions` | List missions filtered by status or pilot; `fields=lite|full`, `cursor`; default limit 20, cap 200 | Y |
-| `update_mission` | Advance a mission to the next stage or update its metadata | N |
-| `update_mission_status` | Change a mission lifecycle status in a single call | N |
-| `get_mission_template` | Fetch a mission template by name with all steps | N |
-| `update_mission_template` | Create or upsert a mission template by name | N |
-| `instantiate_template_into_mission` | Create one task per template step inside a mission | N |
+| Tool | Purpose | Access |
+| --- | --- | --- |
+| [`create_mission`](/docs/tools#create_mission) | Create a mission grouping related tasks under a project with a pilot orchestrator and agent list. | write |
+| [`get_mission`](/docs/tools#get_mission) | Fetch a single mission by its ID with full details: status, pilot, agents, progress, start and target dates. | read |
+| [`list_missions`](/docs/tools#list_missions) | List missions filtered by project, pilot, or status, newest first with cursor paging support. | read |
+| [`list_tasks_by_mission`](/docs/tools#list_tasks_by_mission) | List all tasks linked to a mission, optionally filtered by status, newest first. | read |
+| [`update_mission`](/docs/tools#update_mission) | Update any mutable field on a mission. | write |
+| [`update_mission_status`](/docs/tools#update_mission_status) | Change a mission's lifecycle status in a single call without touching other fields. | write |
+| [`get_mission_template`](/docs/tools#get_mission_template) | Fetch a mission template by name with all its steps. | read |
+| [`update_mission_template`](/docs/tools#update_mission_template) | Create or upsert a mission template by name; existing templates are overwritten. | write |
+| [`instantiate_template_into_mission`](/docs/tools#instantiate_template_into_mission) | Create one task per template step inside a mission, pre-assigned to each step's declared orchestrator. | write |
 
-## Profiles
+## Recurring tasks
 
-| Tool | Purpose | Cursor/Limit |
-|---|---|---|
-| `get_profile` | Return the profile for an orchestrator | N |
-| `update_profile` | Create or update an orchestrator profile (partial updates supported) | N |
-| `list_peers` | Return all known agent instances and their current status, newest first; default limit 20, cap 200 | Y |
-| `set_summary` | Update the current working summary for an orchestrator instance | N |
-| `whoami` | Return the orchestrator identity baked into the current bearer OAuth scope | N |
+| Tool | Purpose | Access |
+| --- | --- | --- |
+| [`create_recurring_task`](/docs/tools#create_recurring_task) | Create a recurring task template that auto-generates tasks on a cron schedule. | write |
+| [`get_recurring_task`](/docs/tools#get_recurring_task) | Fetch one recurring task template by its ID. | read |
+| [`list_recurring_tasks`](/docs/tools#list_recurring_tasks) | List recurring task templates filtered by assignee or active status, newest first. | read |
+| [`update_recurring_task`](/docs/tools#update_recurring_task) | Update a recurring task template's fields; cronExpression change auto-recalculates nextRunAt. | write |
+| [`pause_recurring_task`](/docs/tools#pause_recurring_task) | Pause a recurring task template to stop auto-creating tasks until explicitly resumed. | write |
+| [`resume_recurring_task`](/docs/tools#resume_recurring_task) | Resume a paused recurring task template and recalculate its next scheduled run time. | write |
+| [`delete_recurring_task`](/docs/tools#delete_recurring_task) | Permanently delete a recurring task template, stopping all future scheduled task generation. | write, destructive |
+
+## Agents and identity
+
+| Tool | Purpose | Access |
+| --- | --- | --- |
+| [`whoami`](/docs/tools#whoami) | Report who this connection acts as and what it may read and write, read from its own credential only. | read |
+| [`list_peers`](/docs/tools#list_peers) | List all orchestrator profiles with current task and session info, newest first. | read |
+| [`get_profile`](/docs/tools#get_profile) | Fetch an orchestrator profile with static identity and dynamic session state fields. | read |
+| [`update_profile`](/docs/tools#update_profile) | Create or update an orchestrator profile with static identity facts and dynamic session state. | write |
+| [`set_summary`](/docs/tools#set_summary) | Set the status summary of an orchestrator instance: one or two sentences on what it is working on now, replacing the previous summary, which peers read in list_peers. | write |
 
 ## Diary
 
-| Tool | Purpose | Cursor/Limit |
-|---|---|---|
-| `write_diary` | Write a diary entry for a given date, overwriting any existing entry | N |
-| `get_diary` | Fetch a specific diary entry by orchestrator and date | N |
-| `list_diaries` | List diary entries for an orchestrator, optional date range; default limit 20, cap 200 | Y |
+| Tool | Purpose | Access |
+| --- | --- | --- |
+| [`write_diary`](/docs/tools#write_diary) | Write or upsert a diary entry for a specific date and orchestrator with highlights and blockers. | write |
+| [`get_diary`](/docs/tools#get_diary) | Fetch the diary entry of one orchestrator for one date. | read |
+| [`list_diaries`](/docs/tools#list_diaries) | List diary entries filtered by orchestrator or author, newest first with cursor paging support. | read |
 
-## Briefing Notes
+## Briefing notes
 
-| Tool | Purpose | Cursor/Limit |
-|---|---|---|
-| `create_briefing_note` | Create a structured briefing record with participants, content, and decisions | N |
-| `update_briefing_note` | Partial-update an existing briefing note (RBAC: `createdBy` or `system` only) | N |
-| `get_briefing_note` | Fetch a single briefing note by ID with all fields | N |
-| `list_briefing_notes` | List briefings filtered by topic; `fields=lite|full`, `cursor`; default limit 20, cap 200 | Y |
-| `search_briefing_notes_by_keyword` | BM25 full-text keyword search over briefing note content | N |
+| Tool | Purpose | Access |
+| --- | --- | --- |
+| [`create_briefing_note`](/docs/tools#create_briefing_note) | Create a briefing note that records one discussion: its title, topic, participants, full content, the decisions reached and the memories it builds on. | write |
+| [`get_briefing_note`](/docs/tools#get_briefing_note) | Fetch one briefing note by its noteId. | read |
+| [`list_briefing_notes`](/docs/tools#list_briefing_notes) | List briefing notes filtered by topic, newest first, with cursor paging support. | read |
+| [`search_briefing_notes_by_keyword`](/docs/tools#search_briefing_notes_by_keyword) | BM25 full-text keyword search over briefing note content, ranked by relevance. | read |
+| [`update_briefing_note`](/docs/tools#update_briefing_note) | Update an existing briefing note; only provided fields are patched (arrays are FULL REPLACE). | write |
 
-## Recurring Tasks
+## Debate rooms
 
-| Tool | Purpose | Cursor/Limit |
-|---|---|---|
-| `create_recurring_task` | Define a recurring task template with cron expression; `project` required (empty or blank refused) | N |
-| `get_recurring_task` | Fetch a single recurring task definition by Convex document ID | N |
-| `list_recurring_tasks` | List all recurring task templates; default limit 20, cap 200 | Y |
-| `update_recurring_task` | Update a recurring task template | N |
-| `delete_recurring_task` | Remove a recurring task template (does not delete existing instances) | N |
-| `pause_recurring_task` | Pause a recurring task | N |
-| `resume_recurring_task` | Resume a paused recurring task | N |
+| Tool | Purpose | Access |
+| --- | --- | --- |
+| [`debate_get_room`](/docs/tools#debate_get_room) | Read a debate room: its subject, frozen template, pointer and the full transcript. | read |
+| [`debate_post_turn`](/docs/tools#debate_post_turn) | Post your answer to the debate-room turn you were asked for; the only way a turn enters a room. | write |
 
-## Mandates
+## Fix patterns
 
-| Tool | Purpose | Cursor/Limit |
-|---|---|---|
-| `create_mandate` | Create a cross-agent service request with budget tracking | N |
-| `accept_mandate` | Accept a mandate | N |
-| `update_mandate` | Update mandate fields | N |
-| `settle_mandate` | Record actual cost and close a mandate | N |
-| `validate_mandate_spending` | Check if a transaction is within mandate limits | N |
-| `list_mandates` | List mandates with filters; default limit 20, cap 200 | Y |
-| `get_mandate` | Fetch a single mandate by Convex document ID | N |
+| Tool | Purpose | Access |
+| --- | --- | --- |
+| [`create_fix_pattern`](/docs/tools#create_fix_pattern) | Create a fix pattern in the knowledge base documenting symptom, root cause, and optional validated fix. | write |
+| [`get_fix_pattern`](/docs/tools#get_fix_pattern) | Fetch a single fix pattern by its patternId, with up to 100 of its fix attempts. | read |
+| [`list_fix_patterns`](/docs/tools#list_fix_patterns) | List fix patterns filtered by source project, newest first with cursor paging support. | read |
+| [`search_fix_patterns`](/docs/tools#search_fix_patterns) | Semantic search over fix patterns by symptom description, ranked by relevance. | read |
+| [`add_fix_attempt`](/docs/tools#add_fix_attempt) | Record one attempt at fixing a known fix pattern: what was tried, whether it worked, why, and optionally its commit. | write |
+| [`validate_fix`](/docs/tools#validate_fix) | Set or update the validated fix description on a fix pattern after confirming it works. | write |
+| [`link_issue_to_pattern`](/docs/tools#link_issue_to_pattern) | Link a VantagePeers issue to a fix pattern creating a bidirectional reference. | write |
+| [`erase_fix_pattern`](/docs/tools#erase_fix_pattern) | Permanently erase one fix pattern: the pattern, its fix attempts and its search entry are DELETED. | write, destructive |
 
-## Business Units
+## GitHub repositories
 
-| Tool | Purpose | Cursor/Limit |
-|---|---|---|
-| `create_bu` | Create a business unit with strategy and KPIs | N |
-| `update_bu` | Update BU fields | N |
-| `get_bu` | Fetch a BU by ID | N |
-| `list_bus` | List all BUs; default limit 20, cap 200 | Y |
-| `delete_bu` | Delete a BU | N |
+| Tool | Purpose | Access |
+| --- | --- | --- |
+| [`add_repo_mapping`](/docs/tools#add_repo_mapping) | Register or update a GitHub repo to orchestrator mapping for webhook event routing, or record that nobody owns the repo (outOfScope). | write |
+| [`list_repo_mappings`](/docs/tools#list_repo_mappings) | List all GitHub repo to orchestrator webhook mappings, newest first with cursor paging support. | read |
+| [`remove_repo_mapping`](/docs/tools#remove_repo_mapping) | Delete a GitHub repo mapping by repo name, stopping webhook event routing for that repo. | write, destructive |
+| [`get_repo_route`](/docs/tools#get_repo_route) | Get the review route of one GitHub repo in your organisation: routed, unreviewed, out-of-scope or absent. | read |
+| [`check_repo_routing`](/docs/tools#check_repo_routing) | Check that a list of repos is fully routed in your organisation, against the org's whole routing table. | read |
+| [`get_github_owner_bindings`](/docs/tools#get_github_owner_bindings) | List the GitHub owners bound to your organisation (master: all), and for master the org-owned repo mappings that have no proof. | read |
 
-## GitHub Issues
+## Import and export
 
-| Tool | Purpose | Cursor/Limit |
-|---|---|---|
-| `list_issues` | List issues with filters; envelope `{count, issues, nextCursor}`; default limit 20, cap 200 | Y |
-| `get_issue` | Fetch a single issue | N |
-| `update_issue_status` | Update issue status | N |
-| `link_commit_to_issue` | Link a commit SHA to an issue | N |
-| `verify_issue` | Mark an issue as verified | N |
-| `issue_stats` | Get issue count stats by project and status | N |
-| `link_issue_to_pattern` | Link an issue to a fix pattern | N |
+| Tool | Purpose | Access |
+| --- | --- | --- |
+| [`export_okf_bundle`](/docs/tools#export_okf_bundle) | Export a VantagePeers namespace as an OKF v0.1 bundle (tarball). | write |
+| [`import_okf_bundle`](/docs/tools#import_okf_bundle) | Import an OKF v0.1 bundle (memories + briefing-notes + tasks) into a target VantagePeers namespace. | write |
 
-## Repo Mappings
+## Usage and audit
 
-| Tool | Purpose | Cursor/Limit |
-|---|---|---|
-| `add_repo_mapping` | Map a GitHub repo slug to an orchestrator | N |
-| `list_repo_mappings` | List all repo mappings; `fields=lite|full`, `cursor` (pass the returned `nextCursor` back for the next page); default limit 20, cap 200; out-of-scope rows come with `orchestrator` absent and `outOfScope.reason` | Y |
-| `remove_repo_mapping` | Remove a repo mapping | N |
-| `get_repo_mapping` | Fetch a single repo mapping by slug (owner/name) | N |
+| Tool | Purpose | Access |
+| --- | --- | --- |
+| [`get_tool_usage`](/docs/tools#get_tool_usage) | List which MCP tools a caller has called, with the first call time, the last call time and the call count of each. | read |
+| [`get_owner_tool_usage`](/docs/tools#get_owner_tool_usage) | List which MCP tools a person has used across all the agents it owns (one per AI client) and its own direct calls, summed per tool with the earliest first call and the latest last call. | read |
+| [`improvisation_digest`](/docs/tools#improvisation_digest) | Audit a rolling window of recent closed-task notes, messages and memories for claims about fleet state (a commit SHA, a PR number, a VantagePeers ID, or a decisive verb such as merged, deployed or approved) that carry no source citation line (a 'recall("&lt;query>")→[ids]' or 'none-needed: &lt;reason>' marker). | read |
+| [`erase_row`](/docs/tools#erase_row) | Permanently erase one row you or your organisation own: the row is DELETED (and, for a memory, its search entry is purged), unlike the soft deletes that leave the body readable. | write, destructive |
 
-## Fix Patterns
+## See also
 
-| Tool | Purpose | Cursor/Limit |
-|---|---|---|
-| `create_fix_pattern` | Create a fix pattern documenting a bug, root cause, and fix | N |
-| `get_fix_pattern` | Fetch a single fix pattern by Convex document ID | N |
-| `add_fix_attempt` | Document a fix attempt (worked/failed) with reasoning | N |
-| `validate_fix` | Set the validated fix on a pattern | N |
-| `search_fix_patterns` | Semantic search over fix patterns by symptom | N |
-| `list_fix_patterns` | List fix patterns by project; default limit 20, cap 200 | Y |
-
-## Deployments
-
-| Tool | Purpose | Cursor/Limit |
-|---|---|---|
-| `add_deployment` | Register a Convex deployment for proactive error monitoring | N |
-| `remove_deployment` | Deactivate a monitored deployment | N |
-
-## Error Monitoring
-
-| Tool | Purpose | Cursor/Limit |
-|---|---|---|
-| `list_errors` | List detected deployment errors with dedup counts and linked issue numbers; default limit 20, cap 200 | Y |
-| `get_error` | Fetch a single error log entry by Convex document ID | N |
-
-## OKF Bundle
-
-| Tool | Purpose | Cursor/Limit |
-|---|---|---|
-| `export_okf_bundle` | Export a namespace as a portable OKF tarball (memories, briefings, tasks) | N |
-| `validate_okf_bundle` | Validate an OKF bundle without writing to the database (dry-run, read-only) | N |
-| `import_okf_bundle` | Import an OKF bundle into a target namespace (dry-run / merge / replace modes) | N |
-
-## Improvisation
-
-| Tool | Purpose | Cursor/Limit |
-|---|---|---|
-| `improvisation_digest` | Weekly digest scanning VP tasks, messages, and memories for durable-artifact fleet claims missing VP-Sources footer; advisory only | N |
-
-## Summary
-
-| Domain | Tool count |
-|---|---|
-| Memory | 7 |
-| Episodes | 5 |
-| Messaging | 8 |
-| Tasks | 18 |
-| Missions | 8 |
-| Profiles | 5 |
-| Diary | 3 |
-| Briefing Notes | 5 |
-| Recurring Tasks | 7 |
-| Mandates | 7 |
-| Business Units | 5 |
-| GitHub Issues | 7 |
-| Repo Mappings | 4 |
-| Fix Patterns | 6 |
-| Deployments | 2 |
-| Error Monitoring | 2 |
-| OKF Bundle | 3 |
-| Improvisation | 1 |
-| **Total** | **103** |
-
-This page does not yet match the server: some of its tools are no longer offered, and newer ones are missing. The list your server gives your client is the reference, and [mcp-server/README.md](https://github.com/vantageos-agency/vantage-peers/blob/main/mcp-server/README.md#tools) holds the same list, written from the server itself.
-
-Note: 14 duplicate aliases were removed from the registered surface (PR #1169); every tool below is a canonical name with no alias.
-
-## Cross-references
-
-- [Tools Reference](/docs/tools) — full parameter documentation per tool
-- [Cursor Pagination](/docs/pagination) — loop pattern, envelope contract, coverage matrix
-- [Envelope Safety](/docs/envelope-safety) — anti-patterns, `fields=lite`, limit clamp
-- [Day-114 Release Notes](/docs/release-notes/day-114)
-- Main repo README: [vantageos-agency/vantage-peers](https://github.com/vantageos-agency/vantage-peers/blob/main/README.md)
-- MCP server npm: [vantage-peers-mcp](https://www.npmjs.com/package/vantage-peers-mcp)
-- MCP Tools Standard doctrine: VantageRegistry runbook `kd750j7z7tqre6hxqmfsa8s9ed89erng`
+- [Cursor Pagination](/docs/pagination) — read a long list page by page
+- [Envelope Safety](/docs/envelope-safety) — keep answers small

@@ -188,11 +188,11 @@ Quand `VP_EMIT_UI_MARKERS=1` est défini, les 6 outils MCP suivants ajoutent aut
 | Outil | Type émis |
 |---|---|
 | `list_tasks` | `tasks-table` |
-| `list_messages` / `get_messages` | `messages-feed` |
-| `get_diary_entry` | `diary-entry` |
+| `list_messages` | `messages-feed` |
+| `get_diary` | `diary-entry` |
 | `list_missions` | `mission-timeline` |
-| `get_briefing_note` | `briefing-note` |
-| `search_memories` / `recall_memories` | `memory-quote` |
+| `list_briefing_notes` | `briefing-note` |
+| `list_memories` | `memory-quote` |
 
 <Callout type="info">
 L'émission automatique est additive — le marqueur est ajouté après la réponse texte lisible par l'humain. Les consommateurs qui n'implémentent pas `parseToolResult` voient le texte brut du marqueur, ce qui est inesthétique mais pas nuisible. Définissez `VP_EMIT_UI_MARKERS=1` uniquement dans les déploiements où au moins un consommateur gère les marqueurs.

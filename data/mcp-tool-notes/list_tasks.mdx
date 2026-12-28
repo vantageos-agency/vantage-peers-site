@@ -1,0 +1,14 @@
+List tasks by assignee, status, project or creator, newest first.
+
+`status` takes a list of states, or one shorthand alone in the list: `["open"]` is `todo`, `in_progress`, `review` and `blocked`; `["active"]` is `todo` and `in_progress`; `["all"]` applies no filter. A task set aside is found only with `["parked"]`.
+
+`fields: "lite"` returns only what is needed to pick a task. `sort: "queue"` orders the rows by the assignee's queue, on one page with no `nextCursor`: name `assignedTo` and give a `limit` large enough.
+
+```json
+{
+  "assignedTo": "alice",
+  "status": ["active"],
+  "fields": "lite",
+  "limit": 30
+}
+```

@@ -125,7 +125,7 @@ During transition, keep the stdio config active on one agent while adding the HT
 }
 ```
 
-Have Agent B call `search_memories` or `list_tasks` and confirm it retrieves the same data that Agent A wrote.
+Have Agent B call `recall` or `list_tasks` and confirm it retrieves the same data that Agent A wrote.
 
 ### Step 4: Switch all clients to HTTP
 
@@ -171,7 +171,7 @@ Run the same tool call on both stdio and HTTP to confirm identical output:
 CONVEX_URL=https://your-deployment.convex.cloud \
 BEARER_SECRET_MASTER=your-local-secret \
 npx vantage-peers-mcp@2.4.0
-# Then from Claude Code: search_memories namespace="global" query="test"
+# Then from Claude Code: recall namespace="global" query="test"
 ```
 
 **HTTP:**
@@ -184,7 +184,7 @@ curl -H "Authorization: Bearer $BEARER_SECRET_MASTER" \
     "id": 1,
     "method": "tools/call",
     "params": {
-      "name": "search_memories",
+      "name": "recall",
       "arguments": {"namespace": "global", "query": "test"}
     }
   }' \

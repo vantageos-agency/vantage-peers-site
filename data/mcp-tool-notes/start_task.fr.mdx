@@ -1,0 +1,20 @@
+Marque une tâche comme `in_progress` et enregistre l'horodatage de début. Sur une tâche qui porte déjà du temps travaillé, ceci la reprend plutôt que de redémarrer le chrono — l'horodatage de début d'origine est conservé et un nouveau segment de travail est ouvert.
+
+Refuse si la tâche a déjà un segment de travail ouvert (quelqu'un travaille déjà activement dessus) : l'erreur nomme le verbe probablement attendu à la place (`resume_task` si la tâche était en pause).
+
+```json
+{
+  "taskId": "task-abc123"
+}
+```
+
+**L'ordre de la file est imposé.** Quand la première tâche prête à démarrer de l'assigné est une tâche classée (rangs fixés avec `reorder_queue`), `start_task` n'accepte que la tâche que `next_task` remettrait. Toute autre tâche `todo` est refusée avec `QUEUE_ORDER_VIOLATION`, et le refus nomme la tâche à prendre à la place (`take <taskId> ("<titre>") instead`). Prenez cette tâche, ou appelez `next_task` et démarrez ce qu'il renvoie.
+
+```json
+{
+  "taskId": "task-abc123",
+  "outOfOrderReason": "panne client, ce correctif passe avant le rang 1"
+}
+```
+
+Cas inchangés : un assigné sans tâche classée démarre n'importe quelle tâche comme avant ; une tâche bloquée par des dépendances non terminées est sautée au choix de la prochaine tâche, elle ne provoque donc jamais de refus ; l'ordre se lit par organisation. Quand une tâche classée figure parmi les tâches `todo` parcourues, un assigné qui en détient trop pour que la file soit jugée est refusé avec `QUEUE_TOO_LARGE` ; sans tâche classée dans le parcours, le démarrage passe.

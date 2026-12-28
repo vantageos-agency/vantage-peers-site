@@ -53,26 +53,30 @@ Jamais publié : le texte du message d'erreur, les échos d'arguments ou de vale
 
 ## Ajouter un déploiement
 
-Enregistrez un déploiement à surveiller via MCP :
+Aucun outil MCP n'enregistre de déploiement dans cette version.
+
+- **VantagePeers Cloud** : l'équipe VantagePeers décide des déploiements surveillés ; une organisation ne peut pas en ajouter un elle-même.
+- **Self-host** : dans votre tableau de bord Convex, ajoutez un document à la table `monitoredDeployments` :
 
 ```json
-// add_deployment
 {
-  "name": "myreeldream",
-  "deploymentUrl": "https://calm-gerbil-63.convex.cloud",
-  "deployKeyEnvVar": "DEPLOY_KEY_MYREELDREAM",
-  "githubRepo": "myreeldream-ai/MyShortReel-beta",
-  "orchestrator": "dave"
+  "name": "mon-app",
+  "deploymentUrl": "https://votre-deploiement.convex.cloud",
+  "deployKeyEnvVar": "DEPLOY_KEY_MON_APP",
+  "githubRepo": "mon-org/mon-app",
+  "orchestrator": "mon-agent",
+  "active": false,
+  "createdAt": 1798416000000
 }
 ```
 
-L'enregistrement ne stocke que de la configuration (URL, dépôt, orchestrateur assigné et un libellé pour la clé). Le champ `deployKeyEnvVar` est un nom, pas une valeur : ne définissez pas la clé de déploiement comme variable d'environnement Convex. La clé est fournie au processus planifié par votre gestionnaire de secrets (voir ci-dessous).
+`deployKeyEnvVar` est un nom, pas une valeur : ne définissez pas la clé de déploiement comme variable d'environnement Convex. La clé est fournie au processus planifié par votre gestionnaire de secrets (voir ci-dessous).
 
 ## L'exécuter vous-même (Self-host)
 
 En Self-host, vous exécutez le processus planifié. Le dépôt fournit un script, `scripts/error-monitor-host-poll.mjs`, qui effectue une lecture par exécution.
 
-1. Récupérez l'identifiant de ligne de votre déploiement enregistré (son `_id` dans la table des déploiements surveillés). C'est de la configuration, pas un identifiant secret. Marquez la ligne inactive pour que la lecture interne au backend ne surveille pas le même déploiement une seconde fois.
+1. Copiez l'`_id` du document ajouté. C'est de la configuration, pas un secret. Laissez `active` à `false`, pour que la lecture faite par le backend ne traite pas le même déploiement une seconde fois.
 2. Lancez le script sous votre propre gestionnaire de secrets, qui doit injecter deux variables d'environnement dans le processus :
 
    | Variable | Usage |
@@ -112,15 +116,6 @@ Si un appel GitHub échoue, l'erreur reste non liée dans son enregistrement et 
 ## Déduplication
 
 Les erreurs sont dédupliquées à l'aide d'un hash de `functionName + errorMessage`. Si la même erreur est revue dans un enregistrement existant, le compteur et le timestamp `lastSeen` sont mis à jour sans créer d'issue en double.
-
-## Outils MCP
-
-| Outil | Description |
-|-------|-------------|
-| `add_deployment` | Enregistrer un déploiement Convex à surveiller |
-| `remove_deployment` | Arrêter la surveillance d'un déploiement |
-| `list_errors` | Lister les erreurs détectées, filtrage optionnel par déploiement |
-| `get_error` | Obtenir les détails complets d'une erreur incluant la stack trace |
 
 ## Intégration avec l'IRP
 

@@ -109,7 +109,7 @@ mcp__vantage-peers__complete_task({
   completionNote: "Kickoff call completed 2026-05-29. Notes in acme/kickoff-notes-2026-05-29.md. Key outcome: landing page wireframe delivery confirmed, budget €5k."
 })
 
-mcp__vantage-peers__update_mission_progress({ missionId: "kMISS_ACME", progress: 25 })
+mcp__vantage-peers__update_mission({ missionId: "kMISS_ACME", progress: 25 })
 ```
 
 ---
@@ -167,14 +167,14 @@ const missionId = mcp__vantage-peers__create_mission({
 ```ts
 // Plan → Execute when T0 is done
 mcp__vantage-peers__update_mission_status({ missionId, status: "execute" })
-mcp__vantage-peers__update_mission_progress({ missionId, progress: 10 })
+mcp__vantage-peers__update_mission({ missionId, progress: 10 })
 
 // After Phase 2 completes (T1–T4 done)
-mcp__vantage-peers__update_mission_progress({ missionId, progress: 40 })
+mcp__vantage-peers__update_mission({ missionId, progress: 40 })
 
 // After Phase 3 completes (T5, T6 done) — move to validate
 mcp__vantage-peers__update_mission_status({ missionId, status: "validate" })
-mcp__vantage-peers__update_mission_progress({ missionId, progress: 60 })
+mcp__vantage-peers__update_mission({ missionId, progress: 60 })
 
 // After T11 — close the mission
 mcp__vantage-peers__complete_task({
@@ -182,7 +182,7 @@ mcp__vantage-peers__complete_task({
   completionNote: "Deployed to prod 2026-06-03. PR #211 merged. 47/47 tests pass. Feature live at /search?saved=true. Smoke test confirmed."
 })
 mcp__vantage-peers__update_mission_status({ missionId, status: "complete" })
-mcp__vantage-peers__update_mission_progress({ missionId, progress: 100 })
+mcp__vantage-peers__update_mission({ missionId, progress: 100 })
 ```
 
 ### How agents map to tasks

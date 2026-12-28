@@ -158,7 +158,7 @@ Cette page couvre le cycle de vie complet d'une mission, de la création à la c
     // retourne : tableau de docs de tâches avec statut actuel
 
     // Mettre à jour la progression manuellement après la clôture d'une phase
-    mcp__vantage-peers__update_mission_progress({
+    mcp__vantage-peers__update_mission({
       missionId: "k57abc123",
       progress: 50
     })
@@ -189,7 +189,7 @@ Cette page couvre le cycle de vie complet d'une mission, de la création à la c
     })
 
     // Définir la progression à 100
-    mcp__vantage-peers__update_mission_progress({
+    mcp__vantage-peers__update_mission({
       missionId: "k57abc123",
       progress: 100
     })
@@ -199,7 +199,7 @@ Cette page couvre le cycle de vie complet d'une mission, de la création à la c
 
 ## Référence des outils
 
-Les six chemins de fonctions de mission, avec un résumé des arguments et des références croisées.
+Les outils de mission, avec un résumé des arguments.
 
 | Outil | Arguments principaux | Retourne | Notes |
 |-------|---------------------|---------|-------|
@@ -208,7 +208,6 @@ Les six chemins de fonctions de mission, avec un résumé des arguments et des r
 | `list_missions` | `project?`, `pilot?`, `status?`, `limit?`, `fields?` | Tableau de missions | `fields="lite"` pour projection compacte ; alias `status="open"` supporté |
 | `update_mission` | `missionId` + tout champ mutable | `null` | Mise à jour partielle — seuls les champs fournis sont patchés |
 | `update_mission_status` | `missionId`, `status` | `null` | Raccourci — définit le statut + updatedAt de manière atomique |
-| `update_mission_progress` | `missionId`, `progress` (0–100) | `null` | Raccourci — définit la progression + updatedAt de manière atomique |
 
 Pour le schéma complet des arguments et les types de retour, voir [Référence des outils](/docs/fr/tools).
 

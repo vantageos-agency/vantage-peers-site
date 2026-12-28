@@ -28,10 +28,10 @@ Set in your Convex dashboard (Settings → Environment Variables):
 
 ### Verify configuration
 
-After setting the key, test it by calling `search_memories`:
+After setting the key, test it by calling `recall`:
 
 ```
-search_memories({ query: "test", namespace: "sigma", limit: 1 })
+recall({ query: "test", namespace: "sigma", limit: 1 })
 ```
 
 If it returns results (or an empty array), embeddings are working. If it throws, see the errors below.
@@ -138,11 +138,11 @@ Error: Embedding request timed out after 30000ms
 
 ### Search returns no results (embeddings seem wrong)
 
-If `search_memories` returns empty despite relevant memories existing:
+If `recall` returns empty despite relevant memories existing:
 
 1. Verify the namespace matches exactly — namespaces are case-sensitive (`sigma` != `Sigma`)
 2. Check that the memories were stored with the same API key / model — if the model changed, old vectors are from a different embedding space
-3. Try `recall_memories` with `type` filter instead of semantic search — BM25 text search does not require vector alignment
+3. Try `text_search` with `type` filter instead of semantic search — BM25 text search does not require vector alignment
 
 ---
 

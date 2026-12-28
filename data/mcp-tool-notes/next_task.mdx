@@ -1,0 +1,17 @@
+Read-only. Returns the one task an agent should take next: among the agent's `todo` tasks the caller may see, the first in queue order (ranked tasks by rank, then unranked tasks by priority, then age) whose dependencies are all done.
+
+```json
+{
+  "assignedToAgentId": "r57bexrjnt2229qzchhj5bs3yh8j5ta1"
+}
+```
+
+Give `assignedToAgentId` or `assignedTo`: one of the two is required, otherwise `QUEUE_ASSIGNEE_REQUIRED`.
+
+Output is `{ found, task?, message? }`. With `found: true`, `task` holds `_id`, `_creationTime`, `title`, `description?`, `status`, `priority`, `assignedTo`, `missionId?` and `queueRank?`. With `found: false`, a `message` says why: an empty answer is stated, never silent.
+
+`next_task` only reads. `start_task` is what takes the task, and it refuses any other task with `QUEUE_ORDER_VIOLATION` when the assignee's first task ready to start is a ranked one (see [`start_task`](#start_task)).
+
+<Callout type="info">
+Order is a property of the queue, not of a dependency. `reorder_queue` sets order without dependencies: a task listed before a task it depends on is still not handed out by `next_task` until its dependencies are done. Keep dependencies for real prerequisites. The queue features are available on both Cloud and Self-host, and change nothing for a caller that never sets a rank.
+</Callout>

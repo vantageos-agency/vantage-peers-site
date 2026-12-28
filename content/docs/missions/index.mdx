@@ -32,7 +32,7 @@ Multi-step, multi-agent, 3+ days       →  create_mission + linked tasks
 
 ## Quick example
 
-Sigma launches a "doc-completion-cedric" mission with 4 phase tasks (audit / write / review / publish). Each task carries `missionId` linking it back to the mission and `dependsOn` pointing to its predecessor. The mission status moves through `plan → execute → validate → complete` as tasks close. Progress is a manual percentage updated via `update_mission_progress`.
+Sigma launches a "doc-completion-cedric" mission with 4 phase tasks (audit / write / review / publish). Each task carries `missionId` linking it back to the mission and `dependsOn` pointing to its predecessor. The mission status moves through `plan → execute → validate → complete` as tasks close. Progress is a manual percentage updated via `update_mission`.
 
 ```
 Mission: doc-completion-cedric  [execute, 50%]

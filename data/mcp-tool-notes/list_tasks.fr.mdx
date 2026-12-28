@@ -1,0 +1,14 @@
+Liste les tâches par assigné, statut, projet ou créateur, les plus récentes d'abord.
+
+`status` prend une liste d'états, ou un raccourci seul dans la liste : `["open"]` veut dire `todo`, `in_progress`, `review` et `blocked` ; `["active"]` veut dire `todo` et `in_progress` ; `["all"]` n'applique aucun filtre. Une tâche mise de côté ne se trouve qu'avec `["parked"]`.
+
+`fields: "lite"` ne renvoie que ce qu'il faut pour choisir une tâche. `sort: "queue"` range les lignes selon la file de l'assigné, sur une seule page sans `nextCursor` : nommez `assignedTo` et donnez une `limit` assez grande.
+
+```json
+{
+  "assignedTo": "alice",
+  "status": ["active"],
+  "fields": "lite",
+  "limit": 30
+}
+```

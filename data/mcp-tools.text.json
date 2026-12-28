@@ -1,0 +1,199 @@
+{
+	"groups": [
+		{
+			"en": "Memory",
+			"fr": "Mémoire",
+			"tools": {
+				"store_memory": "Enregistre une mémoire typée, reliée au besoin à une mémoire plus ancienne.",
+				"get_memory": "Lit une mémoire par son identifiant, avec ses liens et les données d'épisode.",
+				"list_memories": "Liste les mémoires en vigueur d'un espace de noms, les plus récentes d'abord.",
+				"recall": "Cherche dans les mémoires par le sens, les plus proches d'abord.",
+				"text_search": "Cherche dans les mémoires par mots exacts.",
+				"hybrid_search": "Cherche dans les mémoires par le sens et par mots exacts à la fois.",
+				"soft_delete_memory": "Retire une mémoire des recherches ; elle reste dans le journal d'audit.",
+				"erase_memory": "Efface pour de bon un secret (mot de passe, jeton, clé) du texte d'une mémoire."
+			}
+		},
+		{
+			"en": "Episodes",
+			"fr": "Épisodes",
+			"tools": {
+				"store_episode": "Enregistre un épisode : contexte, but, action, résultat et leçon d'un événement passé.",
+				"get_episode": "Lit un épisode par son identifiant.",
+				"list_episodes": "Liste les épisodes, les plus récents d'abord.",
+				"search_episodes_by_keyword": "Cherche dans les épisodes par mots exacts.",
+				"search_episodes_by_semantic": "Cherche dans les épisodes par le sens, les plus proches d'abord."
+			}
+		},
+		{
+			"en": "Documents",
+			"fr": "Documents",
+			"tools": {
+				"generate_upload_url": "Donne l'adresse où déposer un fichier destiné à la base de connaissances.",
+				"claim_upload": "Rattache un fichier déposé à votre organisation, avec le ticket à usage unique reçu.",
+				"store_document_chunked": "Fait entrer un document (PDF, Markdown, texte) dans la base de connaissances.",
+				"soft_delete_document": "Retire de la base de connaissances tous les extraits d'un document."
+			}
+		},
+		{
+			"en": "Messages",
+			"fr": "Messages",
+			"tools": {
+				"send_message": "Envoie un message à un ou plusieurs agents par leur identifiant, ou à un canal.",
+				"check_messages": "Lit les messages non lus d'un destinataire, avec les reçus à marquer comme lus.",
+				"mark_as_read": "Marque des messages comme lus, à partir des reçus rendus par `check_messages`.",
+				"get_message": "Lit un message entier : texte, expéditeur, canal, jour et organisation.",
+				"list_messages": "Liste les messages passés, par jour ou par expéditeur, les plus récents d'abord.",
+				"search_messages_by_keyword": "Cherche dans les messages par mots exacts.",
+				"list_broadcast_status": "Montre qui a lu un message envoyé à tous, et qui ne l'a pas lu.",
+				"delete_message": "Supprime un message et ses reçus ; réservé à son expéditeur ou au système."
+			}
+		},
+		{
+			"en": "Tasks",
+			"fr": "Tâches",
+			"tools": {
+				"create_task": "Crée une tâche assignée à un agent, avec une priorité et, au besoin, une mission.",
+				"get_task": "Lit une tâche par son identifiant.",
+				"list_tasks": "Liste les tâches par assigné, statut, projet ou créateur.",
+				"search_tasks_by_keyword": "Cherche dans les titres des tâches par mots exacts.",
+				"update_task": "Modifie une tâche ; seuls les champs donnés changent.",
+				"start_task": "Démarre une tâche et enregistre l'heure de début.",
+				"pause_task": "Arrête le chrono d'une tâche sans la terminer.",
+				"resume_task": "Reprend une tâche en pause.",
+				"checkout_task": "Prend une tâche à faire sans qu'un autre agent puisse la prendre en même temps.",
+				"block_task": "Marque une tâche comme bloquée, avec la raison ou les tâches attendues.",
+				"complete_task": "Termine une tâche, avec une note de clôture obligatoire.",
+				"fail_task": "Marque une tâche comme échouée, avec une note qui dit comment elle s'est arrêtée.",
+				"unpark_task": "Remet à faire une tâche mise de côté.",
+				"delete_task": "Supprime une tâche pour de bon ; réservé à son créateur ou au système.",
+				"add_task_dependency": "Fait attendre une tâche jusqu'à la fin d'autres tâches.",
+				"list_blocked_on_me": "Liste les tâches des autres agents qui attendent une des vôtres, avec l'âge de l'attente.",
+				"bulk_complete_tasks": "Ferme en une fois les tâches ouvertes qui répondent à un filtre.",
+				"get_bulk_complete_run": "Lit où en est une fermeture en lot lancée par `bulk_complete_tasks`.",
+				"bulk_delete_tasks": "Supprime en une fois, pour de bon, les tâches qui répondent à un filtre.",
+				"correct_task_segment": "Corrige les heures réelles d'une période de travail restée ouverte par oubli.",
+				"billing_summary_by_project": "Additionne le temps de travail facturable des tâches terminées, par projet."
+			}
+		},
+		{
+			"en": "Task queue",
+			"fr": "File de tâches",
+			"tools": {
+				"next_task": "Donne la tâche qu'un agent doit prendre ensuite.",
+				"reorder_queue": "Fixe l'ordre des tâches ouvertes d'un agent."
+			}
+		},
+		{
+			"en": "Missions",
+			"fr": "Missions",
+			"tools": {
+				"create_mission": "Crée une mission : un ensemble de tâches d'un projet, avec un pilote et des agents.",
+				"get_mission": "Lit une mission : statut, pilote, agents, avancement et dates.",
+				"list_missions": "Liste les missions par projet, pilote ou statut, les plus récentes d'abord.",
+				"list_tasks_by_mission": "Liste les tâches d'une mission, au besoin par statut.",
+				"update_mission": "Modifie une mission.",
+				"update_mission_status": "Change seulement le statut d'une mission.",
+				"get_mission_template": "Lit un modèle de mission et toutes ses étapes.",
+				"update_mission_template": "Crée un modèle de mission, ou remplace celui du même nom.",
+				"instantiate_template_into_mission": "Crée dans une mission une tâche par étape du modèle, déjà assignée."
+			}
+		},
+		{
+			"en": "Recurring tasks",
+			"fr": "Tâches récurrentes",
+			"tools": {
+				"create_recurring_task": "Crée un modèle qui produit des tâches selon un calendrier cron.",
+				"get_recurring_task": "Lit un modèle de tâche récurrente par son identifiant.",
+				"list_recurring_tasks": "Liste les modèles de tâches récurrentes, par assigné ou selon qu'ils sont actifs.",
+				"update_recurring_task": "Modifie un modèle ; changer le calendrier recalcule la prochaine exécution.",
+				"pause_recurring_task": "Arrête la création de tâches jusqu'à une reprise demandée.",
+				"resume_recurring_task": "Reprend un modèle en pause et recalcule sa prochaine exécution.",
+				"delete_recurring_task": "Supprime un modèle pour de bon ; il ne crée plus de tâches."
+			}
+		},
+		{
+			"en": "Agents and identity",
+			"fr": "Agents et identité",
+			"tools": {
+				"whoami": "Dit au nom de qui cette connexion agit, et ce qu'elle peut lire et écrire.",
+				"list_peers": "Liste les agents, avec leur tâche en cours et leur session.",
+				"get_profile": "Lit le profil d'un agent : son identité et l'état de sa session.",
+				"update_profile": "Crée ou modifie le profil d'un agent.",
+				"set_summary": "Dit en une ou deux phrases ce que fait un agent en ce moment."
+			}
+		},
+		{
+			"en": "Diary",
+			"fr": "Journal",
+			"tools": {
+				"write_diary": "Écrit le journal d'un agent pour une date, ou remplace celui qui existe.",
+				"get_diary": "Lit le journal d'un agent pour une date.",
+				"list_diaries": "Liste les entrées de journal, par agent ou par auteur, les plus récentes d'abord."
+			}
+		},
+		{
+			"en": "Briefing notes",
+			"fr": "Notes de briefing",
+			"tools": {
+				"create_briefing_note": "Enregistre une discussion : sujet, participants, contenu et décisions prises.",
+				"get_briefing_note": "Lit une note de briefing par son identifiant.",
+				"list_briefing_notes": "Liste les notes de briefing par sujet, les plus récentes d'abord.",
+				"search_briefing_notes_by_keyword": "Cherche dans les notes de briefing par mots exacts.",
+				"update_briefing_note": "Modifie une note ; une liste donnée remplace toute l'ancienne."
+			}
+		},
+		{
+			"en": "Debate rooms",
+			"fr": "Salles de débat",
+			"tools": {
+				"debate_get_room": "Lit une salle de débat : sujet, modèle, tour en cours et tous les échanges.",
+				"debate_post_turn": "Donne votre réponse au tour de débat qui vous est demandé."
+			}
+		},
+		{
+			"en": "Fix patterns",
+			"fr": "Patterns de fix",
+			"tools": {
+				"create_fix_pattern": "Crée une fiche de panne : symptôme, cause et, s'il est connu, correctif validé.",
+				"get_fix_pattern": "Lit une fiche de panne, avec jusqu'à 100 essais de correction.",
+				"list_fix_patterns": "Liste les fiches de panne par projet d'origine, les plus récentes d'abord.",
+				"search_fix_patterns": "Cherche une fiche de panne en décrivant le symptôme.",
+				"add_fix_attempt": "Note un essai de correction : ce qui a été tenté, si cela a marché, et pourquoi.",
+				"validate_fix": "Enregistre le correctif qui marche, une fois confirmé.",
+				"link_issue_to_pattern": "Relie un ticket à une fiche de panne, dans les deux sens.",
+				"erase_fix_pattern": "Efface pour de bon une fiche de panne et ses essais."
+			}
+		},
+		{
+			"en": "GitHub repositories",
+			"fr": "Dépôts GitHub",
+			"tools": {
+				"add_repo_mapping": "Dit quel agent s'occupe d'un dépôt GitHub, ou que personne ne s'en occupe.",
+				"list_repo_mappings": "Liste les dépôts GitHub et l'agent chargé de chacun.",
+				"remove_repo_mapping": "Retire un dépôt : ses événements ne vont plus à aucun agent.",
+				"get_repo_route": "Dit qui relit un dépôt GitHub de votre organisation, ou s'il n'est pas suivi.",
+				"check_repo_routing": "Vérifie que tous les dépôts d'une liste ont un responsable.",
+				"get_github_owner_bindings": "Liste les comptes GitHub rattachés à votre organisation."
+			}
+		},
+		{
+			"en": "Import and export",
+			"fr": "Import et export",
+			"tools": {
+				"export_okf_bundle": "Exporte un espace de noms dans une archive OKF v0.1.",
+				"import_okf_bundle": "Importe une archive OKF v0.1 (mémoires, notes, tâches) dans un espace de noms."
+			}
+		},
+		{
+			"en": "Usage and audit",
+			"fr": "Usage et audit",
+			"tools": {
+				"get_tool_usage": "Liste les outils appelés par un agent, avec les dates et le nombre d'appels.",
+				"get_owner_tool_usage": "Liste les outils appelés par une personne, tous ses agents réunis.",
+				"improvisation_digest": "Cherche dans les notes et messages récents les affirmations sans source.",
+				"erase_row": "Efface pour de bon une ligne qui vous appartient, à vous ou à votre organisation."
+			}
+		}
+	]
+}

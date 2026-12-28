@@ -28,10 +28,10 @@ VantagePeers utilise `@convex-dev/rag` avec **text-embedding-3-small** (1536 dim
 
 ### Vérifier la configuration
 
-Après avoir défini la clé, testez-la en appelant `search_memories` :
+Après avoir défini la clé, testez-la en appelant `recall` :
 
 ```
-search_memories({ query: "test", namespace: "sigma", limit: 1 })
+recall({ query: "test", namespace: "sigma", limit: 1 })
 ```
 
 Si elle retourne des résultats (ou un tableau vide), les embeddings fonctionnent. Si elle lève une exception, consultez les erreurs ci-dessous.

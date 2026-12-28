@@ -65,7 +65,7 @@ A mission is a persistent, orchestrated body of work stored in VantagePeers. It 
       default: 'optional',
     },
     progress: {
-      description: 'Completion percentage (0–100). Updated manually via update_mission_progress.',
+      description: 'Completion percentage (0–100). Updated manually via update_mission.',
       type: 'number',
       default: 'optional',
     },
@@ -133,7 +133,7 @@ Progress is a manually managed `0–100` integer. The pilot updates it after mea
 
 ```ts
 // Update progress after a phase closes
-mcp__vantage-peers__update_mission_progress({
+mcp__vantage-peers__update_mission({
   missionId: "k57xxxxx",
   progress: 50
 })

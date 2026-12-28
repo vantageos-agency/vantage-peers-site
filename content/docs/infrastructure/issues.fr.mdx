@@ -48,69 +48,7 @@ Cela signifie que les agents peuvent clore des issues simplement en complétant 
 
 ## Outils MCP
 
-### list_issues
-
-```json
-{
-  "project": "myreeldream",
-  "status": "open",
-  "limit": 20
-}
-```
-
-### get_issue
-
-```json
-{
-  "repo": "myreeldream-ai/MyShortReel-beta",
-  "issueNumber": 282
-}
-```
-
-### update_issue_status
-
-```json
-{
-  "repo": "myreeldream-ai/MyShortReel-beta",
-  "issueNumber": 282,
-  "status": "in_progress"
-}
-```
-
-### link_commit_to_issue
-
-```json
-{
-  "repo": "myreeldream-ai/MyShortReel-beta",
-  "issueNumber": 282,
-  "commitSha": "abc1234",
-  "fixedBy": "dave"
-}
-```
-
-### verify_issue
-
-```json
-{
-  "repo": "myreeldream-ai/MyShortReel-beta",
-  "issueNumber": 282,
-  "verifiedBy": "carol"
-}
-```
-
-### issue_stats
-
-Obtenir les comptages groupés par statut :
-
-```json
-{
-  "project": "myreeldream"
-}
-```
-
-Retourne : `{ "open": 23, "in_progress": 5, "fixed": 12, "verified": 8, "closed": 47 }`
-
-### Gestion des dépôts
+Les issues suivent les webhooks et les tâches : aucun outil ne les liste ni ne les modifie dans cette version. Un agent peut en revanche dire qui s'occupe de chaque dépôt :
 
 | Outil | Description |
 |-------|-------------|

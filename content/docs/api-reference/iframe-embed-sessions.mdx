@@ -52,20 +52,6 @@ const docId = await client.mutation("iframeEmbedSessions:createSession", {
 });
 ```
 
-### Example (MCP tool)
-
-```json
-{
-  "tool": "mcp__vantage-peers__create_iframe_session",
-  "args": {
-    "sessionId": "550e8400-e29b-41d4-a716-446655440000",
-    "origin": "https://dashboard.example.com",
-    "userId": "user_abc123",
-    "expiresAt": 1748556000000
-  }
-}
-```
-
 ---
 
 ## `iframeEmbedSessions:getSession`
@@ -148,15 +134,6 @@ if (!alive) {
 }
 ```
 
-### Example (MCP tool)
-
-```json
-{
-  "tool": "mcp__vantage-peers__touch_iframe_session",
-  "args": { "sessionId": "550e8400-e29b-41d4-a716-446655440000" }
-}
-```
-
 ---
 
 ## `iframeEmbedSessions:revokeSession`
@@ -181,15 +158,6 @@ Marks a session as revoked. Revoked sessions are immediately treated as non-exis
 const revoked = await client.mutation("iframeEmbedSessions:revokeSession", {
   sessionId: "550e8400-e29b-41d4-a716-446655440000",
 });
-```
-
-### Example (MCP tool)
-
-```json
-{
-  "tool": "mcp__vantage-peers__revoke_iframe_session",
-  "args": { "sessionId": "550e8400-e29b-41d4-a716-446655440000" }
-}
 ```
 
 ### Security note

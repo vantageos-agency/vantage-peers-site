@@ -12,7 +12,7 @@ import { Card, Cards } from 'fumadocs-ui/components/card'
 
 A mission template is a pre-defined skeleton: a named list of steps, each with a title, description, optional `assignedTo`, and optional `dependsOn` (expressed as step indexes). When you instantiate a template into a mission, every step becomes a real task with `missionId` set and `dependsOn` resolved to actual task IDs.
 
-Templates live in the `missionTemplates` table and are managed by the VantageOS team. Self-host clients can define their own templates using the `upsert_mission_template` mutation.
+Templates live in the `missionTemplates` table and are managed by the VantageOS team. Self-host clients can define their own templates using the `update_mission_template` mutation.
 
 ## Why use templates?
 
@@ -157,10 +157,10 @@ context: { repo: "vantage-memory", issueNumber: "255" }
 
 ## Creating your own templates
 
-Self-host clients can define custom templates using `upsert_mission_template`:
+Self-host clients can define custom templates using `update_mission_template`:
 
 ```ts
-mcp__vantage-peers__upsert_mission_template({
+mcp__vantage-peers__update_mission_template({
   name: "my-custom-template-v1",
   description: "Custom 3-step delivery template.",
   steps: [

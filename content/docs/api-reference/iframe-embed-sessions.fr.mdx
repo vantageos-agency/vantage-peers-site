@@ -52,20 +52,6 @@ const docId = await client.mutation("iframeEmbedSessions:createSession", {
 });
 ```
 
-### Exemple (outil MCP)
-
-```json
-{
-  "tool": "mcp__vantage-peers__create_iframe_session",
-  "args": {
-    "sessionId": "550e8400-e29b-41d4-a716-446655440000",
-    "origin": "https://dashboard.example.com",
-    "userId": "user_abc123",
-    "expiresAt": 1748556000000
-  }
-}
-```
-
 ---
 
 ## `iframeEmbedSessions:getSession`
@@ -132,15 +118,6 @@ Met à jour `lastSeenAt` à l'heure actuelle. Appelé à chaque événement d'ac
 
 `boolean` — `true` si la session a été trouvée et mise à jour, `false` si non trouvée ou déjà révoquée.
 
-### Exemple (outil MCP)
-
-```json
-{
-  "tool": "mcp__vantage-peers__touch_iframe_session",
-  "args": { "sessionId": "550e8400-e29b-41d4-a716-446655440000" }
-}
-```
-
 ---
 
 ## `iframeEmbedSessions:revokeSession`
@@ -158,15 +135,6 @@ Marque une session comme révoquée. Les sessions révoquées sont immédiatemen
 ### Retour
 
 `boolean` — `true` si la session a été trouvée et révoquée, `false` si non trouvée (déjà supprimée ou jamais créée).
-
-### Exemple (outil MCP)
-
-```json
-{
-  "tool": "mcp__vantage-peers__revoke_iframe_session",
-  "args": { "sessionId": "550e8400-e29b-41d4-a716-446655440000" }
-}
-```
 
 ### Note de sécurité
 

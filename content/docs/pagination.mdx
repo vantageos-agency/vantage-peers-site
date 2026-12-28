@@ -109,9 +109,9 @@ Key points:
 - `fields: "lite"` keeps each page well under the 50 KB envelope target.
 - `limit: 200` maximizes throughput per round-trip.
 
-## Coverage matrix — 17 `list_*` tools
+## Coverage matrix
 
-Day-114 audit (`projects/vantage-peers/mcp-pagination-audit-day114.md`) verified all `list_*` tools then in the surface, 18 at the time; one has since been removed together with the component registry and is no longer part of the served surface — see the [changelog](/docs/changelog).
+The `list_*` tools and how each one pages:
 
 | Tool | Cursor support | Envelope shape | Severity |
 |---|---|---|---|
@@ -124,20 +124,12 @@ Day-114 audit (`projects/vantage-peers/mcp-pagination-audit-day114.md`) verified
 | `list_briefing_notes` | YES | `{items, nextCursor}` | LOW — compliant |
 | `list_diaries` | YES | `{items, nextCursor}` | LOW — compliant |
 | `list_recurring_tasks` | YES | `{items, nextCursor}` | LOW — compliant |
-| `list_bus` | YES | `{items, nextCursor}` | LOW — compliant |
 | `list_peers` | YES | `{items, nextCursor}` | LOW — compliant |
-| `list_errors` | YES | `{items, nextCursor}` | LOW — compliant |
-| `list_issues` | YES | `{count, issues, nextCursor}` | LOW — compliant |
 | `list_repo_mappings` | YES | `{items, nextCursor}` | LOW — compliant |
 | `list_fix_patterns` | YES | `{items, nextCursor}` | LOW — compliant |
-| `list_mandates` | YES | `{items, nextCursor}` | LOW — compliant |
 | `list_broadcast_status` | EXCEPTION | single-object shape | EXCEPTION — documented `@cursorPagingException` |
 
 `list_broadcast_status` returns a single status object (`{ messageId, from, channel, receipts[] }`) rather than a top-level array. Cursor paging is architecturally incompatible with this shape.
-
-<Callout type="info">
-`list_issues` uses a slightly different envelope: `{count, issues, nextCursor}` rather than `{items, nextCursor}`. Access rows via the `issues` key, not `items`.
-</Callout>
 
 ## `fields` parameter
 

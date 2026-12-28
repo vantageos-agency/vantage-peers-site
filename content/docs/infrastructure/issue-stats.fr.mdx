@@ -42,16 +42,6 @@ Les statistiques sont séparées à la date pivot (1er avril 2026) pour montrer 
 
 Avant : médiane 4 jours. Après : médiane 28 minutes. Amélioration de 207x.
 
-## Interroger les statistiques
-
-```json
-{
-  "project": "vantage-peers"
-}
-```
-
-Retourne des instantanés quotidiens avec toutes les métriques. Utilisable pour les tableaux de bord, pages de vente ou monitoring interne.
-
 ## Planning cron
 
 Le cron s'exécute tous les jours à 6h UTC. Il itère tous les mappages de dépôts actifs et calcule les statistiques pour chacun. Les résultats sont upsertés — une exécution manuelle met à jour l'entrée du même jour.

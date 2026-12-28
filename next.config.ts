@@ -25,6 +25,32 @@ const nextConfig: NextConfig = {
 				destination: '/fr/docs/cloud/connect',
 				permanent: true,
 			},
+			// Pages of tools the server no longer offers
+			{
+				source: '/docs/capabilities/mandates',
+				destination: '/docs/tools',
+				permanent: true,
+			},
+			{
+				source: '/docs/fr/capabilities/mandates',
+				destination: '/docs/fr/tools',
+				permanent: true,
+			},
+			{
+				source: '/docs/infrastructure/business-units',
+				destination: '/docs/tools',
+				permanent: true,
+			},
+			{
+				source: '/docs/fr/infrastructure/business-units',
+				destination: '/docs/fr/tools',
+				permanent: true,
+			},
+			{
+				source: '/docs/cloud/mcp-tools/list-bus',
+				destination: '/docs/tools',
+				permanent: true,
+			},
 			// P0-T2: block direct /docs/en/* access — 308 to canonical /docs/*
 			{
 				source: '/docs/en',

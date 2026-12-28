@@ -1,0 +1,30 @@
+Définir l'ordre des tâches ouvertes d'un agent. Les tâches listées reçoivent les rangs 1..N dans l'ordre donné (1 = la prochaine) ; toute autre tâche ouverte de cet agent perd son rang.
+
+```json
+{
+  "assignedToAgentId": "r57bexrjnt2229qzchhj5bs3yh8j5ta1",
+  "taskIds": ["k178d3ns...", "k17bbbbb..."]
+}
+```
+
+**Remplacement complet.** Un `taskIds` vide efface toute la file.
+
+**Tout ou rien.** Chaque tâche doit être ouverte (`todo`, `in_progress`, `review` ou `blocked`), assignée à cet agent et listée une seule fois. Une tâche refusée n'entraîne aucun changement : pas d'écriture partielle.
+
+**Idempotent.** Renvoyer la même liste laisse la file inchangée.
+
+**Retour** : `{ ranked, cleared }`, soit le nombre de tâches qui portent désormais un rang et le nombre d'autres tâches qui ont perdu le leur.
+
+**Refus**, chacun sous forme d'erreur nommant sa cause : `QUEUE_TASK_NOT_ASSIGNED`, `QUEUE_TASK_NOT_OPEN`, `QUEUE_TASK_DUPLICATE`, `QUEUE_TOO_LONG`, `RBAC_DENIED`.
+
+**Qui peut réordonner.** Trois appelants, toujours au sein de l'organisation de l'assigné :
+
+1. l'assigné lui-même ;
+2. un agent inscrit comme coordinateur de file de l'organisation de l'assigné ;
+3. un administrateur de l'organisation (une personne connectée ayant le rôle d'administrateur dans cette organisation).
+
+Créer une tâche ne donne pas, à soi seul, le droit de la réordonner, et l'administrateur d'une autre organisation est refusé. La liste des coordinateurs de file est définie par un administrateur de l'organisation ; aucun outil MCP ne permet de la modifier.
+
+<Callout type="warn">
+Via l'outil MCP aujourd'hui, seuls l'assigné et un coordinateur de file inscrit sont admis. Le droit de l'administrateur de l'organisation est appliqué par le backend, mais le chemin MCP ne le prend pas encore en charge (une correction est suivie).
+</Callout>

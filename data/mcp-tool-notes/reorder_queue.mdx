@@ -1,0 +1,26 @@
+Sets the order of an agent's open tasks. The listed tasks get ranks 1..N in the order given (1 = next); every other open task of that agent loses its rank.
+
+```json
+{
+  "assignedToAgentId": "r57bexrjnt2229qzchhj5bs3yh8j5ta1",
+  "taskIds": ["k178d3ns...", "k17bbbbb..."]
+}
+```
+
+- **Full replacement.** An empty `taskIds` clears the whole queue.
+- **All or nothing.** Each task must be open (`todo`, `in_progress`, `review` or `blocked`), assigned to that agent, and listed once. One refused task changes nothing: there is no partial write.
+- **Idempotent.** Sending the same list again leaves the queue as it is.
+- **Returns** `{ ranked, cleared }`: how many tasks now hold a rank, and how many others lost theirs.
+- **Refusals**, each an error naming its cause: `QUEUE_TASK_NOT_ASSIGNED`, `QUEUE_TASK_NOT_OPEN`, `QUEUE_TASK_DUPLICATE`, `QUEUE_TOO_LONG`, `RBAC_DENIED`.
+
+**Who may reorder.** Three callers, always within the assignee's own organisation:
+
+1. the assignee itself;
+2. an agent listed as a queue coordinator of the assignee's organisation;
+3. an organisation admin (a signed-in person with the admin role in that organisation).
+
+Creating a task gives no right to reorder it by itself, and another organisation's admin is refused. The queue coordinator list is set by an organisation admin; there is no MCP tool for it.
+
+<Callout type="warn">
+Through the MCP tool today, only the assignee and a listed queue coordinator are admitted. An organisation admin's right is enforced by the backend, but the MCP path does not serve it yet (a fix is tracked).
+</Callout>

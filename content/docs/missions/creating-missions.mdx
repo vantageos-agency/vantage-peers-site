@@ -158,7 +158,7 @@ This page covers the full mission lifecycle from creation to evidence-bound clos
     // returns: array of task docs with current status
 
     // Update progress manually after a phase closes
-    mcp__vantage-peers__update_mission_progress({
+    mcp__vantage-peers__update_mission({
       missionId: "k57abc123",
       progress: 50
     })
@@ -189,7 +189,7 @@ This page covers the full mission lifecycle from creation to evidence-bound clos
     })
 
     // Set progress to 100
-    mcp__vantage-peers__update_mission_progress({
+    mcp__vantage-peers__update_mission({
       missionId: "k57abc123",
       progress: 100
     })
@@ -199,7 +199,7 @@ This page covers the full mission lifecycle from creation to evidence-bound clos
 
 ## Tool reference
 
-All six mission function paths, with arguments summary and cross-links.
+The mission tools, with a summary of their arguments.
 
 | Tool | Key args | Returns | Notes |
 |------|----------|---------|-------|
@@ -208,7 +208,6 @@ All six mission function paths, with arguments summary and cross-links.
 | `list_missions` | `project?`, `pilot?`, `status?`, `limit?`, `fields?` | Array of missions | `fields="lite"` for compact projection; `status="open"` alias supported |
 | `update_mission` | `missionId` + any mutable field | `null` | Partial update — only provided fields are patched |
 | `update_mission_status` | `missionId`, `status` | `null` | Shortcut — sets status + updatedAt atomically |
-| `update_mission_progress` | `missionId`, `progress` (0–100) | `null` | Shortcut — sets progress + updatedAt atomically |
 
 For the full argument schema and return types, see [Tools Reference](/docs/tools).
 

@@ -65,7 +65,7 @@ Une mission est un corps de travail persistant et orchestré stocké dans Vantag
       default: 'optionnel',
     },
     progress: {
-      description: 'Pourcentage de complétion (0–100). Mis à jour manuellement via update_mission_progress.',
+      description: 'Pourcentage de complétion (0–100). Mis à jour manuellement via update_mission.',
       type: 'number',
       default: 'optionnel',
     },
@@ -133,7 +133,7 @@ La progression est un entier `0–100` géré manuellement. Le pilote le met à 
 
 ```ts
 // Mettre à jour la progression après la clôture d'une phase
-mcp__vantage-peers__update_mission_progress({
+mcp__vantage-peers__update_mission({
   missionId: "k57xxxxx",
   progress: 50
 })

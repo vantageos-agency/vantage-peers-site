@@ -9,6 +9,8 @@
     "lint": "eslint",
     "check:audit": "pnpm audit --prod --audit-level moderate",
     "check:docs-nav": "node scripts/check-docs-nav-resolves.mjs",
+    "docs:tools": "node scripts/generate-tool-pages.mjs",
+    "check:tool-pages": "node scripts/generate-tool-pages.mjs --check",
     "check:docs-nav:probe": "node scripts/check-docs-nav-resolves.probe.mjs",
     "test:e2e": "npx playwright test",
     "test:e2e:ui": "npx playwright test --ui"

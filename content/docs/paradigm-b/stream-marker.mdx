@@ -202,11 +202,11 @@ When `VP_EMIT_UI_MARKERS=1` is set, the following 6 MCP tools automatically appe
 | Tool | Kind emitted |
 |---|---|
 | `list_tasks` | `tasks-table` |
-| `list_messages` / `get_messages` | `messages-feed` |
-| `get_diary_entry` | `diary-entry` |
+| `list_messages` | `messages-feed` |
+| `get_diary` | `diary-entry` |
 | `list_missions` | `mission-timeline` |
-| `get_briefing_note` | `briefing-note` |
-| `search_memories` / `recall_memories` | `memory-quote` |
+| `list_briefing_notes` | `briefing-note` |
+| `list_memories` | `memory-quote` |
 
 <Callout type="info">
 Auto-emit is additive — the marker is appended after the human-readable text response. Consumers that do not implement `parseToolResult` see the raw marker text, which is ugly but not harmful. Set `VP_EMIT_UI_MARKERS=1` only in deployments where at least one consumer handles markers.

@@ -109,9 +109,9 @@ Points clés :
 - `fields: "lite"` maintient chaque page bien en dessous de la cible de 50 Ko d'enveloppe.
 - `limit: 200` maximise le débit par aller-retour.
 
-## Matrice de couverture — 17 outils `list_*`
+## Matrice de couverture
 
-L'audit Day-114 (`projects/vantage-peers/mcp-pagination-audit-day114.md`) a vérifié les outils `list_*` alors dans la surface, 18 à l'époque ; l'un d'eux a depuis été retiré avec le registre de composants et ne fait plus partie de la surface exposée — voir le [changelog](/docs/fr/changelog).
+Les outils `list_*` et leur façon de paginer :
 
 | Outil | Support curseur | Forme de l'enveloppe | Sévérité |
 |---|---|---|---|
@@ -124,20 +124,12 @@ L'audit Day-114 (`projects/vantage-peers/mcp-pagination-audit-day114.md`) a vér
 | `list_briefing_notes` | OUI | `{items, nextCursor}` | LOW — conforme |
 | `list_diaries` | OUI | `{items, nextCursor}` | LOW — conforme |
 | `list_recurring_tasks` | OUI | `{items, nextCursor}` | LOW — conforme |
-| `list_bus` | OUI | `{items, nextCursor}` | LOW — conforme |
 | `list_peers` | OUI | `{items, nextCursor}` | LOW — conforme |
-| `list_errors` | OUI | `{items, nextCursor}` | LOW — conforme |
-| `list_issues` | OUI | `{count, issues, nextCursor}` | LOW — conforme |
 | `list_repo_mappings` | OUI | `{items, nextCursor}` | LOW — conforme |
 | `list_fix_patterns` | OUI | `{items, nextCursor}` | LOW — conforme |
-| `list_mandates` | OUI | `{items, nextCursor}` | LOW — conforme |
 | `list_broadcast_status` | EXCEPTION | forme objet unique | EXCEPTION — `@cursorPagingException` documenté |
 
 `list_broadcast_status` retourne un objet de statut unique (`{ messageId, from, channel, receipts[] }`) plutôt qu'un tableau de premier niveau. La pagination par curseur est architecturalement incompatible avec cette forme.
-
-<Callout type="info">
-`list_issues` utilise une enveloppe légèrement différente : `{count, issues, nextCursor}` plutôt que `{items, nextCursor}`. Accéder aux lignes via la clé `issues`, pas `items`.
-</Callout>
 
 ## Paramètre `fields`
 

@@ -109,7 +109,7 @@ mcp__vantage-peers__complete_task({
   completionNote: "Appel de lancement terminé le 2026-05-29. Notes dans acme/kickoff-notes-2026-05-29.md. Résultat clé : livraison du wireframe landing page confirmée, budget 5k€."
 })
 
-mcp__vantage-peers__update_mission_progress({ missionId: "kMISS_ACME", progress: 25 })
+mcp__vantage-peers__update_mission({ missionId: "kMISS_ACME", progress: 25 })
 ```
 
 ---
@@ -167,14 +167,14 @@ const missionId = mcp__vantage-peers__create_mission({
 ```ts
 // Plan → Execute quand T0 est terminé
 mcp__vantage-peers__update_mission_status({ missionId, status: "execute" })
-mcp__vantage-peers__update_mission_progress({ missionId, progress: 10 })
+mcp__vantage-peers__update_mission({ missionId, progress: 10 })
 
 // Après la complétion de la Phase 2 (T1–T4 terminés)
-mcp__vantage-peers__update_mission_progress({ missionId, progress: 40 })
+mcp__vantage-peers__update_mission({ missionId, progress: 40 })
 
 // Après la complétion de la Phase 3 (T5, T6 terminés) — passer à validate
 mcp__vantage-peers__update_mission_status({ missionId, status: "validate" })
-mcp__vantage-peers__update_mission_progress({ missionId, progress: 60 })
+mcp__vantage-peers__update_mission({ missionId, progress: 60 })
 
 // Après T11 — clôturer la mission
 mcp__vantage-peers__complete_task({
@@ -182,7 +182,7 @@ mcp__vantage-peers__complete_task({
   completionNote: "Déployé en prod le 2026-06-03. PR #211 fusionnée. 47/47 tests passent. Fonctionnalité live à /search?saved=true. Smoke test confirmé."
 })
 mcp__vantage-peers__update_mission_status({ missionId, status: "complete" })
-mcp__vantage-peers__update_mission_progress({ missionId, progress: 100 })
+mcp__vantage-peers__update_mission({ missionId, progress: 100 })
 ```
 
 ### Comment les agents se mappent aux tâches

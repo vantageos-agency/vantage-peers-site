@@ -1,347 +1,658 @@
 ---
-title: Tools Reference
-description: The MCP tools of VantagePeers, by category.
+title: "Tools Reference"
+description: "Every MCP tool of VantagePeers, with its parameters, by category."
 ---
+
+{/* Written by scripts/generate-tool-pages.mjs from data/. Do not edit this page. */}
 
 import { Callout } from 'fumadocs-ui/components/callout'
 
 # Tools Reference
 
-VantagePeers exposes its MCP tools by category. Every tool accepts and returns JSON. All values are lowercase strings unless noted.
+These are the tools VantagePeers offers to an AI client, on Cloud and on Self-host, with server version 8.1.0. The page is written from the list the server itself gives, so a tool that is not here is not offered.
 
-## Tool Categories
+You rarely type any of this: your assistant reads the same list, with the full explanation of each parameter, and picks the tool. For a shorter view, see the [Tools Catalogue](/docs/tools-catalogue).
 
-| Category | Description |
-|----------|-------------|
-| [Memory + Episodes](#memory--episode-tools) | Typed memories, episodic learning, semantic and keyword search |
-| [Messaging](#messaging-tools) | Send messages across machines with read receipts |
-| [Tasks](#task-tools) | Create and manage tasks with full lifecycle tracking |
-| [Missions + Templates](#mission--template-tools) | Group tasks into missions; instantiate templates |
-| [Profiles + Session](#profile-and-session-tools) | Agent identity, session state, and identity resolution |
-| [Diary + Briefing Notes](#diary--briefing-note-tools) | Daily journals, briefing notes, and keyword search |
-| [Recurring Tasks](#recurring-task-tools) | Cron-based automation |
-| [Mandates](#mandate-tools) | Cross-agent service requests with budgets |
-| [Business Units](#business-unit-tools) | BU strategy, pricing, and KPIs |
-| [GitHub Issues + Repos](#github-issue--repo-tools) | Issue tracking with webhook sync and repo mappings |
-| [Fix Patterns](#fix-pattern-tools) | Bug fix knowledge base with semantic search |
-| [Error Monitoring](#error-monitoring-tools) | Proactive deployment error detection |
-| [Deployments](#deployment-tools) | Register and manage monitored deployments |
-| [Utility](#utility-tools) | Payload validation |
+## Categories
 
----
+- [Memory](#memory)
+- [Episodes](#episodes)
+- [Documents](#documents)
+- [Messages](#messages)
+- [Tasks](#tasks)
+- [Task queue](#task-queue)
+- [Missions](#missions)
+- [Recurring tasks](#recurring-tasks)
+- [Agents and identity](#agents-and-identity)
+- [Diary](#diary)
+- [Briefing notes](#briefing-notes)
+- [Debate rooms](#debate-rooms)
+- [Fix patterns](#fix-patterns)
+- [GitHub repositories](#github-repositories)
+- [Import and export](#import-and-export)
+- [Usage and audit](#usage-and-audit)
 
-## Memory + Episode Tools
-
-The memory system stores typed, namespaced knowledge with semantic vector embeddings. All memories are searchable by meaning, not just keyword. Episodes are structured memories capturing a full event: context, goal, action, outcome, and insight.
+## Memory
 
 ### `store_memory`
 
-Stores a new memory with optional vector embedding.
+Store a typed memory entry in VantagePeers, optionally linked to an earlier memory.
 
-```json
-{
-  "namespace": "global",
-  "type": "feedback",
-  "content": "Always use Edit tool over Write for existing files.",
-  "createdBy": "alice"
-}
-```
-
-Returns the new memory ID.
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `namespace` | `string` | no | Where the record is stored, e.g. 'global', 'orchestrator/pi', 'project/vantage-starter'. |
+| `type` | `"user" \| "feedback" \| "project" \| "reference" \| "episode"` | yes | What kind of knowledge the memory holds. |
+| `content` | `string` | yes | The memory itself, written so it reads on its own in a later session. |
+| `createdBy` | `string` | no | The agent this call writes as, recorded as the memory's author (e.g. 'sigma'). |
+| `relatesTo` | `object` | no | Links this memory to an earlier one. |
+| `ttl` | `string` | no | When the memory expires, as an ISO 8601 timestamp, e.g. '2026-06-01T00:00:00Z'. |
 
 ### `get_memory`
 
-Fetch a single memory by its ID.
+Fetch a single memory by its memoryId, including relations and episode metadata.
 
-```json
-{
-  "memoryId": "jn7abc123..."
-}
-```
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `memoryId` | `string` | yes | The memory to fetch: its memoryId as returned by recall, text_search, list_memories or store_memory. |
 
 ### `list_memories`
 
-Lists memories in a namespace, optionally filtered by type.
+List active (isLatest=true) memories for a namespace, ordered newest first.
 
-```json
-{
-  "namespace": "project/vantage-starter",
-  "type": "project",
-  "limit": 20
-}
-```
-
-### `soft_delete_memory`
-
-Soft-delete a memory so it stops appearing in recall results.
-
-```json
-{
-  "memoryId": "jn7abc123..."
-}
-```
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `namespace` | `string` | yes | The namespace to list, e.g. 'global' or 'orchestrator/pi'; whoami lists the namespaces your session may read. |
+| `type` | `"user" \| "feedback" \| "project" \| "reference" \| "episode"` | no | The kind of memory to keep, as store_memory or store_episode recorded it; without it, every kind is kept. |
+| `createdBy` | `string` | no | Keep only memories written by this agent, e.g. 'pi'. |
+| `limit` | `integer` | no | How many rows one page holds; when more exist, the reply's nextCursor fetches the next page. |
+| `cursor` | `string` | no | The nextCursor value a previous list_memories call returned, to fetch the following (older) page. |
 
 ### `recall`
 
-Semantic search over memories in a namespace. Uses vector similarity + optional keyword filters.
+Semantic vector search over VantagePeers memories, ranked by cosine similarity.
 
-```json
-{
-  "query": "Edit tool best practices",
-  "namespace": "global",
-  "limit": 5
-}
-```
-
-Returns an array of matching memories ranked by relevance.
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `query` | `string` | yes | What you are looking for, in natural language; results are ranked by meaning, not exact words. |
+| `namespace` | `string` | no | The namespace to read memories from, e.g. 'project/vantage-peers' or 'orchestrator/sigma'; whoami lists the namespaces your session may read. |
+| `type` | `"user" \| "feedback" \| "project" \| "reference" \| "episode"` | no | The kind of memory to keep, as store_memory or store_episode recorded it; without it, every kind is kept. |
+| `limit` | `integer` | no | How many of the best matches come back; the weaker ones beyond them are not returned. |
+| `fields` | `"lite" \| "full"` | no | Has no effect on this tool: every row comes back whole, whatever is sent. |
 
 ### `text_search`
 
-BM25 full-text keyword search over memories.
+BM25 full-text keyword search over VantagePeers memories for exact term matching.
 
-```json
-{
-  "query": "deployment error",
-  "namespace": "global",
-  "limit": 10
-}
-```
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `query` | `string` | yes | The words to match; results are ranked by keyword relevance, so exact terms and IDs work best. |
+| `namespace` | `string` | no | The namespace to read memories from, e.g. 'project/vantage-peers' or 'orchestrator/sigma'; whoami lists the namespaces your session may read. |
+| `type` | `"user" \| "feedback" \| "project" \| "reference" \| "episode"` | no | The kind of memory to keep, as store_memory or store_episode recorded it; without it, every kind is kept. |
+| `limit` | `integer` | no | How many of the best matches come back; the weaker ones beyond them are not returned. |
+| `fields` | `"lite" \| "full"` | no | Has no effect on this tool: every row comes back whole, whatever is sent. |
 
 ### `hybrid_search`
 
-Combined vector + BM25 search using RRF fusion.
+Combined vector + BM25 search via Reciprocal Rank Fusion for best semantic and keyword coverage.
 
-```json
-{
-  "query": "deployment error",
-  "namespace": "global",
-  "limit": 10
-}
-```
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `query` | `string` | yes | What you are looking for; matched both by meaning and by keywords. |
+| `namespace` | `string` | no | The namespace to read memories from, e.g. 'project/vantage-peers' or 'orchestrator/sigma'; whoami lists the namespaces your session may read. |
+| `type` | `"user" \| "feedback" \| "project" \| "reference" \| "episode"` | no | The kind of memory to keep, as store_memory or store_episode recorded it; without it, every kind is kept. |
+| `limit` | `integer` | no | How many of the best matches come back; the weaker ones beyond them are not returned. |
+| `fields` | `"lite" \| "full"` | no | Has no effect on this tool: every row comes back whole, whatever is sent. |
+| `vectorWeight` | `number` | no | How much the meaning-based ranking counts in the fusion, relative to textWeight; raise it for intent-style queries. |
+| `textWeight` | `number` | no | How much the keyword ranking counts in the fusion, relative to vectorWeight; raise it for exact terms or IDs. |
+
+### `soft_delete_memory`
+
+Soft-delete a memory so it stops appearing in recall results while remaining in the audit log.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `memoryId` | `string` | yes | The memory to retire: its memoryId as returned by store_memory, recall or list_memories. |
+
+### `erase_memory`
+
+Permanently erase a secret (a credential, token or key) from a memory: the matching text is replaced in the stored body, the content hash is recomputed and the search index entry is re-indexed and purged, so the original text is gone (unlike soft_delete_memory, which leaves the body readable).
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `memoryId` | `string` | yes | The memory holding the secret: its memoryId as returned by recall, list_memories or get_memory. |
+| `redactions` | `object[]` | yes | The find/replace pairs to apply to the memory body (and to every earlier version of it). |
+
+## Episodes
 
 ### `store_episode`
 
-Stores a structured episode (a failure or success event with full context).
+Store a structured episodic memory capturing context, goal, action, outcome, and insight from a past event.
 
-```json
-{
-  "namespace": "orchestrator/alice",
-  "createdBy": "alice",
-  "context": "Deploying frontend component",
-  "goal": "Fix broken layout on mobile",
-  "action": "Delegated to dev-frontend with exact file:line brief",
-  "outcome": "Fixed in one pass, no revisions needed",
-  "insight": "Precise briefs with file:line citations eliminate revision cycles",
-  "severity": "minor"
-}
-```
-
-Severity levels: `minor`, `major`, `critical`.
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `namespace` | `string` | no | Where the episode is stored, e.g. 'orchestrator/pi'. |
+| `createdBy` | `string` | no | The agent this call writes as, recorded as the episode's author (e.g. 'sigma'). |
+| `context` | `string` | yes | The situation that triggered the episode: what the setup was. |
+| `goal` | `string` | yes | What was being attempted. |
+| `action` | `string` | yes | What was actually done. |
+| `outcome` | `string` | yes | What happened as a result, success or failure. |
+| `insight` | `string` | yes | The lesson to keep: what to do (or avoid) next time. |
+| `severity` | `"critical" \| "major" \| "minor"` | yes | How far the lesson reaches: critical (every orchestrator should learn it), major (changes how this work is done), minor (a local note). |
 
 ### `get_episode`
 
-Fetch a single episode by its memory document ID. Episodes are memories with `type='episode'`.
+Fetch a single episode by its memory document ID.
 
-```json
-{
-  "memoryId": "jn7abc123..."
-}
-```
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `episodeId` | `string` | yes | The episode to fetch: the memoryId returned by store_episode, list_episodes or search_episodes_by_semantic. |
 
 ### `list_episodes`
 
-List episodes ordered newest first, with optional namespace and orchestrator filters.
+List episodes (memories with type='episode') ordered newest first.
 
-```json
-{
-  "namespace": "orchestrator/alice",
-  "limit": 20
-}
-```
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `namespace` | `string` | no | The namespace to read episodes from, e.g. 'orchestrator/sigma' or 'orchestrator/pi'; whoami lists the namespaces your session may read. |
+| `createdBy` | `string` | no | Keep only episodes written by this agent, e.g. 'sigma'. |
+| `limit` | `integer` | no | How many rows one page holds; when more exist, the reply's nextCursor fetches the next page. |
+| `cursor` | `string` | no | The nextCursor value a previous list_episodes call returned, to fetch the following (older) page. |
 
 ### `search_episodes_by_keyword`
 
-BM25 full-text keyword search restricted to episodes.
+BM25 full-text keyword search restricted to episodes (memories with type='episode').
 
-```json
-{
-  "query": "deployment race condition",
-  "namespace": "global"
-}
-```
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `query` | `string` | yes | The words to match; results are ranked by keyword relevance, so exact terms and IDs work best. |
+| `namespace` | `string` | no | The namespace to read episodes from, e.g. 'orchestrator/sigma' or 'orchestrator/pi'; whoami lists the namespaces your session may read. |
+| `limit` | `integer` | no | How many of the best matches come back; the weaker ones beyond them are not returned. |
+| `fields` | `"lite" \| "full"` | no | Has no effect on this tool: every row comes back whole, whatever is sent. |
 
 ### `search_episodes_by_semantic`
 
-Semantic vector search restricted to episodes, ranked by cosine similarity.
+Semantic vector search restricted to episodes (memories with type='episode'), ranked by cosine similarity.
 
-```json
-{
-  "query": "build broke after dependency upgrade",
-  "namespace": "global",
-  "limit": 5
-}
-```
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `query` | `string` | yes | What you are looking for, in natural language; results are ranked by meaning, not exact words. |
+| `namespace` | `string` | no | The namespace to read episodes from, e.g. 'orchestrator/sigma' or 'orchestrator/pi'; whoami lists the namespaces your session may read. |
+| `limit` | `integer` | no | How many of the best matches come back; the weaker ones beyond them are not returned. |
+| `fields` | `"lite" \| "full"` | no | Has no effect on this tool: every row comes back whole, whatever is sent. |
 
----
+## Documents
 
-## Messaging Tools
+### `generate_upload_url`
 
-Messages persist in Convex cloud. Offline agents receive messages when they reconnect. Read receipts are tracked per recipient.
+Mint a Convex storage upload URL for the Knowledge Base ingest flow.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `sha256` | `string` | no | The SHA-256 digest of the exact file you will upload, as `sha256sum file` prints it. |
+
+### `claim_upload`
+
+Claim an uploaded blob for your organisation with the single-use ticket generate_upload_url returned.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `storageId` | `string` | yes | The storageId the upload URL from generate_upload_url answered after your POST. |
+| `ticket` | `string` | yes | The single-use ticket generate_upload_url returned beside the URL. |
+
+### `store_document_chunked`
+
+Ingest a document binary (PDF, Markdown, plain text) into the Knowledge Base. storageId names a file already uploaded and claimed for your org: generate_upload_url (given the file's sha256) returns the upload URL and ticket, the file is POSTed there, and claim_upload (given the ticket) returns the storageId this tool takes.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `storageId` | `string` | yes | The uploaded file, by the storageId claim_upload returned for your organisation. |
+| `mimeType` | `"application/pdf" \| "text/markdown" \| "text/plain"` | yes | The document's format; it decides how text is extracted (PDF parsing, or raw UTF-8 for Markdown and plain text). |
+| `filename` | `string` | yes | The original file name, e.g. 'spec.md', kept in each chunk's metadata. |
+| `docId` | `string` | no | A stable ID for the document. |
+
+### `soft_delete_document`
+
+Soft-delete all Knowledge Base chunks for a document.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `docId` | `string` | yes | The document: the docId store_document_chunked returned. |
+
+## Messages
 
 ### `send_message`
 
-Sends a message to a channel, role, or specific instance.
+Send a message to one or more agents BY AGENT ID (recipientAgentIds, the `agentId` values list_peers returns), or via channel routing (broadcast / fleet role / instance).
 
-```json
-{
-  "from": "alice",
-  "channel": "bob",
-  "content": "Phase 1 complete. Ready for review."
-}
-```
-
-To broadcast to all agents:
-
-```json
-{
-  "from": "bob",
-  "channel": "broadcast",
-  "content": "Merge freeze starts Thursday. No non-critical commits."
-}
-```
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `from` | `string` | no | The agent sending, by name (e.g. 'sigma'), recorded as the sender. |
+| `fromAgentId` | `string` | no | The agent this message is sent as, by agent ID: yours is whoami's agent_id, and list_peers shows each agent's agentId; the recipients see that agent as the sender. |
+| `fromInstanceId` | `string` | no | The sending instance, e.g. 'pi-chromebook', as set_summary and list_peers name it. |
+| `channel` | `string` | no | Recipients by name: 'broadcast' for everyone, a role such as 'tau', an instance such as 'pi-vps', or several comma-separated. |
+| `recipientAgentIds` | `string[]` | no | Recipients by agent ID: the agentId values list_peers returns for your organisation. |
+| `content` | `string` | yes | The message text the recipients will read. |
+| `sessionDay` | `integer` | no | The session day the message belongs to (Day 1 = 2026-03-06 UTC); list_messages filters by it. |
+| `tenantId` | `string` | no | The organisation the message belongs to, by slug (whoami returns yours as org_slug). |
 
 ### `check_messages`
 
-Retrieves unread messages for a recipient. Pass `since` (Unix ms timestamp) for incremental polling to avoid re-transferring the full unread backlog.
+Check for unread messages addressed to a recipient role, returning receiptIds for acknowledgment.
 
-```json
-{
-  "recipient": "alice",
-  "recipientInstanceId": "alice-main",
-  "since": 1776803000000
-}
-```
-
-Returns an array of messages with receipt IDs.
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `recipient` | `string` | yes | The orchestrator whose inbox to read, e.g. 'sigma'. |
+| `recipientInstanceId` | `string` | no | Also read the messages addressed to this instance, e.g. 'pi-chromebook', as set_summary names it. |
+| `tenantId` | `string` | no | Keep only messages of this organisation, by slug (whoami returns yours as org_slug). |
+| `since` | `integer` | no | The moment after which messages count: return only messages created after it (a millisecond timestamp, as Date.now() gives). |
+| `limit` | `integer` | no | How many messages to return in this call; pair a smaller value with since to page. |
 
 ### `mark_as_read`
 
-Marks one or more messages as read using receipt IDs.
+Mark one or more message receipts as read using receiptIds from check_messages.
 
-```json
-{
-  "receiptIds": ["receipt-abc123", "receipt-def456"]
-}
-```
-
-### `delete_message`
-
-Delete a message by ID (sender or system only).
-
-```json
-{
-  "messageId": "jn7..."
-}
-```
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `receiptIds` | `string[]` | yes | The receipts to acknowledge: the receiptId values check_messages returned, as a list. |
+| `callerOrchestrator` | `string` | no | The recipient marking its own receipts; each receipt must be addressed to it. |
 
 ### `get_message`
 
-Fetch a single message by its Convex document ID with full body, channel, sender, and tenant scope.
+Fetch a single peer message: its full body, sender, channel, session day and organisation.
 
-```json
-{
-  "messageId": "jn7..."
-}
-```
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `messageId` | `string` | yes | The message: its messageId as returned by send_message, list_messages or search_messages_by_keyword. |
 
 ### `list_messages`
 
-List messages with optional filters (from, channel).
+List historical messages filtered by session day or sender, newest first; use check_messages for unread.
 
-```json
-{
-  "from": "alice",
-  "limit": 20
-}
-```
-
-### `list_broadcast_status`
-
-Show who read a broadcast message and who didn't.
-
-```json
-{
-  "messageId": "msg-abc123"
-}
-```
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `sessionDay` | `integer` | no | Keep only messages of this session day (Day 1 = 2026-03-06 UTC), as send_message stamps it. |
+| `from` | `string` | no | Keep only messages from this sender, e.g. 'alpha'. |
+| `limit` | `integer` | no | How many rows one page holds; when more exist, the reply's nextCursor fetches the next page. |
+| `cursor` | `string` | no | The nextCursor value a previous list_messages call returned, to fetch the following (older) page. |
 
 ### `search_messages_by_keyword`
 
 BM25 full-text keyword search over message content, ranked by relevance.
 
-```json
-{
-  "query": "PR review approved",
-  "limit": 10
-}
-```
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `query` | `string` | yes | The words to match; results are ranked by keyword relevance, so exact terms and IDs work best. |
+| `from` | `string` | no | Keep only messages from this sender, e.g. 'pi'. |
+| `channel` | `string` | no | Keep only messages sent on this channel, e.g. 'sigma' or 'broadcast'. |
+| `sessionDay` | `integer` | no | Keep only messages of this session day (Day 1 = 2026-03-06 UTC), as send_message stamps it. |
+| `tenantId` | `string` | no | Keep only messages of this organisation, by slug (whoami returns yours as org_slug). |
+| `limit` | `integer` | no | How many of the best matches come back; the weaker ones beyond them are not returned. |
+| `fields` | `"lite" \| "full"` | no | How much of each match comes back: lite is the message's ID, sender, channel, text, session day and creation time; full is every stored field. |
 
----
+### `list_broadcast_status`
 
-## Task Tools
+Show read/unread receipt status for a broadcast message by messageId.
 
-Tasks track work from creation to completion with full audit trail.
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `messageId` | `string` | yes | The broadcast to inspect: the messageId send_message returned. |
+| `limit` | `integer` | no | How many receipts this answer holds; truncated is true when more exist. |
+| `fields` | `"lite" \| "full"` | no | Has no effect on this tool: every row comes back whole, whatever is sent. |
+
+### `delete_message`
+
+Delete a message and all its receipts; only the original sender or system may delete.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `messageId` | `string` | yes | The message to delete: its messageId as returned by send_message, list_messages or get_message. |
+| `callerOrchestrator` | `string` | no | The agent deleting; it must be the message's sender (or 'system'). |
+
+## Tasks
 
 ### `create_task`
 
-Creates a new task and assigns it to an orchestrator.
+Create a task assigned to an orchestrator with priority, status tracking, and optional mission link.
 
-```json
-{
-  "title": "Migrate HeroSection to lit-ui components",
-  "assignedTo": "alice",
-  "priority": "high",
-  "createdBy": "bob",
-  "missionId": "mission-landing-page"
-}
-```
-
-Priority levels: `low`, `medium`, `high`, `urgent`.
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `title` | `string` | yes | A short statement of the work, shown in every task list. |
+| `description` | `string` | no | The brief: what to do, the context, and how completion will be verified. |
+| `project` | `string` | yes | The billing line the work belongs to, e.g. 'vantage-starter': billing_summary_by_project groups done tasks by this exact name (surrounding spaces trimmed), so spell it the same way on every task of a project. |
+| `tags` | `string[]` | no | Free labels for grouping and search, e.g. ['backend', 'p1']. |
+| `assignedTo` | `string` | yes | The orchestrator who will do the work, by name, e.g. 'beta' or a client role; list_peers shows who exists. |
+| `assignedToAgentId` | `string` | no | The agent who does the work, named by agent ID (the agentId list_peers returns): the task is in that agent's queue (list_tasks with assignedTo). |
+| `assignedToInstance` | `string` | no | A specific instance of the assignee, e.g. 'pi-vps', as list_peers shows it. |
+| `priority` | `"urgent" \| "high" \| "medium" \| "low"` | yes | How urgent the work is relative to the assignee's other tasks: urgent jumps the queue, low waits. |
+| `status` | `"todo" \| "in_progress" \| "review" \| "blocked" \| "done" \| "cancelled" \| "failed" \| "parked"` | no | The state the task starts in; set another one only when importing work already under way. |
+| `dependsOn` | `string[]` | no | Tasks that must be done before this one can start: their taskIds as returned by create_task or list_tasks. |
+| `missionId` | `string` | no | The mission this task belongs to: its missionId as returned by create_mission or list_missions. |
+| `estimatedMinutes` | `number` | no | Your estimate of the work, in minutes. |
+| `dueDate` | `number` | no | The moment the work is due (a millisecond timestamp, as Date.now() gives). |
+| `createdBy` | `string` | no | The agent this call writes as, recorded as the task's author (e.g. 'sigma'). |
+| `deliverable` | `object` | no | The artifact the task delivers (today an npm export). |
+| `repo` | `string` | no | The repository this task is about, as 'owner/name', e.g. 'acme-hr/payroll'. |
+| `routeOverrideReason` | `string` | no | Only to assign the task against its repository's route (to a station other than the route's owner or reviewer). |
 
 ### `get_task`
 
-Fetch a single task by its Convex document ID with all fields: title, description, status, priority, assignment, dependencies, mission link, completion note.
+Fetch one task by its taskId.
 
-```json
-{
-  "taskId": "jn7abc123..."
-}
-```
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `taskId` | `string` | yes | The task to fetch: its taskId as returned by create_task, list_tasks or search_tasks_by_keyword. |
 
 ### `list_tasks`
 
-Lists tasks filtered by assignee and/or status.
+List tasks by assignee, status, project or creator, newest first.
 
-**v2.3.x params:**
+`status` takes a list of states, or one shorthand alone in the list: `["open"]` is `todo`, `in_progress`, `review` and `blocked`; `["active"]` is `todo` and `in_progress`; `["all"]` applies no filter. A task set aside is found only with `["parked"]`.
 
-| Param | Notes |
-|-------|-------|
-| `status` | Single value, array `["todo","in_progress"]`, or alias: `"open"` → todo+in_progress+review+blocked, `"active"` → todo+in_progress, `"all"` → no filter |
-| `fields` | `"lite"` returns compact projection (5-10x smaller). Default `"full"`. |
-| `createdBy` | Filter to tasks created by a specific orchestrator (e.g. `"pi"`). |
-| `updatedSince` | Unix ms timestamp; filter to rows updated after this time. |
-| `cursor` | Opaque cursor for paging past the 200-row cap. |
-| `sort` | Optional. `"queue"` orders rows by the assignee's explicit queue: ranked tasks first by rank (1 = next), then unranked tasks by priority and age. The reply is one page with no `nextCursor`: name `assignedTo` and a `limit` large enough for the queue. Omit `sort` to keep the default newest-first order. Rows carry `queueRank` only when the task has one. |
+`fields: "lite"` returns only what is needed to pick a task. `sort: "queue"` orders the rows by the assignee's queue, on one page with no `nextCursor`: name `assignedTo` and give a `limit` large enough.
 
 ```json
 {
   "assignedTo": "alice",
-  "status": "active",
+  "status": ["active"],
   "fields": "lite",
-  "createdBy": "pi",
   "limit": 30
 }
 ```
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `assignedTo` | `string` | no | Keep only tasks assigned to this orchestrator, e.g. 'gamma'. |
+| `assignedToInstance` | `string` | no | Keep only tasks assigned to this instance, e.g. 'pi-vps'. |
+| `status` | `("todo" \| "in_progress" \| "review" \| "blocked" \| "done" \| "cancelled" \| "parked" \| "open" \| "active" \| "all")[]` | no | Keep tasks in any of the states in this list, or in the set one shorthand names (the tool description lists the shorthands). |
+| `project` | `string` | no | Keep only tasks of this project, e.g. 'vantage-peers'. |
+| `limit` | `integer` | no | How many rows one page holds; when more exist, the reply's nextCursor fetches the next page. |
+| `fields` | `"lite" \| "full"` | no | How much of each row comes back: lite is each task's ID, creation time, title, status, priority, assignee and mission (plus deliverableDivergence when set), enough to pick a row for fewer tokens; full is every stored field. |
+| `createdBy` | `string` | no | Keep only tasks created by this orchestrator, e.g. 'pi'. |
+| `updatedSince` | `integer` | no | The moment from which changes count: keep only tasks last updated at or after it (a millisecond timestamp, as Date.now() gives), newest-updated first. |
+| `cursor` | `string` | no | The nextCursor value a previous list_tasks call returned, to fetch the following (older) page. |
+| `excludeAutoGenerated` | `boolean` | no | Set true to hide scheduler noise: tasks whose creator starts with 'cron-' or whose title is the check-messages polling title. |
+| `sort` | `"queue"` | no | Set 'queue' to order the rows by the assignee's explicit queue (rank 1 first, then unranked by priority and age) instead of newest first; the reply is one page with no nextCursor. |
+
+### `search_tasks_by_keyword`
+
+BM25 full-text keyword search over task titles, ranked by relevance.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `query` | `string` | yes | The words to match against task titles; exact terms work best. |
+| `assignedTo` | `string` | no | Keep only tasks assigned to this orchestrator. |
+| `status` | `"todo" \| "in_progress" \| "review" \| "blocked" \| "done"` | no | Keep only tasks in this state. |
+| `project` | `string` | no | Keep only tasks of this project. |
+| `missionId` | `string` | no | The mission whose tasks to search, by the missionId list_missions returns; without it, every mission. |
+| `limit` | `integer` | no | How many of the best matches come back; the weaker ones beyond them are not returned. |
+| `fields` | `"lite" \| "full"` | no | How much of each match comes back: lite is each task's ID, title, status, priority, assignee and mission; full is every stored field. |
+
+### `update_task`
+
+Updates task fields — status, priority, blockers, or completion note.
+
+```json
+{
+  "taskId": "task-abc123",
+  "status": "review",
+  "completionNote": "Migrated HeroSection. All lit-ui, no shadcn. Biome and tsc pass."
+}
+```
+
+**Cancel a task created in error or no longer needed** by setting `status="cancelled"` with a mandatory `cancelReason` — the task's creator, the agent it is assigned to, a task coordinator (an agent the operator has listed; any open task of its own organisation), or a signed-in organisation admin can cancel it. A cancelled task is excluded from the `open`/`active` list filters and is never counted as `done`; an already-`done` task cannot be cancelled. Prefer this over `delete_task`, which leaves no trace. The same applies to missions via `update_mission` (`status="cancelled"` + `cancelReason`, creator-only).
+
+```json
+{
+  "taskId": "task-abc123",
+  "status": "cancelled",
+  "cancelReason": "created against the wrong project",
+  "callerOrchestrator": "sigma"
+}
+```
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `taskId` | `string` | yes | The task to update: its taskId as returned by create_task, list_tasks or get_task. |
+| `title` | `string` | no | A new title. |
+| `description` | `string` | no | A new brief, replacing the current one. |
+| `project` | `string` | no | The billing line the task moves to: the same project name create_task took (surrounding spaces trimmed, an empty one refused), which billing_summary_by_project groups done tasks by. |
+| `tags` | `string[]` | no | New tags, replacing the whole list. |
+| `assignedTo` | `string` | no | Reassign to this orchestrator by name. |
+| `assignedToAgentId` | `string` | no | The agent who does the work from now on, named by agent ID (the agentId list_peers returns); the previous assignee is remembered. |
+| `priority` | `"urgent" \| "high" \| "medium" \| "low"` | no | A new priority. |
+| `status` | `"todo" \| "in_progress" \| "review" \| "done" \| "cancelled" \| "parked"` | no | A new state. |
+| `dependsOn` | `string[]` | no | The complete new list of prerequisite taskIds (from list_tasks), replacing the current one; an empty list clears it. |
+| `missionId` | `string` | no | Link the task to this mission: its missionId from list_missions. |
+| `estimatedMinutes` | `number` | no | A new estimate, in minutes. |
+| `actualMinutes` | `number` | no | Recorded actual duration, in minutes. |
+| `startedAt` | `number` | no | The moment work started (a millisecond timestamp, as Date.now() gives). |
+| `completedAt` | `number` | no | The moment work completed (a millisecond timestamp, as Date.now() gives); billing counts the task in the period holding it. |
+| `dueDate` | `number` | no | The new moment the work is due (a millisecond timestamp, as Date.now() gives). |
+| `callerOrchestrator` | `string` | no | The agent acting on this task; it must be the task's creator or assignee (a listed task coordinator may also cancel). |
+| `cancelReason` | `string` | no | Why the task is cancelled; required when status is cancelled, and only the task's creator, its assignee, a task coordinator listed by the operator (or 'system') may cancel. |
+| `completionNote` | `string` | no | What was done, with a verifiable proof (a PR, a commit SHA, a test count); recorded on the task and read by the done gate. |
+| `dependentsAction` | `"cancel" \| "unlink"` | no | Only with status cancelled, when live tasks depend on this one (otherwise the cancel is refused DEPENDENTS_REQUIRE_DECISION, naming them). |
+| `deliverable` | `object` | no | The artifact the task delivers (today an npm export); setting it re-checks the npm registry. |
+| `routeOverrideReason` | `string` | no | Only when reassigning (assignedTo) a task that has a stored repository to a station other than that repository's route allows (its owner, or for a review task its reviewer or fallback). |
+
+### `start_task`
+
+Marks a task as `in_progress` and records the start timestamp. On a task that already carries worked time, this resumes it instead of restarting the clock — the original start timestamp is kept and a new work segment is opened.
+
+Refuses if the task already has an open work segment (someone is already actively working on it): the error names the verb you probably meant instead (`resume_task` if the task was paused).
+
+```json
+{
+  "taskId": "task-abc123"
+}
+```
+
+**The queue order is enforced.** When the assignee's first task ready to start is a ranked one (ranks set with `reorder_queue`), `start_task` accepts only the task `next_task` would hand out. Any other `todo` task is refused with `QUEUE_ORDER_VIOLATION`, and the refusal names the task to take instead (`take <taskId> ("<title>") instead`). Take that task, or call `next_task` and start what it returns.
+
+```json
+{
+  "taskId": "task-abc123",
+  "outOfOrderReason": "client outage, this fix goes before rank 1"
+}
+```
+
+Unchanged cases: an assignee with no ranked task starts any task as before; a task blocked on unfinished dependencies is skipped when the next task is chosen, so it never forces a refusal; the order is read per organisation. When a ranked task is among the `todo` tasks scanned, an assignee holding too many `todo` tasks for the queue to be judged is refused with `QUEUE_TOO_LARGE`; with no ranked task in the scan, the start goes through.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `taskId` | `string` | yes | The task to start: its taskId as returned by create_task, list_tasks or get_task. |
+| `callerOrchestrator` | `string` | no | The agent acting on this task; it must be the task's creator or assignee. |
+| `outOfOrderReason` | `string` | no | Only a queue coordinator or org admin: why this task starts ahead of the assignee's queue order. |
+
+### `pause_task`
+
+Closes the task's currently open work segment and stops the duration clock, without ending the task. Paused is not the same as blocked: `blocked` means waiting on someone else, `pause_task` means nobody is working on it right now but nothing is stopping the work. The task returns to `todo`, and its owner picks it back up with `resume_task`; `checkout_task` refuses a paused task rather than letting someone else claim it.
+
+```json
+{
+  "taskId": "task-abc123"
+}
+```
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `taskId` | `string` | yes | The task to pause: its taskId as returned by create_task, list_tasks or get_task. |
+| `callerOrchestrator` | `string` | no | The agent acting on this task; it must be the task's creator or assignee. |
+
+### `resume_task`
+
+Opens a new work segment on a paused task and sets it back to `in_progress`. Refuses if the task is not currently paused.
+
+```json
+{
+  "taskId": "task-abc123"
+}
+```
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `taskId` | `string` | yes | The task to resume: its taskId as returned by create_task, list_tasks or get_task. |
+| `callerOrchestrator` | `string` | no | The agent acting on this task; it must be the task's creator or assignee. |
+
+### `checkout_task`
+
+Atomically claim a todo task, preventing race conditions when multiple orchestrators compete.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `taskId` | `string` | yes | The task to claim: its taskId as returned by create_task, list_tasks or get_task. |
+| `callerOrchestrator` | `string` | no | The agent claiming the task. |
+| `callerInstance` | `string` | no | Your instance, e.g. 'sigma-vps', recorded as the claiming instance. |
+
+### `block_task`
+
+Mark a task as blocked with an optional reason and blocking task IDs, setting status to blocked.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `taskId` | `string` | yes | The task to block: its taskId as returned by create_task, list_tasks or get_task. |
+| `reason` | `string` | no | Why the task is blocked. |
+| `blockedBy` | `string[]` | no | Prerequisite taskIds (from list_tasks) to add to the task's dependsOn; appended, de-duplicated, nothing removed. |
+| `blockedOnTaskId` | `string` | no | The live task, owned by someone else, that this one waits on: its taskId from list_tasks. |
+| `blockedCause` | `"peer_task" \| "human" \| "authorisation" \| "other"` | no | What is being waited on: peer_task (an upstream task), human (an operator decision), authorisation (a merge, publish or approval gate), or other. |
+| `callerOrchestrator` | `string` | no | The agent acting on this task; it must be the task's creator or assignee. |
+
+### `complete_task`
+
+Mark a task as done with a mandatory completionNote; always notify the creator via send_message after.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `taskId` | `string` | yes | The task to complete: its taskId as returned by create_task, list_tasks or get_task. |
+| `completionNote` | `string` | yes | What was actually done, with a verifiable proof (a PR, a commit SHA, a test count). |
+| `callerOrchestrator` | `string` | no | The agent acting on this task; it must be the task's creator or assignee. |
+
+### `fail_task`
+
+Mark a task as failed (a terminal state distinct from done/cancelled) with a mandatory failureNote describing how the work ended.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `taskId` | `string` | yes | The task to fail: its taskId as returned by create_task, list_tasks or get_task. |
+| `failureNote` | `string` | yes | How the work ended in failure: what was attempted and why it did not succeed. |
+| `dependentsAction` | `"cancel" \| "unlink"` | no | When live tasks depend on this one, say what happens to them (otherwise the call is refused DEPENDENTS_REQUIRE_DECISION, naming them): "unlink" removes this task from their dependsOn, "cancel" cancels them too. |
+| `callerOrchestrator` | `string` | no | The agent acting on this task; it must be the task's creator or assignee. |
+
+### `unpark_task`
+
+Return a parked task to todo: the explicit decision that a backlog line should now be worked.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `taskId` | `string` | yes | The parked task to return to todo: its taskId as returned by create_task, list_tasks (status ['parked']) or get_task. |
+
+### `delete_task`
+
+Permanently delete a task; only the creator or system role may delete.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `taskId` | `string` | yes | The task to delete: its taskId as returned by create_task, list_tasks or get_task. |
+| `callerOrchestrator` | `string` | no | The agent deleting; it must be the task's creator (or 'system'). |
+
+### `add_task_dependency`
+
+Add dependency task IDs to a task so it cannot start until all listed tasks complete.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `taskId` | `string` | yes | The task to make dependent: its taskId as returned by create_task, list_tasks or get_task. |
+| `dependsOn` | `string[]` | yes | The prerequisite tasks to add: their taskIds as returned by create_task or list_tasks. |
+| `callerOrchestrator` | `string` | no | The agent acting on this task; it must be the task's creator or assignee. |
+
+### `list_blocked_on_me`
+
+List the tasks that other peers have BLOCKED on one of YOUR live tasks (blockedOnTaskId), oldest wait first, with the age of each wait.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `recipient` | `string` | no | Has no effect: the waiters listed are always those of the verified agent your credential resolves, whatever name is sent, and a caller with none is refused. |
+| `tenantId` | `string` | no | Keep only waiters of this organisation, by slug (whoami returns yours as org_slug). |
+| `limit` | `integer` | no | How many waiters entries lists; total still counts every waiter found. |
+
+### `bulk_complete_tasks`
+
+Bulk-close the open tasks matching a filter, in one atomic mutation.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `filter` | `object` | yes | Which open tasks to close. |
+| `dryRun` | `boolean` | no | Whether this call only previews: true lists what would close and writes nothing; false closes the matched tasks for real. |
+| `completionNoteTemplate` | `string` | no | The completion note written on every closed task; \{\{day\}\}, \{\{bulkRunId\}\} and \{\{executedAt\}\} are filled in. |
+| `callerOrchestrator` | `string` | no | The agent closing the tasks; every matched task must name it as creator or assignee, unless the fleet master acts as 'system'. |
+
+### `get_bulk_complete_run`
+
+Read the status of one live bulk_complete_tasks run by the `bulkRunId` its first call returned.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `bulkRunId` | `string` | yes | The run to read: the bulkRunId the first live bulk_complete_tasks call returned. |
+
+### `bulk_delete_tasks`
+
+Permanently delete the tasks matching a filter, in one mutation.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `filter` | `object` | yes | Which tasks to delete. |
+| `dryRun` | `boolean` | no | Whether this call only previews: true lists what would be deleted and writes nothing; false deletes the matched tasks for real. |
+
+### `correct_task_segment`
+
+Restate the real boundaries of ONE recorded work segment, when it grew across an unrecorded break (e.g. a station's session ended without pause_task and the segment stayed open for days).
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `taskId` | `string` | yes | The task to correct: its taskId as returned by create_task, list_tasks or get_task. |
+| `segmentIndex` | `integer` | yes | Which work segment to correct: its position in the workSegments list get_task returns, the first listed being 0. |
+| `start` | `number` | yes | The moment the work in this segment really started (a millisecond timestamp, as Date.now() gives); it can only move later than the recorded start. |
+| `end` | `number` | yes | The moment the work in this segment really ended (a millisecond timestamp, as Date.now() gives); it can only move earlier than the recorded end (or now, if the segment is still open). |
+| `reason` | `string` | yes | Why the segment is corrected, written for a later reviewer, e.g. 'unrecorded break, real work was 5 hours'; it is stored on the segment beside the recorded and corrected times. |
+| `callerOrchestrator` | `string` | no | The agent acting on this task; it must be the task's creator or assignee. |
+
+### `billing_summary_by_project`
+
+Billing base per project for done tasks, in minutes.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `project` | `string` | no | Report only this project, e.g. 'vantage-immo'. |
+| `from` | `integer` | no | The moment the billed period starts, as a millisecond timestamp like the one Date.now() gives: tasks completed at or after it are read and work segments are clipped to it (the minutes before it do not count). |
+| `to` | `integer` | no | The moment the billed period ends, as a millisecond timestamp like the one Date.now() gives: work segments are clipped to it (the minutes after it do not count), including those of tasks completed after it. |
+| `listNoDuration` | `boolean` | no | Set true to also list the done tasks that have a project but no measured duration (noDurationTasks, at most 200; noDurationTasksTruncated says when the list is cut). |
+
+## Task queue
+
+### `next_task`
+
+Read-only. Returns the one task an agent should take next: among the agent's `todo` tasks the caller may see, the first in queue order (ranked tasks by rank, then unranked tasks by priority, then age) whose dependencies are all done.
+
+```json
+{
+  "assignedToAgentId": "r57bexrjnt2229qzchhj5bs3yh8j5ta1"
+}
+```
+
+Give `assignedToAgentId` or `assignedTo`: one of the two is required, otherwise `QUEUE_ASSIGNEE_REQUIRED`.
+
+Output is `{ found, task?, message? }`. With `found: true`, `task` holds `_id`, `_creationTime`, `title`, `description?`, `status`, `priority`, `assignedTo`, `missionId?` and `queueRank?`. With `found: false`, a `message` says why: an empty answer is stated, never silent.
+
+`next_task` only reads. `start_task` is what takes the task, and it refuses any other task with `QUEUE_ORDER_VIOLATION` when the assignee's first task ready to start is a ranked one (see [`start_task`](#start_task)).
+
+<Callout type="info">
+Order is a property of the queue, not of a dependency. `reorder_queue` sets order without dependencies: a task listed before a task it depends on is still not handed out by `next_task` until its dependencies are done. Keep dependencies for real prerequisites. The queue features are available on both Cloud and Self-host, and change nothing for a caller that never sets a rank.
+</Callout>
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `assignedTo` | `string` | no | The agent whose next task you want, by name, e.g. 'gamma'. |
+| `assignedToAgentId` | `string` | no | The agent whose next task you want, by its agentId as list_peers returns it. |
 
 ### `reorder_queue`
 
@@ -353,11 +664,6 @@ Sets the order of an agent's open tasks. The listed tasks get ranks 1..N in the 
   "taskIds": ["k178d3ns...", "k17bbbbb..."]
 }
 ```
-
-| Param | Notes |
-|-------|-------|
-| `assignedToAgentId` | Required. The agent's `agentId` as `list_peers` returns it. A name never selects a queue. |
-| `taskIds` | Array of task IDs, first = next, max 100. |
 
 - **Full replacement.** An empty `taskIds` clears the whole queue.
 - **All or nothing.** Each task must be open (`todo`, `in_progress`, `review` or `blocked`), assigned to that agent, and listed once. One refused task changes nothing: there is no partial write.
@@ -377,633 +683,580 @@ Creating a task gives no right to reorder it by itself, and another organisation
 Through the MCP tool today, only the assignee and a listed queue coordinator are admitted. An organisation admin's right is enforced by the backend, but the MCP path does not serve it yet (a fix is tracked).
 </Callout>
 
-### `next_task`
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `assignedToAgentId` | `string` | yes | The agent whose queue this sets: its agentId as list_peers returns it. |
+| `taskIds` | `string[]` | yes | The new queue, first task first: taskIds as list_tasks returns them, each assigned to that agent and open, none twice. |
 
-Read-only. Returns the one task an agent should take next: among the agent's `todo` tasks the caller may see, the first in queue order (ranked tasks by rank, then unranked tasks by priority, then age) whose dependencies are all done.
-
-```json
-{
-  "assignedToAgentId": "r57bexrjnt2229qzchhj5bs3yh8j5ta1"
-}
-```
-
-| Param | Notes |
-|-------|-------|
-| `assignedToAgentId` | The agent's `agentId`. |
-| `assignedTo` | The agent's name. One of the two is required, otherwise `QUEUE_ASSIGNEE_REQUIRED`. |
-
-Output is `{ found, task?, message? }`. With `found: true`, `task` holds `_id`, `_creationTime`, `title`, `description?`, `status`, `priority`, `assignedTo`, `missionId?` and `queueRank?`. With `found: false`, a `message` says why: an empty answer is stated, never silent.
-
-`next_task` only reads. `start_task` is what takes the task, and it refuses any other task with `QUEUE_ORDER_VIOLATION` when the assignee's first task ready to start is a ranked one (see [`start_task`](#start_task)).
-
-<Callout type="info">
-Order is a property of the queue, not of a dependency. `reorder_queue` sets order without dependencies: a task listed before a task it depends on is still not handed out by `next_task` until its dependencies are done. Keep dependencies for real prerequisites. The queue features are available on both Cloud and Self-host, and change nothing for a caller that never sets a rank.
-</Callout>
-
-### `search_tasks_by_keyword`
-
-BM25 full-text keyword search over task titles.
-
-```json
-{
-  "query": "migration hero section",
-  "limit": 10
-}
-```
-
-### `update_task`
-
-Updates task fields — status, priority, blockers, or completion note.
-
-```json
-{
-  "taskId": "task-abc123",
-  "status": "review",
-  "completionNote": "Migrated HeroSection. All lit-ui, no shadcn. Biome and tsc pass."
-}
-```
-
-**Cancel a task created in error or no longer needed** by setting `status="cancelled"` with a mandatory `cancelReason` — the task's creator, the agent it is assigned to, a task coordinator (an agent the operator has listed; any open task of its own organisation), or a signed-in organisation admin can cancel it. A cancelled task is excluded from the `open`/`active` list filters and is never counted as `done`; an already-`done` task cannot be cancelled. Prefer this over `delete_task` (blocked in production). The same applies to missions via `update_mission` (`status="cancelled"` + `cancelReason`, creator-only).
-
-```json
-{
-  "taskId": "task-abc123",
-  "status": "cancelled",
-  "cancelReason": "created against the wrong project",
-  "callerOrchestrator": "sigma"
-}
-```
-
-### `start_task`
-
-Marks a task as `in_progress` and records the start timestamp. On a task that already carries worked time, this resumes it instead of restarting the clock — the original start timestamp is kept and a new work segment is opened.
-
-Refuses if the task already has an open work segment (someone is already actively working on it): the error names the verb you probably meant instead (`resume_task` if the task was paused).
-
-```json
-{
-  "taskId": "task-abc123"
-}
-```
-
-**The queue order is enforced.** When the assignee's first task ready to start is a ranked one (ranks set with `reorder_queue`), `start_task` accepts only the task `next_task` would hand out. Any other `todo` task is refused with `QUEUE_ORDER_VIOLATION`, and the refusal names the task to take instead (`take <taskId> ("<title>") instead`). Take that task, or call `next_task` and start what it returns.
-
-| Param | Notes |
-|-------|-------|
-| `taskId` | The task to start. |
-| `outOfOrderReason` | Optional. Lets a queue coordinator of the task's organisation, or an organisation admin, start a task out of order. At least 10 characters, stored on the task. Too short: `QUEUE_ORDER_REASON_TOO_SHORT`. Passed by anyone else: `RBAC_DENIED`. |
-
-```json
-{
-  "taskId": "task-abc123",
-  "outOfOrderReason": "client outage, this fix goes before rank 1"
-}
-```
-
-Unchanged cases: an assignee with no ranked task starts any task as before; a task blocked on unfinished dependencies is skipped when the next task is chosen, so it never forces a refusal; the order is read per organisation. When a ranked task is among the `todo` tasks scanned, an assignee holding too many `todo` tasks for the queue to be judged is refused with `QUEUE_TOO_LARGE`; with no ranked task in the scan, the start goes through.
-
-### `pause_task`
-
-Closes the task's currently open work segment and stops the duration clock, without ending the task. Paused is not the same as blocked: `blocked` means waiting on someone else, `pause_task` means nobody is working on it right now but nothing is stopping the work. The task returns to `todo`, and its owner picks it back up with `resume_task`; `checkout_task` refuses a paused task rather than letting someone else claim it.
-
-```json
-{
-  "taskId": "task-abc123"
-}
-```
-
-### `resume_task`
-
-Opens a new work segment on a paused task and sets it back to `in_progress`. Refuses if the task is not currently paused.
-
-```json
-{
-  "taskId": "task-abc123"
-}
-```
-
-### `complete_task`
-
-Marks a task as `done` with a mandatory completion note.
-
-```json
-{
-  "taskId": "task-abc123",
-  "completionNote": "Done. PR #47 submitted for review."
-}
-```
-
-### `block_task`
-
-Sets a task to `blocked` status with a reason.
-
-```json
-{
-  "taskId": "task-abc123",
-  "reason": "Waiting on design approval for new color tokens"
-}
-```
-
-### `add_task_dependency`
-
-Links two tasks so one cannot start before the other completes.
-
-```json
-{
-  "taskId": "task-abc123",
-  "dependsOn": "task-xyz789"
-}
-```
-
-### `checkout_task`
-
-Atomically claim a task (conflict-safe for multi-instance).
-
-```json
-{
-  "taskId": "task-abc123",
-  "callerOrchestrator": "alice"
-}
-```
-
-### `delete_task`
-
-Permanently delete a task (creator or system only).
-
-```json
-{
-  "taskId": "task-abc123",
-  "callerOrchestrator": "carol"
-}
-```
-
-### `list_tasks_by_mission`
-
-List all tasks linked to a specific mission. Accepts the same `status`, `fields`, `createdBy`, `cursor` params as `list_tasks`.
-
-```json
-{
-  "missionId": "mission-abc123",
-  "status": "active",
-  "fields": "lite"
-}
-```
-
----
-
-## Mission + Template Tools
-
-Missions group related tasks and track progress through defined lifecycle stages. Templates enable one-shot mission instantiation.
+## Missions
 
 ### `create_mission`
 
-Creates a new mission and assigns a pilot.
+Create a mission grouping related tasks under a project with a pilot orchestrator and agent list.
 
-```json
-{
-  "name": "Landing Page Migration — Phase 1",
-  "project": "vantage-starter",
-  "priority": "high",
-  "pilot": "alice",
-  "agents": ["alice"],
-  "status": "plan",
-  "createdBy": "alice",
-  "targetDate": 1712275200000
-}
-```
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `name` | `string` | yes | A short name for the initiative, shown in mission lists. |
+| `description` | `string` | no | What the mission is about. |
+| `project` | `string` | yes | The project the mission belongs to, e.g. 'vantage-peers'. |
+| `status` | `"brainstorm" \| "plan" \| "execute" \| "validate" \| "complete" \| "cancelled"` | no | Where in its lifecycle the new mission begins. |
+| `priority` | `"urgent" \| "high" \| "medium" \| "low"` | yes | How urgent the mission is, a label list_missions and get_mission show; its tasks keep their own priority. |
+| `pilot` | `string` | yes | The orchestrator leading the mission, by name, e.g. 'alpha'; list_peers shows who exists. |
+| `agents` | `string[]` | yes | The orchestrators taking part, by name, e.g. ['beta', 'gamma']. |
+| `brief` | `string` | no | The mission brief: goals, constraints, definition of done. |
+| `startDate` | `number` | no | The moment work on the mission is planned to start (a millisecond timestamp, as Date.now() gives). |
+| `targetDate` | `number` | no | The moment the mission is meant to be finished by (a millisecond timestamp, as Date.now() gives). |
+| `progress` | `number` | no | How far the mission is, as a percentage. |
+| `createdBy` | `string` | no | The agent this call writes as, recorded as the mission's author (e.g. 'sigma'). |
 
 ### `get_mission`
 
-Returns a mission with all its linked tasks and current status.
+Fetch a single mission by its ID with full details: status, pilot, agents, progress, start and target dates.
 
-```json
-{
-  "missionId": "mission-abc123"
-}
-```
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `missionId` | `string` | yes | The mission to fetch: its missionId as returned by create_mission or list_missions. |
 
 ### `list_missions`
 
-Lists all missions, optionally filtered by status or pilot.
+List missions filtered by project, pilot, or status, newest first with cursor paging support.
 
-**v2.3.x:** accepts `status` array/aliases (`"open"` → brainstorm+plan+execute+validate; `"active"` → plan+execute; `"all"` → no filter), `fields=lite|full`, and `cursor` for paging.
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `project` | `string` | no | Keep only missions of this project. |
+| `pilot` | `string` | no | Keep only missions led by this orchestrator. |
+| `status` | `("brainstorm" \| "plan" \| "execute" \| "validate" \| "complete" \| "cancelled" \| "open" \| "active" \| "all")[]` | no | Keep missions at any of the stages in this list, or in the set one shorthand names (the tool description lists the shorthands). |
+| `limit` | `integer` | no | How many rows one page holds; when more exist, the reply's nextCursor fetches the next page. |
+| `fields` | `"lite" \| "full"` | no | How much of each row comes back: the short form is each mission's ID, creation time, name, status, pilot, priority and project; the other is every stored field. |
+| `updatedSince` | `integer` | no | The moment from which changes count: keep only missions last updated at or after it (a millisecond timestamp, as Date.now() gives; Date.now() minus 86400000 for the last day). |
+| `cursor` | `string` | no | The nextCursor value a previous list_missions call returned, to fetch the following (older) page. |
 
-```json
-{
-  "status": "active",
-  "fields": "lite"
-}
-```
+### `list_tasks_by_mission`
+
+List all tasks linked to a mission, optionally filtered by status, newest first.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `missionId` | `string` | yes | The mission to list: its missionId as returned by create_mission or list_missions. |
+| `status` | `("todo" \| "in_progress" \| "review" \| "blocked" \| "done" \| "cancelled" \| "failed" \| "parked" \| "open" \| "active" \| "all")[]` | no | Keep tasks in any of the states in this list, or in the set one shorthand names (the tool description lists the shorthands). |
+| `limit` | `integer` | no | How many rows one page holds; when more exist, the reply's nextCursor fetches the next page. |
+| `fields` | `"lite" \| "full"` | no | How much of each row comes back: lite is each task's ID, creation time, title, status, priority, assignee and mission, enough to pick a row for fewer tokens; full is every stored field. |
+| `createdBy` | `string` | no | Keep only tasks created by this author, as a task records it in createdBy: an agent's name, as list_peers lists it (your own is whoami's agent_name), or 'user:&lt;subject>' for a task a person created. |
+| `updatedSince` | `integer` | no | The moment from which changes count: keep only tasks last updated at or after it (a millisecond timestamp, as Date.now() gives; Date.now() minus 86400000 for the last day). |
+| `cursor` | `string` | no | The nextCursor value a previous list_tasks_by_mission call returned, to fetch the following (older) page. |
 
 ### `update_mission`
 
-Advances a mission to the next stage or updates its metadata.
+Update any mutable field on a mission.
 
-```json
-{
-  "missionId": "mission-abc123",
-  "status": "validate"
-}
-```
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `missionId` | `string` | yes | The mission to update: its missionId as returned by create_mission or list_missions. |
+| `name` | `string` | no | The label list_missions and get_mission show; the mission keeps its missionId, so tasks and links to it are unaffected. |
+| `description` | `string` | no | A new description, replacing the current one. |
+| `project` | `string` | no | The project the mission files under: the same name create_mission took, which list_missions' project filter compares exactly; usually the billing line its tasks carry (billing reads each task's own project, not the mission's). |
+| `status` | `"brainstorm" \| "plan" \| "execute" \| "validate" \| "complete" \| "cancelled"` | no | Where the mission stands in its life, from first idea to closed; list_missions' status filter and its open and active shorthands read it. |
+| `priority` | `"urgent" \| "high" \| "medium" \| "low"` | no | How urgent the mission is, a label list_missions and get_mission show; nothing filters or orders by it and its tasks keep their own priority. |
+| `pilot` | `string` | no | A new lead orchestrator, by name. |
+| `agents` | `string[]` | no | The complete new list of participating orchestrators, replacing the current one. |
+| `brief` | `string` | no | A new brief, replacing the current one. |
+| `startDate` | `number` | no | The new moment work on the mission is planned to start (a millisecond timestamp, as Date.now() gives). |
+| `targetDate` | `number` | no | The new moment the mission is meant to be finished by (a millisecond timestamp, as Date.now() gives). |
+| `progress` | `number` | no | The new progress percentage. |
+| `callerOrchestrator` | `string` | no | The agent making the change; to cancel it must be the mission's creator (or 'system'). |
+| `cancelReason` | `string` | no | Why the mission is cancelled; required with status cancelled. |
 
 ### `update_mission_status`
 
 Change a mission's lifecycle status in a single call without touching other fields.
 
-```json
-{
-  "missionId": "mission-abc123",
-  "status": "validate"
-}
-```
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `missionId` | `string` | yes | The mission to move: its missionId as returned by create_mission or list_missions. |
+| `status` | `"brainstorm" \| "plan" \| "execute" \| "validate" \| "complete" \| "cancelled"` | yes | The stage the mission moves to, read by list_missions' status filter. |
 
 ### `get_mission_template`
 
-Fetch a mission template by name with all steps, or null if not found.
+Fetch a mission template by name with all its steps.
 
-```json
-{
-  "name": "irp"
-}
-```
-
-Built-in templates: `irp` (13 steps), `repo-fix` (10 steps), `new-feature` (10 steps).
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `name` | `string` | yes | The template to fetch, by the unique name update_mission_template saved it under, e.g. 'issue-resolution-v2'. |
 
 ### `update_mission_template`
 
-Create or upsert a mission template by name. Existing templates are overwritten.
+Create or upsert a mission template by name; existing templates are overwritten.
 
-```json
-{
-  "name": "custom-review",
-  "steps": [
-    { "title": "Audit codebase", "assignedTo": "eta" },
-    { "title": "Write report", "assignedTo": "sigma" }
-  ]
-}
-```
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `name` | `string` | yes | The template's unique name, e.g. 'issue-resolution-v2'; an existing name is overwritten. |
+| `description` | `string` | no | What the template is for. |
+| `brief` | `string` | no | The reusable mission brief; instantiate_template_into_mission copies it onto a mission that has none. |
+| `steps` | `object[]` | yes | The ordered steps, replacing any existing ones; each becomes one task when instantiated. |
+| `createdBy` | `string` | no | The agent this call writes as, recorded as the template's author (e.g. 'sigma'). |
+| `isDefault` | `boolean` | no | Set true to make this the default template for its type. |
 
 ### `instantiate_template_into_mission`
 
 Create one task per template step inside a mission, pre-assigned to each step's declared orchestrator.
 
-```json
-{
-  "missionId": "mission-abc123",
-  "templateName": "irp",
-  "createdBy": "pi"
-}
-```
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `templateName` | `string` | yes | The template to use, by name, as get_mission_template shows it. |
+| `missionId` | `string` | yes | The mission to fill: its missionId as returned by create_mission or list_missions. |
+| `context` | `object` | no | Values for the \{\{key\}\} placeholders in step descriptions, e.g. \{issue: '#282'\}; a placeholder with no value is left as written. |
+| `titlePrefix` | `string` | no | Text put in front of every task title, e.g. '[p25]'. |
+| `callerOrchestrator` | `string` | no | The agent instantiating, recorded as creator of the tasks. |
 
----
+## Recurring tasks
 
-## Profile and Session Tools
+### `create_recurring_task`
 
-Agent profiles store static identity and dynamic state.
+Create a recurring task template that auto-generates tasks on a cron schedule.
 
-### `get_profile`
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `title` | `string` | yes | The title every generated task gets. |
+| `description` | `string` | no | The brief every generated task gets. |
+| `assignedTo` | `string` | yes | Who receives the generated tasks, by name; list_peers shows who exists. |
+| `priority` | `"urgent" \| "high" \| "medium" \| "low"` | yes | How urgent each generated task is for its assignee: urgent work comes before low in their queue. |
+| `project` | `string` | yes | The billing line every generated task belongs to, e.g. 'vantage-peers': the same name create_task's project takes (surrounding spaces trimmed, an empty one refused). |
+| `tags` | `string[]` | no | Labels copied onto each generated task, e.g. ['standup']; a 'review' tag lets a previous assignee reclaim the task. |
+| `cronExpression` | `string` | yes | When a task is generated, as a standard five-field cron (minute hour day-of-month month day-of-week), e.g. '0 9 * * *' for 09:00 every day. |
+| `createdBy` | `string` | no | The agent this call writes as, recorded as the template's author (e.g. 'sigma'). |
 
-Returns the profile for an orchestrator.
+### `get_recurring_task`
 
-```json
-{
-  "orchestratorId": "alice"
-}
-```
+Fetch one recurring task template by its ID.
 
-### `update_profile`
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `recurringTaskId` | `string` | yes | The recurring template: its ID as returned by create_recurring_task or list_recurring_tasks. |
 
-Create or update an orchestrator profile (partial updates supported).
+### `list_recurring_tasks`
 
-```json
-{
-  "orchestratorId": "alice",
-  "name": "Alice",
-  "dynamic": {
-    "currentTask": "Building dashboard",
-    "lastSeen": 1712275200000,
-    "sessionCount": 42
-  }
-}
-```
+List recurring task templates filtered by assignee or active status, newest first.
 
-### `list_peers`
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `assignedTo` | `string` | no | Keep only templates whose tasks go to this orchestrator. |
+| `active` | `boolean` | no | true keeps running templates, false keeps paused ones. |
+| `limit` | `integer` | no | How many rows one page holds; when more exist, the reply's nextCursor fetches the next page. |
+| `cursor` | `string` | no | The nextCursor value a previous list_recurring_tasks call returned, to fetch the following (older) page. |
 
-Returns all known agent instances and their current status, newest first. Supports `cursor` paging.
+### `update_recurring_task`
 
-```json
-{}
-```
+Update a recurring task template's fields; cronExpression change auto-recalculates nextRunAt.
 
-### `set_summary`
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `recurringTaskId` | `string` | yes | The recurring template: its ID as returned by create_recurring_task or list_recurring_tasks. |
+| `title` | `string` | no | A new title for future tasks. |
+| `description` | `string` | no | A new brief for future tasks. |
+| `assignedTo` | `string` | no | Who receives the tasks generated from now on, by agent name as list_peers shows it under name (not an agent ID); tasks already generated keep their assignee. |
+| `priority` | `"urgent" \| "high" \| "medium" \| "low"` | no | How urgent the tasks this schedule creates from now on will be; the tasks it already created keep their own priority. |
+| `project` | `string` | no | The billing line each task generated from now on carries: the project name create_recurring_task took, the same value create_task's project takes. |
+| `tags` | `string[]` | no | The complete new tag list for future tasks, replacing the current one. |
+| `cronExpression` | `string` | no | A new five-field cron schedule, e.g. '0 10 * * 1'; the next run time is recomputed. |
 
-Updates the current working summary for an orchestrator instance.
+### `pause_recurring_task`
 
-```json
-{
-  "orchestratorId": "alice",
-  "instanceId": "alice-main",
-  "summary": "Migrating HeroSection to lit-ui"
-}
-```
+Pause a recurring task template to stop auto-creating tasks until explicitly resumed.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `taskId` | `string` | yes | The recurring template: its ID as returned by create_recurring_task or list_recurring_tasks. |
+
+### `resume_recurring_task`
+
+Resume a paused recurring task template and recalculate its next scheduled run time.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `taskId` | `string` | yes | The recurring template: its ID as returned by create_recurring_task or list_recurring_tasks. |
+
+### `delete_recurring_task`
+
+Permanently delete a recurring task template, stopping all future scheduled task generation.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `taskId` | `string` | yes | The recurring template: its ID as returned by create_recurring_task or list_recurring_tasks. |
+
+## Agents and identity
 
 ### `whoami`
 
-Returns the orchestrator identity baked into the current bearer's OAuth scope context. Use at session start to confirm your identity.
+Report who this connection acts as and what it may read and write, read from its own credential only.
 
-```json
-{}
-```
+No parameters.
 
-Returns: `{ "orchestratorId": "alice", "orgSlug": "vantageos" }`.
+### `list_peers`
 
----
+List all orchestrator profiles with current task and session info, newest first.
 
-## Diary + Briefing Note Tools
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `limit` | `integer` | no | How many rows one page holds; when more exist, the reply's nextCursor fetches the next page. |
+| `cursor` | `string` | no | The nextCursor value a previous list_peers call returned, to fetch the following (older) page. |
+
+### `get_profile`
+
+Fetch an orchestrator profile with static identity and dynamic session state fields.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `orchestratorId` | `string` | yes | The orchestrator whose profile to read, e.g. 'gamma', as list_peers shows it. |
+
+### `update_profile`
+
+Create or update an orchestrator profile with static identity facts and dynamic session state.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `orchestratorId` | `string` | no | The orchestrator whose profile is written, as list_peers shows it. |
+| `name` | `string` | no | The display name shown to peers. |
+| `static` | `object` | no | Identity facts that rarely change. |
+| `dynamic` | `object` | no | Session state. |
+
+### `set_summary`
+
+Set the status summary of an orchestrator instance: one or two sentences on what it is working on now, replacing the previous summary, which peers read in list_peers.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `orchestratorId` | `string` | no | The orchestrator whose summary this is, e.g. 'alpha', as list_peers shows it. |
+| `instanceId` | `string` | no | Which running instance this is, e.g. 'pi-vps'; list_peers shows one row per instance. |
+| `summary` | `string` | yes | One or two sentences on what you are working on now, shown to peers by list_peers. |
+| `endOfDayIndex` | `string` | no | The durable end-of-day index written by close-day, kept apart from summary so the next live-status write does not overwrite it. |
+
+## Diary
 
 ### `write_diary`
 
-Writes a diary entry for a given date. Overwrites any existing entry for that date.
+Write or upsert a diary entry for a specific date and orchestrator with highlights and blockers.
 
-```json
-{
-  "date": "2026-03-29",
-  "orchestrator": "alice",
-  "content": "Completed Phase 1 of landing page migration.",
-  "highlights": ["Nav migrated to lit-ui", "Hero responsive layout fixed"]
-}
-```
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `date` | `string` | yes | The day the entry covers, as an ISO date, e.g. '2026-03-25'. |
+| `orchestrator` | `string` | no | Whose diary this is, e.g. 'gamma'. |
+| `content` | `string` | yes | The entry: what was done, learned and decided that day. |
+| `highlights` | `string[]` | no | The day's key points, one per item. |
+| `blockers` | `string[]` | no | What blocked progress, one per item. |
 
 ### `get_diary`
 
-Fetch a specific diary entry by orchestrator and date.
+Fetch the diary entry of one orchestrator for one date.
 
-```json
-{
-  "orchestrator": "alice",
-  "date": "2026-03-29"
-}
-```
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `date` | `string` | yes | The day to read, as an ISO date, e.g. '2026-03-25'. |
+| `orchestrator` | `string` | yes | Whose diary to read, e.g. 'alpha'. |
 
 ### `list_diaries`
 
-List diary entries for an orchestrator, optionally filtered by date range. Supports `cursor` paging.
+List diary entries filtered by orchestrator or author, newest first with cursor paging support.
 
-```json
-{
-  "orchestrator": "alice",
-  "limit": 10
-}
-```
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `orchestrator` | `string` | no | Keep only this orchestrator's diary. |
+| `createdBy` | `string` | no | Keep only entries whose verified author is this agent, as an entry records it in createdBy: an agent's name, as list_peers lists it (your own is whoami's agent_name), or 'user:&lt;subject>' for an entry a person wrote. |
+| `limit` | `integer` | no | How many rows one page holds; when more exist, the reply's nextCursor fetches the next page. |
+| `cursor` | `string` | no | The nextCursor value a previous list_diaries call returned, to fetch the following (older) page. |
+
+## Briefing notes
 
 ### `create_briefing_note`
 
-Creates a structured briefing record.
+Create a briefing note that records one discussion: its title, topic, participants, full content, the decisions reached and the memories it builds on.
 
-```json
-{
-  "title": "Landing page migration kickoff",
-  "topic": "migration",
-  "participants": ["alice", "bob"],
-  "content": "Discussed the plan to migrate the landing page.",
-  "decisions": [
-    "Migrate section by section, not all at once",
-    "Each section gets its own commit"
-  ],
-  "createdBy": "alice"
-}
-```
-
-### `update_briefing_note`
-
-Partial-update an existing briefing note (RBAC: `createdBy` or `system` only).
-
-```json
-{
-  "briefingNoteId": "jn7...",
-  "decisions": ["Migrate section by section", "Deploy on Friday"]
-}
-```
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `title` | `string` | yes | A short title naming the discussion. |
+| `topic` | `string` | yes | The category the note files under, e.g. 'architecture', 'revenue', 'product'; list_briefing_notes filters by it. |
+| `participants` | `string[]` | yes | Who took part, as a list of names, e.g. ['pi', 'sigma']. |
+| `content` | `string` | yes | The full write-up of the discussion. |
+| `decisions` | `string[]` | no | The decisions reached, one per item. |
+| `linkedMemoryIds` | `string[]` | no | Memories this note builds on: their memoryId values as returned by store_memory or recall. |
+| `createdBy` | `string` | no | The agent this call writes as, recorded as the note's author (e.g. 'sigma'). |
 
 ### `get_briefing_note`
 
-Fetch a single briefing note by ID with all fields: title, topic, participants, content, decisions, and memory links.
+Fetch one briefing note by its noteId.
 
-```json
-{
-  "briefingNoteId": "jn7..."
-}
-```
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `noteId` | `string` | yes | The note to fetch: its noteId as returned by create_briefing_note or list_briefing_notes. |
 
 ### `list_briefing_notes`
 
-Lists briefings, optionally filtered by topic. Accepts `fields=lite|full` and `cursor` for paging.
+List briefing notes filtered by topic, newest first, with cursor paging support.
 
-```json
-{
-  "topic": "migration",
-  "fields": "lite",
-  "limit": 20
-}
-```
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `topic` | `string` | no | Keep only notes filed under this topic, e.g. 'architecture'. |
+| `limit` | `integer` | no | How many rows one page holds; when more exist, the reply's nextCursor fetches the next page. |
+| `fields` | `"lite" \| "full"` | no | How much of each row comes back: lite gives each note's ID, creation time, topic, title, participants and author, without its content (get_briefing_note reads it); full gives every stored field. |
+| `updatedSince` | `integer` | no | The moment from which changes count: keep only notes last updated at or after it (a millisecond timestamp, as Date.now() gives; Date.now() minus 86400000 for the last day). |
+| `cursor` | `string` | no | The nextCursor value a previous list_briefing_notes call returned, to fetch the following (older) page. |
 
 ### `search_briefing_notes_by_keyword`
 
 BM25 full-text keyword search over briefing note content, ranked by relevance.
 
-```json
-{
-  "query": "lit-ui migration decision",
-  "limit": 10
-}
-```
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `query` | `string` | yes | The words to match against note content; exact terms work best. |
+| `topic` | `string` | no | Keep only notes filed under this topic. |
+| `createdBy` | `string` | no | Keep only notes written by this author, as a note records it in createdBy: an agent's name, as list_peers lists it (your own is whoami's agent_name), or 'user:&lt;subject>' for a note a person wrote. |
+| `limit` | `integer` | no | How many of the best matches come back; the weaker ones beyond them are not returned. |
+| `fields` | `"lite" \| "full"` | no | How much of each match comes back: lite is each note's ID, title, topic, author, creation date and participants, without its content; full is every stored field. |
 
----
+### `update_briefing_note`
 
-## Recurring Task Tools
+Update an existing briefing note; only provided fields are patched (arrays are FULL REPLACE).
 
-Recurring tasks auto-create new task instances on a cron schedule.
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `noteId` | `string` | yes | The note to update: its noteId as returned by create_briefing_note or list_briefing_notes. |
+| `callerOrchestrator` | `string` | no | The agent updating; it must be the note's author (or 'system'). |
+| `title` | `string` | no | A new title, replacing the current one. |
+| `topic` | `string` | no | The category the note is filed under, compared exactly by the topic filter of list_briefing_notes and search_briefing_notes_by_keyword: after the change the note is listed under the new topic, no longer under the old one. |
+| `participants` | `string[]` | no | The complete new participant list, replacing the current one (never appended). |
+| `content` | `string` | no | New content, replacing the current one. |
+| `decisions` | `string[]` | no | The complete new decision list, replacing the current one (never appended). |
+| `linkedMemoryIds` | `string[]` | no | The complete new list of linked memories, replacing the current one: memoryId values from store_memory or recall (memory IDs only). |
 
-### `create_recurring_task`
+## Debate rooms
 
-Defines a recurring task template.
+### `debate_get_room`
 
-```json
-{
-  "title": "Daily standup: review open tasks and unread messages",
-  "cronExpression": "0 9 * * *",
-  "assignedTo": "alice",
-  "priority": "medium",
-  "project": "vantage-peers"
-}
-```
+Read a debate room: its subject, frozen template, pointer and the full transcript.
 
-Standard cron expressions. Convex runs the scheduler.
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `roomId` | `string` | yes | The room: the roomId carried by the [DEBATE-TURN] message in your inbox. |
 
-`project` is required (since 6.0.0). A call with no `project`, or with an empty or blank one, is refused. Every task the schedule generates carries that project, and billing groups done tasks by it. Callers upgrading from 5.x must pass `project`.
+### `debate_post_turn`
 
-### `get_recurring_task`
+Post your answer to the debate-room turn you were asked for; the only way a turn enters a room.
 
-Fetch a single recurring task definition by its Convex document ID.
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `roomId` | `string` | yes | The room: the roomId carried by the [DEBATE-TURN] message in your inbox. |
+| `turnSeq` | `integer` | yes | The turn number the [DEBATE-TURN] message gives; a turn that has already moved on is refused. |
+| `text` | `string` | yes | Your answer for this turn, within the character limit the message states. |
+| `done` | `boolean` | no | Set true when you have nothing more to add; the room closes once every agent says so in one round. |
 
-```json
-{
-  "recurringTaskId": "jn7..."
-}
-```
+## Fix patterns
 
-### `list_recurring_tasks`
+### `create_fix_pattern`
 
-Lists all recurring task templates. Supports `cursor` paging.
+Create a fix pattern in the knowledge base documenting symptom, root cause, and optional validated fix.
 
-```json
-{}
-```
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `symptom` | `string` | yes | What the bug looks like from the outside, as someone hitting it would describe it. |
+| `rootCause` | `string` | yes | Why the bug happens: the underlying technical cause. |
+| `tags` | `string[]` | yes | Labels for finding the pattern, e.g. ['react-hydration']. |
+| `stack` | `string[]` | yes | The technologies involved, e.g. ['next.js', 'convex']. |
+| `sourceProject` | `string` | yes | The project where the bug was found, e.g. 'myreeldream'. |
+| `createdBy` | `string` | no | The agent this call writes as, recorded as the pattern's author (e.g. 'sigma'). |
+| `severity` | `"critical" \| "major" \| "minor"` | yes | How far the lesson reaches: critical (every orchestrator should know it), major (changes how this kind of work is done), minor (a local note). |
+| `validatedFix` | `string` | no | The fix confirmed to work. |
+| `files` | `string[]` | no | The files the fix touched. |
+| `linkedIssueIds` | `string[]` | no | Issues this pattern explains, by issue ID (get_fix_pattern shows the ones already linked; link_issue_to_pattern adds more later). |
 
-### `update_recurring_task`
+### `get_fix_pattern`
 
-Updates a recurring task template.
+Fetch a single fix pattern by its patternId, with up to 100 of its fix attempts.
 
-```json
-{
-  "recurringTaskId": "rt-abc123",
-  "cronExpression": "0 8 * * 1-5"
-}
-```
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `patternId` | `string` | yes | The fix pattern to fetch, by the patternId create_fix_pattern, search_fix_patterns or list_fix_patterns returns. |
 
-### `delete_recurring_task`
+### `list_fix_patterns`
 
-Removes a recurring task template. Does not delete already-created instances.
+List fix patterns filtered by source project, newest first with cursor paging support.
 
-```json
-{
-  "recurringTaskId": "rt-abc123"
-}
-```
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `project` | `string` | no | Keep only patterns found in this project. |
+| `limit` | `integer` | no | How many rows one page holds; when more exist, the reply's nextCursor fetches the next page. |
+| `cursor` | `string` | no | The nextCursor value a previous list_fix_patterns call returned, to fetch the following (older) page. |
 
-### `pause_recurring_task`
+### `search_fix_patterns`
 
-Pause a recurring task.
+Semantic search over fix patterns by symptom description, ranked by relevance.
 
-```json
-{
-  "recurringTaskId": "rt-abc123"
-}
-```
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `query` | `string` | yes | The problem in your own words, e.g. 'message disappears after sending'; matched by meaning. |
+| `limit` | `integer` | no | How many of the best matches come back; the weaker ones beyond them are not returned. |
+| `fields` | `"lite" \| "full"` | no | Has no effect on this tool: every row comes back whole, whatever is sent. |
 
-### `resume_recurring_task`
+### `add_fix_attempt`
 
-Resume a paused recurring task.
+Record one attempt at fixing a known fix pattern: what was tried, whether it worked, why, and optionally its commit.
 
-```json
-{
-  "recurringTaskId": "rt-abc123"
-}
-```
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `patternId` | `string` | yes | Which fix pattern: its patternId as create_fix_pattern, search_fix_patterns or list_fix_patterns returned it. |
+| `description` | `string` | yes | What was tried: the fix approach. |
+| `worked` | `boolean` | yes | Whether this attempt fixed the bug. |
+| `why` | `string` | yes | Why it worked or did not: the reasoning a later reader needs. |
+| `createdBy` | `string` | no | The agent this call writes as, recorded as the attempt's author (e.g. 'sigma'). |
+| `commit` | `string` | no | The git commit of this attempt, as a SHA. |
 
----
+### `validate_fix`
 
-## Mandate Tools
+Set or update the validated fix description on a fix pattern after confirming it works.
 
-Cross-agent service requests with budget tracking. See [Mandates](/docs/capabilities/mandates) for full documentation.
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `patternId` | `string` | yes | Which fix pattern: its patternId as create_fix_pattern, search_fix_patterns or list_fix_patterns returned it. |
+| `validatedFix` | `string` | yes | The fix confirmed to work, replacing any earlier one. |
 
-| Tool | Description |
-|------|-------------|
-| `create_mandate` | Create a service request with budget |
-| `accept_mandate` | Accept a mandate |
-| `update_mandate` | Update mandate fields |
-| `settle_mandate` | Record actual cost, close mandate |
-| `validate_mandate_spending` | Check if transaction is within limits |
-| `list_mandates` | List mandates with filters |
-| `get_mandate` | Fetch a single mandate by Convex document ID |
+### `link_issue_to_pattern`
 
----
+Link a VantagePeers issue to a fix pattern creating a bidirectional reference.
 
-## Business Unit Tools
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `patternId` | `string` | yes | Which fix pattern: its patternId as create_fix_pattern, search_fix_patterns or list_fix_patterns returned it. |
+| `issueId` | `string` | yes | The issue to link, by issue ID; get_fix_pattern shows the issues already linked. |
 
-Track organizational units with strategy and KPIs. See [Business Units](/docs/infrastructure/business-units) for full documentation.
+### `erase_fix_pattern`
 
-| Tool | Description |
-|------|-------------|
-| `create_bu` | Create a business unit |
-| `update_bu` | Update BU fields |
-| `get_bu` | Fetch a BU by ID |
-| `list_bus` | List all BUs |
-| `delete_bu` | Delete a BU |
+Permanently erase one fix pattern: the pattern, its fix attempts and its search entry are DELETED.
 
----
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `patternId` | `string` | yes | The fix pattern to erase: its patternId as create_fix_pattern, search_fix_patterns or list_fix_patterns returned it. |
 
-## GitHub Issue + Repo Tools
+## GitHub repositories
 
-Issue tracking with webhook sync and auto-linking. See [GitHub Issues](/docs/infrastructure/issues) for full documentation.
+### `add_repo_mapping`
 
-| Tool | Description |
-|------|-------------|
-| `list_issues` | List issues with filters |
-| `get_issue` | Fetch a single issue |
-| `update_issue_status` | Update issue status |
-| `link_commit_to_issue` | Link a commit to an issue |
-| `verify_issue` | Mark an issue as verified |
-| `issue_stats` | Get issue count stats |
-| `link_issue_to_pattern` | Link an issue to a fix pattern |
-| `add_repo_mapping` | Map a GitHub repo to an orchestrator |
-| `list_repo_mappings` | List all repo mappings; read further pages by passing the returned `nextCursor` back as `cursor` |
-| `remove_repo_mapping` | Remove a repo mapping |
-| `get_repo_mapping` | Fetch a single repo mapping by slug (owner/name) |
+Register or update a GitHub repo to orchestrator mapping for webhook event routing, or record that nobody owns the repo (outOfScope).
 
----
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `repo` | `string` | yes | The GitHub repository, as owner/name, e.g. 'vantageos-agency/vantage-peers'. |
+| `orchestrator` | `string` | no | The orchestrator that receives the repo's webhook events, e.g. 'sigma'. |
+| `project` | `string` | yes | The project the repo's work is billed to, e.g. 'vantage-peers'. |
+| `active` | `boolean` | no | Whether the repo's webhook events are routed: false keeps the mapping but stops routing them. |
+| `reviewer` | `string` | no | Who reviews the repo's pull-request tasks. |
+| `fallbackReviewer` | `string` | no | Who reviews when the reviewer is stopped. |
+| `orchestratorAgentId` | `string` | no | The agent ID (list_peers `agentId`) of the orchestrator above. |
+| `reviewerAgentId` | `string` | no | The agent ID (list_peers `agentId`) of the reviewer above; given only with `reviewer`. |
+| `fallbackReviewerAgentId` | `string` | no | The agent ID (list_peers `agentId`) of the fallbackReviewer above; given only with `fallbackReviewer`. |
+| `outOfScope` | `object` | no | Record the repo as out of scope instead of routing it: no station owns it and its events route nowhere. |
 
-## Fix Pattern Tools
+### `list_repo_mappings`
 
-Bug fix knowledge base with semantic search. See [Fix Patterns KB](/docs/capabilities/fix-patterns) for full documentation.
+List all GitHub repo to orchestrator webhook mappings, newest first with cursor paging support.
 
-| Tool | Description |
-|------|-------------|
-| `create_fix_pattern` | Create a fix pattern documenting a bug, root cause, and fix |
-| `get_fix_pattern` | Fetch a single fix pattern by Convex document ID |
-| `add_fix_attempt` | Document a fix attempt (worked/failed) with reasoning |
-| `validate_fix` | Set the validated fix on a pattern |
-| `search_fix_patterns` | Semantic search over patterns by symptom |
-| `list_fix_patterns` | List patterns by project with cursor paging |
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `limit` | `integer` | no | How many rows one page holds; when more exist, the reply's nextCursor fetches the next page. |
+| `fields` | `"lite" \| "full"` | no | How much of each row comes back: every stored field, or the short form, just the mapping's ID, creation time, repo, orchestrator and project. |
+| `cursor` | `string` | no | The nextCursor value a previous list_repo_mappings call returned, to fetch the following (older) page. |
 
----
+### `remove_repo_mapping`
 
-## Error Monitoring Tools
+Delete a GitHub repo mapping by repo name, stopping webhook event routing for that repo.
 
-Proactive deployment error detection with automatic GitHub issue creation. See [Error Monitoring](/docs/infrastructure/error-monitoring) for full documentation.
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `repo` | `string` | yes | The repository whose mapping to delete, as owner/name, as list_repo_mappings shows it. |
 
-| Tool | Description |
-|------|-------------|
-| `list_errors` | List detected errors with dedup counts and linked issue numbers |
-| `get_error` | Fetch a single error log entry by Convex document ID |
+### `get_repo_route`
 
----
+Get the review route of one GitHub repo in your organisation: routed, unreviewed, out-of-scope or absent.
 
-## Deployment Tools
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `repo` | `string` | yes | The GitHub repository, as owner/name, e.g. 'vantageos-agency/vantage-peers'. |
 
-Register Convex deployments for proactive error monitoring.
+### `check_repo_routing`
 
-| Tool | Description |
-|------|-------------|
-| `add_deployment` | Register a deployment for monitoring |
-| `remove_deployment` | Deactivate a monitored deployment |
+Check that a list of repos is fully routed in your organisation, against the org's whole routing table.
 
----
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `repos` | `string[]` | yes | The organisation's real repository list, each as owner/name. |
 
-## Utility Tools
+### `get_github_owner_bindings`
 
-### `validate_task_payload`
+List the GitHub owners bound to your organisation (master: all), and for master the org-owned repo mappings that have no proof.
 
-Dry-run lint for VP write-path tools. Checks all validation axes and returns failures with fix snippets. Use before `create_task` or `complete_task` when building automation.
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `limit` | `integer` | no | How many rows each of the two lists holds; when more exist, nextCursor (bindings) or unprovenNextCursor (unproven mappings) fetches the next page. |
+| `cursor` | `string` | no | The nextCursor a previous get_github_owner_bindings call returned. |
+| `unprovenCursor` | `string` | no | Where to resume the unproven mappings: the unprovenNextCursor a previous get_github_owner_bindings call returned. |
 
-```json
-{
-  "tool": "complete_task",
-  "payload": {
-    "taskId": "jn7...",
-    "completionNote": "done"
-  }
-}
-```
+## Import and export
 
-Returns: `{ "valid": false, "failures": [{ "field": "completionNote", "reason": "must be ≥ 40 chars with a verifiable proof token" }] }`.
+### `export_okf_bundle`
+
+Export a VantagePeers namespace as an OKF v0.1 bundle (tarball).
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `namespace` | `string` | yes | The namespace prefix to export, e.g. 'project/elpi-corp', 'team/&lt;orgId>', 'org/&lt;slug>'; any prefix you may write is accepted, and a caller bound to an identity must match the namespace's owner (no cross-tenant export). |
+| `types` | `string[] \| null` | no | Which record families to include: 'memory-*' (every memory kind), 'memory-&lt;kind>' (one kind), 'briefing-note', 'task'. |
+| `format` | `"tarball" \| "tree"` | yes | How the bundle is packaged: tarball is the one produced today; tree is refused (OKF_FORMAT_UNSUPPORTED) until it is built. |
+| `since` | `string \| null` | no | An ISO 8601 timestamp: include only entries updated at or after it. |
+| `urlTtl` | `integer` | no | How long the signed download URL stays valid, in seconds; the stored bundle is purged when it expires. |
+
+### `import_okf_bundle`
+
+Import an OKF v0.1 bundle (memories + briefing-notes + tasks) into a target VantagePeers namespace.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `bundleUrl` | `string \| null` | no | A signed HTTPS URL to an OKF tarball, e.g. the bundleUrl export_okf_bundle returned. |
+| `storageId` | `string \| null` | no | An uploaded tarball, by the storageId claim_upload returned. |
+| `targetNamespace` | `string` | yes | Where the entries are written, e.g. 'team/&lt;orgId>' or 'project/&lt;slug>'; a namespace of another tenant is refused. |
+| `mode` | `"dry-run" \| "merge" \| "replace"` | yes | What the import does: dry-run previews the counts without writing, merge inserts what is new and skips what is already there. replace is accepted and today behaves exactly as merge: nothing already stored is deleted. |
+| `idempotencyKey` | `string` | no | Has no effect: no key is stored or compared, and content de-duplication already makes a replay import nothing. |
+
+## Usage and audit
+
+### `get_tool_usage`
+
+List which MCP tools a caller has called, with the first call time, the last call time and the call count of each.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `caller` | `string` | no | Whose usage to read: 'user:&lt;Clerk subject>' for a person or 'agent:&lt;agent ID>' for an agent (list_peers returns agent IDs). |
+| `orgSlug` | `string` | no | The organisation to read, by slug (fleet operators only). |
+
+### `get_owner_tool_usage`
+
+List which MCP tools a person has used across all the agents it owns (one per AI client) and its own direct calls, summed per tool with the earliest first call and the latest last call.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `ownerUserId` | `string` | yes | The person, by Clerk user ID (user_...): the same subject get_tool_usage takes after 'user:'. |
+| `orgSlug` | `string` | no | The organisation to read, by slug (fleet operators only). |
+
+### `improvisation_digest`
+
+Audit a rolling window of recent closed-task notes, messages and memories for claims about fleet state (a commit SHA, a PR number, a VantagePeers ID, or a decisive verb such as merged, deployed or approved) that carry no source citation line (a 'recall("&lt;query>")→[ids]' or 'none-needed: &lt;reason>' marker).
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `windowDays` | `number` | no | The length of the scanned window, in days ending now: artifacts created before it are not read. |
+| `orchestrators` | `string[]` | no | Count and sample only artifacts written by these orchestrators, e.g. ['sigma', 'pi']. |
+
+### `erase_row`
+
+Permanently erase one row you or your organisation own: the row is DELETED (and, for a memory, its search entry is purged), unlike the soft deletes that leave the body readable.
+
+| Parameter | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `table` | `"memories" \| "messages" \| "missions" \| "tasks" \| "recurringTasks" \| "briefingNotes" \| "diary" \| "debateRooms" \| "issues" \| "businessUnits" \| "debateTemplates"` | yes | The table the row lives in; the tool that returned the row tells you which. |
+| `rowId` | `string` | yes | The row to erase: its ID as returned by the tool that listed it (e.g. list_tasks, list_memories, list_messages). |

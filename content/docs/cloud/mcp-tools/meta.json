@@ -1,8 +1,7 @@
 {
   "title": "MCP Tools",
-  "description": "Reference for individual MCP tools (list_bus, list_repo_mappings, etc.)",
+  "description": "Reference for individual MCP tools (list_repo_mappings, list_tasks, etc.)",
   "pages": [
-    "list-bus",
     "list-repo-mappings",
     "list-tasks",
     "bulk-complete-tasks",

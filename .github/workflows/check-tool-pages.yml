@@ -1,0 +1,21 @@
+name: Check tool pages
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check-tool-pages:
+    name: scripts/generate-tool-pages.mjs --check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      # The four tool pages are written from data/ (the list the server gives).
+      - run: node scripts/generate-tool-pages.mjs --check

@@ -42,16 +42,6 @@ Stats are split at the pivot date (April 1, 2026) to show the impact of the Vant
 
 Before: median 4 days. After: median 28 minutes. 207x improvement.
 
-## Querying Stats
-
-```json
-{
-  "project": "vantage-peers"
-}
-```
-
-Returns daily snapshots with all metrics. Use for dashboards, sales pages, or internal monitoring.
-
 ## Cron Schedule
 
 The cron runs daily at 6am UTC. It iterates all active repo mappings and calculates stats for each. Results are upserted — running manually updates the same day's entry.

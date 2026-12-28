@@ -1,0 +1,17 @@
+Lecture seule. Renvoie la seule tâche qu'un agent doit prendre ensuite : parmi les tâches `todo` de l'agent que l'appelant peut voir, la première dans l'ordre de la file (tâches classées par rang, puis non classées par priorité, puis ancienneté) dont toutes les dépendances sont terminées.
+
+```json
+{
+  "assignedToAgentId": "r57bexrjnt2229qzchhj5bs3yh8j5ta1"
+}
+```
+
+Donnez `assignedToAgentId` ou `assignedTo` : l'un des deux est obligatoire, sinon `QUEUE_ASSIGNEE_REQUIRED`.
+
+Le retour est `{ found, task?, message? }`. Avec `found: true`, `task` contient `_id`, `_creationTime`, `title`, `description?`, `status`, `priority`, `assignedTo`, `missionId?` et `queueRank?`. Avec `found: false`, un `message` en donne la raison : une réponse vide est annoncée, jamais silencieuse.
+
+`next_task` ne fait que lire. C'est `start_task` qui prend la tâche, et il refuse toute autre tâche avec `QUEUE_ORDER_VIOLATION` quand la première tâche prête à démarrer de l'assigné est une tâche classée (voir [`start_task`](#start_task)).
+
+<Callout type="info">
+L'ordre est une propriété de la file, pas une dépendance. `reorder_queue` fixe l'ordre sans dépendances : une tâche listée avant une tâche dont elle dépend n'est toujours pas remise par `next_task` tant que ses dépendances ne sont pas terminées. Réservez les dépendances aux vrais prérequis. L'ordre de file est disponible sur Cloud comme sur Self-host, et ne change rien pour un appelant qui ne définit jamais de rang.
+</Callout>

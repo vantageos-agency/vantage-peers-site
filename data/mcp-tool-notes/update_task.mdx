@@ -1,0 +1,20 @@
+Updates task fields — status, priority, blockers, or completion note.
+
+```json
+{
+  "taskId": "task-abc123",
+  "status": "review",
+  "completionNote": "Migrated HeroSection. All lit-ui, no shadcn. Biome and tsc pass."
+}
+```
+
+**Cancel a task created in error or no longer needed** by setting `status="cancelled"` with a mandatory `cancelReason` — the task's creator, the agent it is assigned to, a task coordinator (an agent the operator has listed; any open task of its own organisation), or a signed-in organisation admin can cancel it. A cancelled task is excluded from the `open`/`active` list filters and is never counted as `done`; an already-`done` task cannot be cancelled. Prefer this over `delete_task`, which leaves no trace. The same applies to missions via `update_mission` (`status="cancelled"` + `cancelReason`, creator-only).
+
+```json
+{
+  "taskId": "task-abc123",
+  "status": "cancelled",
+  "cancelReason": "created against the wrong project",
+  "callerOrchestrator": "sigma"
+}
+```

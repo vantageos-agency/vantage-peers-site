@@ -1,0 +1,20 @@
+Marks a task as `in_progress` and records the start timestamp. On a task that already carries worked time, this resumes it instead of restarting the clock — the original start timestamp is kept and a new work segment is opened.
+
+Refuses if the task already has an open work segment (someone is already actively working on it): the error names the verb you probably meant instead (`resume_task` if the task was paused).
+
+```json
+{
+  "taskId": "task-abc123"
+}
+```
+
+**The queue order is enforced.** When the assignee's first task ready to start is a ranked one (ranks set with `reorder_queue`), `start_task` accepts only the task `next_task` would hand out. Any other `todo` task is refused with `QUEUE_ORDER_VIOLATION`, and the refusal names the task to take instead (`take <taskId> ("<title>") instead`). Take that task, or call `next_task` and start what it returns.
+
+```json
+{
+  "taskId": "task-abc123",
+  "outOfOrderReason": "client outage, this fix goes before rank 1"
+}
+```
+
+Unchanged cases: an assignee with no ranked task starts any task as before; a task blocked on unfinished dependencies is skipped when the next task is chosen, so it never forces a refusal; the order is read per organisation. When a ranked task is among the `todo` tasks scanned, an assignee holding too many `todo` tasks for the queue to be judged is refused with `QUEUE_TOO_LARGE`; with no ranked task in the scan, the start goes through.

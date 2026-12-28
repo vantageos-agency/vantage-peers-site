@@ -136,7 +136,7 @@ const entries = await client.query("diary:list", {
 
 ```json
 {
-  "tool": "mcp__vantage-peers__list_diary",
+  "tool": "mcp__vantage-peers__list_diaries",
   "args": { "orchestrator": "sigma", "limit": 7 }
 }
 ```
@@ -211,15 +211,3 @@ const week = await client.query("diary:listByDateRange", {
 });
 ```
 
-### Example (MCP tool)
-
-```json
-{
-  "tool": "mcp__vantage-peers__list_diary_by_date_range",
-  "args": {
-    "from": "2026-05-20",
-    "to": "2026-05-29",
-    "orchestrator": "sigma"
-  }
-}
-```

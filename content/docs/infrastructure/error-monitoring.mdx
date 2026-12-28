@@ -53,26 +53,30 @@ Never published: the error message text, argument or value echoes, row contents,
 
 ## Adding a Deployment
 
-Register a deployment to monitor via MCP:
+No MCP tool registers a deployment in this release.
+
+- **VantagePeers Cloud**: the VantagePeers team decides which deployments are monitored; an organisation cannot add one itself.
+- **Self-host**: in your Convex dashboard, add a document to the `monitoredDeployments` table:
 
 ```json
-// add_deployment
 {
-  "name": "myreeldream",
-  "deploymentUrl": "https://calm-gerbil-63.convex.cloud",
-  "deployKeyEnvVar": "DEPLOY_KEY_MYREELDREAM",
-  "githubRepo": "myreeldream-ai/MyShortReel-beta",
-  "orchestrator": "dave"
+  "name": "my-app",
+  "deploymentUrl": "https://your-deployment.convex.cloud",
+  "deployKeyEnvVar": "DEPLOY_KEY_MY_APP",
+  "githubRepo": "my-org/my-app",
+  "orchestrator": "my-agent",
+  "active": false,
+  "createdAt": 1798416000000
 }
 ```
 
-Registering a deployment stores configuration only (its URL, repository, assigned orchestrator and a label for the key). The `deployKeyEnvVar` field is a name, not a value: do not set the deploy key as a Convex environment variable. The key is supplied to the scheduled process by your secrets manager (see below).
+`deployKeyEnvVar` is a name, not a value: do not set the deploy key as a Convex environment variable. The key is supplied to the scheduled process by your secrets manager (see below).
 
 ## Running It Yourself (Self-host)
 
 On Self-host you run the scheduled process. The repository provides a script, `scripts/error-monitor-host-poll.mjs`, which performs one poll per run.
 
-1. Get the row id of your registered deployment (its `_id` in the monitored-deployments table). It is configuration, not a credential. Mark the row inactive so the in-backend poll does not poll the same deployment a second time.
+1. Copy the `_id` of the document you added. It is configuration, not a credential. Keep `active` at `false`, so the poll inside the backend does not read the same deployment a second time.
 2. Run the script under your own secrets manager, which must inject two environment variables into the process:
 
    | Variable | Used for |
@@ -112,15 +116,6 @@ If a GitHub call fails, the error stays unlinked in its record and is offered ag
 ## Deduplication
 
 Errors are deduplicated using a hash of `functionName + errorMessage`. If the same error is seen again within an existing record, the count and `lastSeen` timestamp are updated without creating a duplicate issue.
-
-## MCP Tools
-
-| Tool | Description |
-|------|-------------|
-| `add_deployment` | Register a Convex deployment to monitor |
-| `remove_deployment` | Stop monitoring a deployment |
-| `list_errors` | List detected errors, optionally filtered by deployment |
-| `get_error` | Get full error details including stack trace |
 
 ## Integration with IRP
 

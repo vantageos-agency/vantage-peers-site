@@ -32,7 +32,7 @@ Multi-étapes, multi-agents, 3+ jours  →  create_mission + tâches liées
 
 ## Exemple rapide
 
-Sigma lance une mission "doc-completion-cedric" avec 4 tâches de phase (audit / écriture / révision / publication). Chaque tâche porte un `missionId` la reliant à la mission et un `dependsOn` pointant vers son prédécesseur. Le statut de la mission passe par `plan → execute → validate → complete` au fur et à mesure que les tâches se ferment. La progression est un pourcentage manuel mis à jour via `update_mission_progress`.
+Sigma lance une mission "doc-completion-cedric" avec 4 tâches de phase (audit / écriture / révision / publication). Chaque tâche porte un `missionId` la reliant à la mission et un `dependsOn` pointant vers son prédécesseur. Le statut de la mission passe par `plan → execute → validate → complete` au fur et à mesure que les tâches se ferment. La progression est un pourcentage manuel mis à jour via `update_mission`.
 
 ```
 Mission : doc-completion-cedric  [execute, 50%]
