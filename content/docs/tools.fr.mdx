@@ -13,16 +13,16 @@ VantagePeers expose 107 outils MCP organisés en 14 catégories de capacités. C
 
 | Catégorie | Nombre | Description |
 |-----------|--------|-------------|
-| [Mémoire + Épisodes](#outils-mémoire--épisodes) | 14 | Mémoires typées, apprentissage épisodique, recherche sémantique et par mots-clés |
+| [Mémoire + Épisodes](#outils-mémoire) | 14 | Mémoires typées, apprentissage épisodique, recherche sémantique et par mots-clés |
 | [Messagerie](#outils-messagerie) | 8 | Envoyer des messages inter-machines avec accusés de réception |
 | [Tâches](#outils-tâches) | 13 | Créer et gérer des tâches avec suivi complet du cycle de vie |
-| [Missions + Modèles](#outils-missions--modèles) | 8 | Regrouper les tâches en missions ; instancier des modèles |
+| [Missions + Modèles](#outils-missions) | 8 | Regrouper les tâches en missions ; instancier des modèles |
 | [Profils et sessions](#outils-profils-et-sessions) | 6 | Identité d'agent, état de session et résolution d'identité |
-| [Journal + Briefings](#outils-journal--briefings) | 9 | Journaux quotidiens, notes de briefing et recherche par mots-clés |
+| [Journal + Briefings](#write_diary) | 9 | Journaux quotidiens, notes de briefing et recherche par mots-clés |
 | [Tâches récurrentes](#outils-tâches-récurrentes) | 7 | Automatisation basée sur cron |
 | [Mandats](#outils-mandats) | 8 | Demandes de services inter-agents avec budgets |
 | [Unités commerciales](#outils-unités-commerciales) | 5 | Stratégie, tarification et KPIs des UC |
-| [Issues GitHub + Repos](#outils-issues-github--repos) | 13 | Suivi d'issues avec synchronisation webhook et mappings de dépôts |
+| [Issues GitHub + Repos](#outils-issues-github) | 13 | Suivi d'issues avec synchronisation webhook et mappings de dépôts |
 | [Fix Patterns](#outils-fix-patterns) | 9 | Base de connaissances de correctifs avec recherche sémantique |
 | [Monitoring d'erreurs](#outils-monitoring-derreurs) | 2 | Détection proactive d'erreurs de déploiement |
 | [Déploiements](#outils-déploiements) | 4 | Enregistrer et gérer les déploiements surveillés |
@@ -733,3 +733,34 @@ Détection proactive d'erreurs de déploiement avec création automatique d'issu
 | `remove_deployment` | Désactiver la surveillance d'un déploiement |
 | `list_errors` | Lister les erreurs détectées avec filtres |
 | `get_error` | Récupérer une erreur par ID |
+
+---
+
+## Outils déploiements
+
+Déclarer les déploiements Convex à surveiller pour détecter les erreurs.
+
+| Outil | Description |
+|-------|-------------|
+| `add_deployment` | Déclarer un déploiement à surveiller |
+| `remove_deployment` | Désactiver la surveillance d'un déploiement |
+
+---
+
+## Outils utilitaires
+
+### `validate_task_payload`
+
+Contrôle à blanc des outils d'écriture. Vérifie tous les points de validation et renvoie les échecs avec un exemple de correction. À utiliser avant `create_task` ou `complete_task` dans une automatisation.
+
+```json
+{
+  "tool": "complete_task",
+  "payload": {
+    "taskId": "jn7...",
+    "completionNote": "done"
+  }
+}
+```
+
+Renvoie : `{ "valid": false, "failures": [{ "field": "completionNote", "reason": "must be ≥ 40 chars with a verifiable proof token" }] }`.
