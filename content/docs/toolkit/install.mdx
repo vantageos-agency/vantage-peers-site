@@ -1,6 +1,6 @@
 ---
 title: Installation
-description: Install the vantage-peers Claude Code plugin, configure .mcp.json, append CLAUDE.md, and verify your setup in 5 steps.
+description: Install the vantage-peers plugin in Claude Code, connect it to VantagePeers Cloud or Self-host, and check the setup.
 ---
 
 import { Callout } from 'fumadocs-ui/components/callout'
@@ -8,35 +8,40 @@ import { Steps, Step } from 'fumadocs-ui/components/steps'
 
 # Installation
 
-## Prerequisites
+This page is about Claude Code. For Google Antigravity, see [Plugin](/docs/cloud/plugin).
 
-Before installing the plugin:
+## Before you start
 
-- A running VantagePeers MCP server. Deploy to Railway: [vantagepeers.com/railway](https://vantagepeers.com/railway). Note your URL (e.g. `https://vantage-peers-abc123.railway.app`) and `BEARER_SECRET`.
-- Claude Code installed and working in your workspace.
+- Claude Code with plugin support.
+- Access to the plugin repository, which is private. Ask your VantagePeers contact if you do not have it.
+- **Cloud**: your VantagePeers account.
+- **Self-host**: your own server, deployed as described in [Deploy on Railway](/docs/self-host/railway-http), with its URL and bearer secret.
 
 <Steps>
 <Step>
 **Install the plugin**
 
+```bash
+claude plugin marketplace add vantageos-agency/vantage-peers-plugin
+claude plugin install vantage-peers@vantage-peers-plugin
 ```
-claude plugin install vantage-peers
-```
-
-This installs skills, hooks, commands, and the `vantage-peers-expert` agent into your Claude Code workspace.
 </Step>
 
 <Step>
-**Configure .mcp.json**
+**Connect to your server**
 
-Copy the template from the plugin:
+The skills and hooks refer to tools named `mcp__vantage-peers__…`, so register your server under the name `vantage-peers`.
+
+**Cloud.** The server address is `https://mcp.vantagepeers.com/mcp`. The plugin already declares it. To add the `vantage-peers` entry and sign in, follow [Connect](/docs/cloud/connect).
+
+**Self-host.** Add your server to `.mcp.json` at the root of your workspace, with your own URL and secret:
 
 ```json
 {
   "mcpServers": {
     "vantage-peers": {
       "type": "http",
-      "url": "https://your-deployment.railway.app/mcp",
+      "url": "https://your-server.example.com/mcp",
       "headers": {
         "Authorization": "Bearer your-bearer-secret"
       }
@@ -45,81 +50,77 @@ Copy the template from the plugin:
 }
 ```
 
-Save as `.mcp.json` in your workspace root. Restart Claude Code after saving.
+The secret is the one you set on your server, see [Bearer Tokens](/docs/auth/bearer-tokens). Do not commit it. The plugin also declares the Cloud server; you do not need to sign in to that one. `/mcp` in Claude Code shows which servers are connected.
 
-See [Bearer Tokens](/docs/auth/bearer-tokens) for the bearer secret format and how to obtain one.
+Restart Claude Code after changing `.mcp.json`.
 </Step>
 
 <Step>
-**Append CLAUDE.md template**
+**Choose your settings (optional)**
 
-The plugin ships a `templates/CLAUDE.md.append` file with VP workflow protocols (recall-before-assumptions, task protocol, namespace conventions). Append its contents to the bottom of your workspace `CLAUDE.md`:
+Set these environment variables in your shell, or in the `env` block of `.claude/settings.json`.
 
-```bash
-cat "$(claude plugin path vantage-peers)/templates/CLAUDE.md.append" >> CLAUDE.md
-```
+| Variable | Meaning | When unset |
+|---|---|---|
+| `VANTAGE_PEERS_MODE` | `human` if a person is at the keyboard, `autonomous` for an unattended agent | `autonomous` |
+| `VANTAGE_PEERS_COORDINATOR` | The agent that receives blockers and escalations | The creator of the task concerned; nobody if there is no task |
+| `VANTAGE_PEERS_REVIEWER` | The agent that reviews pull requests and deliveries | No automatic reviewer |
 
-This installs the VP protocol context that skills rely on (orchestrator identity detection, mode switching, namespace conventions).
+<Callout type="warn">
+If you work with Claude Code yourself, set `VANTAGE_PEERS_MODE=human`. In the default `autonomous` mode, `/check-messages` and `/daily-start` can pick up your next task and start working on it without asking.
+</Callout>
 </Step>
 
 <Step>
-**Run init and verify**
+**Add the CLAUDE.md block (optional)**
+
+The plugin ships `templates/CLAUDE.md.append`, a set of working rules for memory, tasks and messages. Append it to your workspace `CLAUDE.md`, and adapt it first: it contains example connection settings and example values.
+</Step>
+
+<Step>
+**Check the setup**
 
 ```
 /vantage-peers-init
 ```
 
-This runs 3 checks:
+It checks three things and reports each one:
 
-1. MCP registration — confirms `vantage-peers` server is visible in Claude Code's tool list
-2. Connectivity — calls `/health` on your deployment URL, expects `{ status: "ok" }`
-3. Auth — smoke-tests bearer authentication via a `recall` call
-
-All 3 checks must show `PASS`. If any fail, the skill outputs a fix suggestion for each failure.
+1. A `vantage-peers` server is declared in `.mcp.json` or `~/.claude.json`.
+2. The server's `/health` address answers.
+3. A `recall` call succeeds, which shows that you are authenticated.
 </Step>
 
 <Step>
-**First commands**
+**Try it**
 
 ```
 /check-messages
 /check-tasks
 /daily-start
 ```
-
-- `/check-messages` — polls your inbox; expect "No new messages" on a fresh deployment
-- `/check-tasks` — lists your assigned task queue
-- `/daily-start` — loads VP context and presents your session plan
 </Step>
 </Steps>
 
-## Verify Skills and Hooks Are Active
+## About the hooks
 
-After install, confirm the plugin is loaded:
+Apart from a reminder to compact long sessions, the plugin's hooks do nothing until your workspace opts in. See [Hooks](/docs/toolkit/hooks).
 
-```
+## Check what is installed
+
+```bash
 claude plugin list
+claude plugin details vantage-peers@vantage-peers-plugin
 ```
 
-You should see `vantage-peers` with version `2.4.0`.
-
-To check that hooks are running, create a test task without VERIFICATION/TESTS blocks:
-
-```
-/vantage-peers-init
-```
-
-The `enforce-task-quality` hook will block any `create_task` call missing the required structure.
-
-<Callout type="info">
-Hooks run silently on every matching tool call. They do not appear in the conversation unless they block an action. If a hook blocks, it outputs the reason and the fix — read the message before retrying.
-</Callout>
+The first command shows the installed version, the second the parts it contains.
 
 ## Troubleshooting
 
-| Symptom | Cause | Fix |
-|---------|-------|-----|
-| `/vantage-peers-init` fails check 1 (MCP registration) | `.mcp.json` not found or malformed | Verify `.mcp.json` exists in workspace root and JSON is valid |
-| `/vantage-peers-init` fails check 2 (connectivity) | Wrong URL or Railway service sleeping | Check Railway dashboard — wake service, verify URL ends in `/mcp` |
-| `/vantage-peers-init` fails check 3 (auth) | Wrong bearer secret | Verify `BEARER_SECRET` matches `BEARER_SECRET_MASTER` env var on Railway |
-| Hook blocks unexpectedly | Content matches a hook pattern | Read the block message — it explains the rule and the fix |
+| Symptom | What to check |
+|---|---|
+| The marketplace command is refused | Your access to the private repository |
+| Check 1 fails | The entry is named exactly `vantage-peers` and the JSON file is valid |
+| Check 2 fails | The server URL, and that your server is running (Self-host) |
+| Check 3 fails | Your sign-in (Cloud) or your bearer secret (Self-host) |
+| A change to `.mcp.json` has no effect | Restart Claude Code |

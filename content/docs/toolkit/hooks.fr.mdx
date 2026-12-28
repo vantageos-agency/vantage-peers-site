@@ -1,175 +1,131 @@
 ---
 title: Hooks
-description: Les 7 hooks guardrail livrés dans vantage-peers v2.4.0 — déclencheurs, portée d'application et patterns de désactivation.
+description: Les contrôles câblés par le plugin vantage-peers — quand chacun s'exécute, s'il bloque ou avertit seulement, et comment passer outre.
 ---
 
 import { Callout } from 'fumadocs-ui/components/callout'
 
 # Hooks
 
-Les hooks s'exécutent automatiquement sur chaque appel d'outil correspondant dans Claude Code. Ils appliquent silencieusement les standards de qualité du workflow VP — ils ne se manifestent que lorsqu'ils bloquent une action. Quand un hook bloque, il affiche une raison claire et un correctif.
+Un hook est un petit script que Claude Code exécute avant ou après un appel d'outil. Les hooks se comportent de la même façon avec Cloud et avec Self-host.
 
-<Callout type="info">
-Les hooks de ce plugin sont des **gates de qualité BU-agnostiques** — preuve d'évidence sur les tâches, discipline de messagerie, structure des briefs et missions, hygiène d'estimation temporelle. Ils s'exécutent automatiquement sur tous vos workspaces une fois le plugin installé.
-</Callout>
+## Quand ils sont actifs
 
-## Les 7 hooks
+Seul `auto-compact-reminder` s'exécute partout. Tous les autres ne s'exécutent **que si votre workspace les active** : son `.claude/settings.json` ou `.claude/settings.local.json` doit enregistrer un script de hook nommé `enforce-signature.py`. Le plugin ne fournit pas ce script. Sans lui, ces hooks ne font rien du tout.
+
+## Bloquer ou avertir
+
+- **Bloque** : le hook se termine avec le code de sortie 2 et Claude Code arrête l'appel d'outil.
+- **Avertit seulement** : le hook affiche un message et l'appel d'outil a lieu. C'est aussi le cas des hooks dont le message indique `BLOCKED` mais qui se terminent avec le code 1, car Claude Code n'arrête pas un appel sur ce code.
+
+Si un hook rencontre une erreur inattendue, il laisse en général passer l'appel.
+
+| Hook | Moment | Sur | Effet |
+|---|---|---|---|
+| `auto-compact-reminder` | Après | tous les outils | Rappel |
+| `enforce-evidence-bound-completion` | Avant | `complete_task`, `update_task` | Bloque |
+| `enforce-video-completion-visual` | Avant | `complete_task` | Avertit seulement |
+| `enforce-no-task-in-message` | Avant | `send_message` | Bloque |
+| `enforce-no-standby-when-queue-non-empty` | Avant | `send_message` | Avertit seulement |
+| `enforce-create-task-with-send-message` | Avant et après | `create_task`, `send_message` | Avertit seulement |
+| `enforce-task-quality` | Avant | `create_task` | Bloque |
+| `block-time-estimates` | Avant | `Edit`, `Write`, `send_message`, `create_task`, `update_task`, `create_mission` | Bloque |
+| `enforce-mission-template` | Avant | `create_mission` | Bloque |
+| `enforce-brief-template` | Avant | `Task` (lancement d'un sous-agent) | Bloque |
+| `enforce-no-merge-conflict-resolution` | Avant | `Bash` | Avertit seulement |
+| `enforce-scope-strict` | Avant | `Bash` | Avertit seulement |
+| `enforce-pr-docs-sync` | Avant | `Bash` | Bloque |
+
+Pour passer outre, on écrit un marqueur à l'endroit indiqué ci-dessous, avec une vraie raison.
+
+## Tâches
 
 ### enforce-evidence-bound-completion
 
-**Déclencheur :** `PreToolUse` — correspond à `mcp__vantage-peers__complete_task` et `mcp__vantage-peers__update_task`
+Contrôle la `completionNote` quand une tâche est terminée, ou passée en `review` ou `done`. La note doit compter au moins 40 caractères et contenir un élément vérifiable par quelqu'un d'autre : une URL, un SHA de commit, un numéro de pull request ou d'issue, un identifiant de tâche ou de mémoire, un ratio comme `69/69`, un décompte comme `18 tests`, ou un nom de fichier.
 
-**Ce qu'il applique :** Chaque fermeture de tâche ou mise à jour vers le statut `review`/`done` doit inclure un `completionNote` d'au moins 40 caractères contenant au moins un jeton de preuve vérifiable :
-
-| Type de jeton de preuve | Exemples |
-|------------------------|---------|
-| URL | Lien PR, URL de déploiement, URL dashboard |
-| Commit SHA | 7-40 caractères hexadécimaux |
-| Numéro PR / issue | `#546`, `#113` |
-| ID VP / Convex | ID tâche, ID mémoire, ID message |
-| Ratio de tests | `311/314`, `69/69` |
-| Artefact compté | `18 tests`, `7 fichiers`, `2900 lignes` |
-| Chemin de fichier | `analysis/report.md`, `qa/screenshots/x.png` |
-
-**Ce qu'il bloque :** Les notes de complétion contenant uniquement des mots de revendication sans preuve — "done", "merged", "PASS", "all good", "fixed".
-
-**Exemple d'appel bloqué :**
-```
-complete_task({ taskId: '...', completionNote: 'done' })
-# BLOQUÉ : "done" est une revendication, pas une preuve.
-```
-
-**Exemple d'appel accepté :**
-```
-complete_task({ taskId: '...', completionNote: 'PR #546 mergé, build passe, commit acc0092' })
-# PASS : contient PR#, confirmation de build, commit SHA
-```
-
-**Désactivation :** Ajoutez `// allow-no-evidence: <raison>` au commentaire de contexte de l'appel d'outil. Utilisez uniquement quand vous êtes véritablement bloqué (ex. tâche terminée sans artefact numérique). Corrigez la source si vous désactivez fréquemment.
-
----
-
-### enforce-no-task-in-message
-
-**Déclencheur :** `PreToolUse` — correspond à `mcp__vantage-peers__send_message`
-
-**Ce qu'il applique :** Les messages inter-orchestrateurs contenant des instructions impératives ("implement", "fix", "build", "deploy", "create", "update") doivent référencer un ID de tâche. Le travail vit dans une tâche — les messages coordonnent, les tâches assignent.
-
-**Ce qu'il bloque :** Les messages qui donnent des instructions sans pointer vers une tâche formellement suivie.
-
-**Exemple d'appel bloqué :**
-```
-send_message({ to: 'sigma', content: 'Please implement the retry logic for the HTTP client.' })
-# BLOQUÉ : instruction impérative sans référence de tâche
-```
-
-**Exemple d'appel accepté :**
-```
-send_message({ to: 'sigma', content: 'Task k170xxx is ready for your review — #546 is open.' })
-# PASS : référence un ID de tâche et un PR
-```
-
-**Pourquoi cette règle existe :** Quand les instructions ne vivent que dans les messages, elles sont invisibles dans la file de tâches, ne peuvent pas être priorisées et n'ont pas de responsabilité de complétion. Créer d'abord une tâche rend le travail traçable.
-
----
+**Passer outre :** `// allow-no-evidence: <raison>` dans la note.
 
 ### enforce-task-quality
 
-**Déclencheur :** `PreToolUse` — correspond à `mcp__vantage-peers__create_task`
+Refuse une nouvelle tâche dont la description ne contient pas à la fois `VERIFICATION:` et `TESTS:` (en majuscules ou en minuscules).
 
-**Ce qu'il applique :** Chaque nouvelle tâche doit inclure les sections `VERIFICATION` et `TESTS` dans sa description. C'est la doctrine T-VERIFY — une tâche sans ces sections ne peut pas être achevée ou révisée de façon fiable.
+**Passer outre :** impossible.
 
-**Sections requises :**
+### enforce-video-completion-visual
 
-```
-VERIFICATION:
-- [ ] <vérification spécifique prouvant que le travail est terminé>
-- [ ] <deuxième vérification si applicable>
+Pour une tâche qui porte sur une vidéo, la note de fin doit montrer que des images extraites ont été regardées, par exemple en citant au moins trois fichiers image.
 
-TESTS:
-- [ ] <commande ou action de test concrète>
-```
+**Passer outre :** `// allow-no-visual-check: <raison, au moins 15 caractères>` dans la note.
 
-**Ce qu'il bloque :** Les tâches dont le champ `description` manque des marqueurs `VERIFICATION:` et `TESTS:`.
+### enforce-create-task-with-send-message
 
-**Exemple de description de tâche acceptée :**
-```
-Implémenter l'endpoint de rotation de token Bearer.
+Retient chaque tâche `urgent` ou `high` que vous créez, et avertit à la création suivante si aucun message n'a été envoyé à son destinataire.
 
-VERIFICATION:
-- [ ] POST /rotate-token retourne 200 avec nouveau bearer
-- [ ] L'ancien bearer retourne 401 après rotation
+**Passer outre :** `// allow-no-notify: <raison, au moins 15 caractères>` dans la description de la tâche.
 
-TESTS:
-- [ ] npm test -- --grep "bearer rotation"
-```
+## Messages
 
----
+### enforce-no-task-in-message
+
+Refuse un message qui demande un travail (un verbe d'action comme « fix » ou « déploie », en français ou en anglais, ou une liste numérotée d'actions) sans référence à une tâche. Le travail doit figurer dans une tâche.
+
+Il accepte le message s'il contient `task k…` avec l'identifiant de la tâche, `taskId:` ou `task ID:`, ou une ligne commençant par `[INFO ONLY]`, `[STATUS]`, `[DONE]`, `Info:` ou `Status:`. Les messages sur les canaux `human` et `operator`, et les courtes notes sans verbe d'action, passent aussi.
+
+**Passer outre :** uniquement avec les marqueurs ci-dessus.
+
+### enforce-no-standby-when-queue-non-empty
+
+Signale un message dans lequel l'agent se déclare en attente (par exemple « standby ») alors qu'il lui reste des tâches non bloquées. Il ne peut les compter que si la variable d'environnement `VP_ACTIVE_TODOS_UNBLOCKED` ou un fichier de cache local en donne le nombre ; sinon il laisse passer le message.
+
+**Passer outre :** `// allow-standby: <raison, au moins 15 caractères>` dans le message.
+
+## Rédaction, missions et sous-agents
 
 ### block-time-estimates
 
-**Déclencheur :** `PreToolUse` — correspond à `Edit`, `Write`, `mcp__vantage-peers__send_message`, `mcp__vantage-peers__create_task`, `mcp__vantage-peers__update_task`, `mcp__vantage-peers__create_mission`
+Refuse un texte contenant une estimation d'effort ou de durée, dans les fichiers écrits comme dans les messages, les tâches et les missions.
 
-**Ce qu'il applique :** Les estimations d'effort et de durée dans le contenu sont bloquées. Les formulations vagues de durée dans les tâches, messages, missions et fichiers écrits ne sont pas autorisées.
-
-**Désactivation pour valeurs de configuration légitimes :** Ajoutez `// allow-time-estimate: <raison>` sur la ligne concernée. Valide : valeurs de configuration factuelles (intervalles cron, durées d'animation, constantes TTL). Non valide : estimations d'effort de travail.
-
-**Pourquoi cette règle existe :** Les estimations d'effort dans les tâches et messages ont un mauvais bilan de précision et ancrent incorrectement les attentes. Le travail est délimité par les critères VERIFICATION, pas par une durée estimée.
-
----
-
-### auto-compact-reminder
-
-**Déclencheur :** `PostToolUse` — correspond à `.*` (tous les outils)
-
-**Ce qu'il applique :** Suit le nombre d'appels d'outils par session. Rappelle de compacter au 35e appel d'outil, puis tous les 15 appels suivants. // allow-time-estimate: factual tool-call count thresholds
-
-**Ce qu'il fait :** Affiche un message de rappel quand le seuil est atteint : "Le contexte grandit — pensez à exécuter le skill `pre-compact` avant que la fenêtre de contexte soit pleine."
-
-**Portée :** Compteur au niveau de la session. Se réinitialise au démarrage de la session.
-
-**Pourquoi cette règle existe :** Les fenêtres de contexte Claude Code sont limitées. Exécuter `pre-compact` avant d'atteindre la limite garantit que l'état de session est préservé et que le prochain contexte peut reprendre sans perte.
-
-**Aucune désactivation nécessaire** — les rappels sont consultatifs, pas bloquants.
-
----
+**Passer outre :** `// allow-time-estimate: <raison>` sur la même ligne, pour un vrai réglage comme un intervalle d'interrogation.
 
 ### enforce-mission-template
 
-**Déclencheur :** `PreToolUse` — correspond à `mcp__vantage-peers__create_mission`
+Refuse une nouvelle mission dont le `brief` ne nomme pas l'un des modèles connus du hook, sous la forme `Template: <nom>` : `hook-development-v1`, `plugin-dev-v1`, `infra-change-v1`, `mission-generic-v1`, `issue-resolution-v2`, `site-launch-v1`, `diary-perfectaiagent-v1`.
 
-**Ce qu'il applique :** Tout appel à `create_mission` doit référencer un Mission Template via le champ `templateId`. Les missions sans template structuré dérivent rapidement de leur objectif annoncé.
-
-**Ce qu'il bloque :** Les appels à `mcp__vantage-peers__create_mission` où `templateId` est absent ou vide. Sortie : un refus clair pointant vers l'exigence du template.
-
-**Correctif :** Choisissez un Mission Template (`mcp__vantage-registry__list_templates` ou votre catalogue local), passez son ID dans `templateId`. Si la mission est réellement libre, créez d'abord votre propre template via `upsert_template` puis référencez-le.
-
-**Pourquoi cette règle existe :** Les missions templates livrent à une cadence prévisible et survivent aux passations. Les missions non-templates non.
-
----
+**Passer outre :** `templateOptOut: <raison>` dans le brief.
 
 ### enforce-brief-template
 
-**Déclencheur :** `PreToolUse` — correspond à `Task` (outil de dispatch de subagents Claude Code)
+Refuse le lancement d'un sous-agent dont la consigne ne porte aucune trace d'un modèle de brief, par exemple un titre `## TASK`, `## FILES`, `## EXACT CHANGES` ou `## ACCEPTANCE CRITERIA`. Il impose aussi à certains types de sous-agents de s'exécuter en arrière-plan. Les types `Explore`, `Plan`, `claude-code-guide` et `statusline-setup` sont exemptés.
 
-**Ce qu'il applique :** Chaque brief de l'outil Task (délégation à un subagent) doit inclure une ligne `Template reference:` proche du sommet, pointant vers le brief template dont vous avez dérivé le prompt (ex : `resources/templates/brief-backend.md`).
+**Passer outre :** impossible.
 
-**Ce qu'il bloque :** Les appels Task dont le corps `prompt` n'a pas de marqueur `Template reference:`. Sortie : un refus avec le format attendu.
+## Git et pull requests
 
-**Correctif :** Ajoutez une seule ligne comme `Template reference: resources/templates/brief-backend.md` en haut du prompt. Si aucun template ne s'applique (rare), référencez `resources/templates/agent-brief-template.md` comme fallback générique et adaptez le brief.
+### enforce-pr-docs-sync
 
-**Pourquoi cette règle existe :** Les subagents travaillent sur des briefs qu'ils n'ont pas écrits. Une `Template reference:` rend le brief auditable et reproductible — et donne aux subagents la structure dont ils ont réellement besoin (FILES / EXACT CHANGES / ACCEPTANCE CRITERIA).
+Refuse `gh pr create` quand la branche modifie du code sans toucher à aucun `README.md`, `CHANGELOG.md` ou fichier de `docs/`.
 
----
+**Passer outre :** `# docs-skip: <trivial-fix|chore|hotfix-urgent> <raison, au moins 15 caractères>` dans le corps de la pull request ou dans le dernier message de commit.
 
-## Référence des déclencheurs de hooks
+### enforce-no-merge-conflict-resolution
 
-| Hook | Type de déclencheur | Outils correspondants |
-|------|--------------------|-----------------------|
-| `enforce-evidence-bound-completion` | PreToolUse | `complete_task`, `update_task` |
-| `enforce-no-task-in-message` | PreToolUse | `send_message` |
-| `enforce-task-quality` | PreToolUse | `create_task` |
-| `block-time-estimates` | PreToolUse | `Edit`, `Write`, `send_message`, `create_task`, `update_task`, `create_mission` |
-| `auto-compact-reminder` | PostToolUse | Tous les outils (`.*`) |
-| `enforce-mission-template` | PreToolUse | `create_mission` |
-| `enforce-brief-template` | PreToolUse | `Task` (dispatch de subagent) |
+Signale une commande Git qui résoudrait un conflit de fusion. Il n'agit que dans une session que l'environnement désigne comme un sous-agent (`CLAUDE_SUBAGENT_TYPE` défini, ou `BASH_SUBSHELL` supérieur à zéro).
+
+**Passer outre :** `# allow-merge-conflict-resolution: <raison, au moins 20 caractères>` dans la commande.
+
+### enforce-scope-strict
+
+Signale un `git commit` dont les fichiers indexés sortent des chemins indiqués dans la tâche en cours. Il n'agit que dans une session de sous-agent, et seulement si la tâche en cours et sa description sont disponibles en local.
+
+**Passer outre :** `# allow-scope-elargi: <raison, au moins 15 caractères>` dans la commande de commit.
+
+## Session
+
+### auto-compact-reminder
+
+Compte les appels d'outils et propose `/compact` au bout de 35, puis tous les 15. Il ne bloque jamais et n'a pas besoin d'être activé.
+
+<Callout type="info">
+Les hooks déclarés par la version installée sont listés dans le fichier `hooks/hooks.json` du plugin.
+</Callout>

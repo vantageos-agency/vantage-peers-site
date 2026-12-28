@@ -1,175 +1,131 @@
 ---
 title: Hooks
-description: The 7 guardrail hooks shipped in vantage-peers v2.4.0 — triggers, enforcement scope, and opt-out patterns.
+description: The checks wired by the vantage-peers plugin — when each one runs, whether it blocks or only warns, and how to override it.
 ---
 
 import { Callout } from 'fumadocs-ui/components/callout'
 
 # Hooks
 
-Hooks run automatically on every matching tool call in Claude Code. They enforce VP workflow quality standards silently — they only surface when they block an action. When a hook blocks, it outputs a clear reason and a fix.
+A hook is a small script that Claude Code runs before or after a tool call. The hooks behave the same with Cloud and Self-host.
 
-<Callout type="info">
-Hooks in this plugin are **BU-agnostic quality gates** — task evidence, message discipline, brief and mission structure, time-estimate hygiene. They run automatically across all your workspaces once the plugin is installed.
-</Callout>
+## When they are active
 
-## All 7 Hooks
+Only `auto-compact-reminder` runs everywhere. Every other hook runs **only if your workspace opts in**: its `.claude/settings.json` or `.claude/settings.local.json` must register a hook script named `enforce-signature.py`. The plugin does not ship that script. Without it, those hooks do nothing at all.
+
+## Blocks or warns
+
+- **Blocks**: the hook ends with exit code 2 and Claude Code stops the tool call.
+- **Warns only**: the hook prints a message and the tool call goes ahead. This includes hooks whose message says `BLOCKED` but which end with exit code 1, because Claude Code does not stop a call on that code.
+
+If a hook meets an unexpected error, it generally lets the call through.
+
+| Hook | Runs | On | Effect |
+|---|---|---|---|
+| `auto-compact-reminder` | After | every tool | Reminder |
+| `enforce-evidence-bound-completion` | Before | `complete_task`, `update_task` | Blocks |
+| `enforce-video-completion-visual` | Before | `complete_task` | Warns only |
+| `enforce-no-task-in-message` | Before | `send_message` | Blocks |
+| `enforce-no-standby-when-queue-non-empty` | Before | `send_message` | Warns only |
+| `enforce-create-task-with-send-message` | Before and after | `create_task`, `send_message` | Warns only |
+| `enforce-task-quality` | Before | `create_task` | Blocks |
+| `block-time-estimates` | Before | `Edit`, `Write`, `send_message`, `create_task`, `update_task`, `create_mission` | Blocks |
+| `enforce-mission-template` | Before | `create_mission` | Blocks |
+| `enforce-brief-template` | Before | `Task` (sub-agent launch) | Blocks |
+| `enforce-no-merge-conflict-resolution` | Before | `Bash` | Warns only |
+| `enforce-scope-strict` | Before | `Bash` | Warns only |
+| `enforce-pr-docs-sync` | Before | `Bash` | Blocks |
+
+An override is a marker you write at the place given below, with a real reason.
+
+## Tasks
 
 ### enforce-evidence-bound-completion
 
-**Trigger:** `PreToolUse` — matches `mcp__vantage-peers__complete_task` and `mcp__vantage-peers__update_task`
+Checks the `completionNote` when a task is completed, or moved to `review` or `done`. The note needs at least 40 characters and something another person can check: a URL, a commit SHA, a pull request or issue number, a task or memory ID, a ratio such as `69/69`, a count such as `18 tests`, or a file name.
 
-**What it enforces:** Every task closure or update to `review`/`done` status must include a `completionNote` of at least 40 characters containing at least one verifiable proof token:
-
-| Proof token type | Examples |
-|-----------------|---------|
-| URL | PR link, deploy URL, dashboard URL |
-| Commit SHA | 7-40 hex characters |
-| PR / issue number | `#546`, `#113` |
-| VP / Convex ID | task ID, memory ID, message ID |
-| Test ratio | `311/314`, `69/69` |
-| Counted artifact | `18 tests`, `7 files`, `2900 rows` |
-| File path | `analysis/report.md`, `qa/screenshots/x.png` |
-
-**What it blocks:** Completion notes that only contain claim words without evidence — "done", "merged", "PASS", "all good", "fixed".
-
-**Example blocked call:**
-```
-complete_task({ taskId: '...', completionNote: 'done' })
-# BLOCKED: "done" is a claim, not evidence.
-```
-
-**Example passing call:**
-```
-complete_task({ taskId: '...', completionNote: 'PR #546 merged, build passes, commit acc0092' })
-# PASS: contains PR#, build confirmation, commit SHA
-```
-
-**Opt-out:** Add `// allow-no-evidence: <reason>` to the tool call's context comment. Use only when genuinely blocked (e.g., a task completed with no digital artifact). Fix the source if you opt out frequently.
-
----
-
-### enforce-no-task-in-message
-
-**Trigger:** `PreToolUse` — matches `mcp__vantage-peers__send_message`
-
-**What it enforces:** Inter-orchestrator messages that contain imperative instructions ("implement", "fix", "build", "deploy", "create", "update") must reference a task ID. The work lives in a task — messages coordinate, tasks assign.
-
-**What it blocks:** Messages that give instructions without pointing to a formally tracked task.
-
-**Example blocked call:**
-```
-send_message({ to: 'sigma', content: 'Please implement the retry logic for the HTTP client.' })
-# BLOCKED: imperative instruction without task reference
-```
-
-**Example passing call:**
-```
-send_message({ to: 'sigma', content: 'Task k170xxx is ready for your review — #546 is open.' })
-# PASS: references a task ID and PR
-```
-
-**Why this rule exists:** When instructions live only in messages, they are invisible to the task queue, cannot be prioritized, and have no completion accountability. Creating a task first makes the work trackable.
-
----
+**Override:** `// allow-no-evidence: <reason>` in the note.
 
 ### enforce-task-quality
 
-**Trigger:** `PreToolUse` — matches `mcp__vantage-peers__create_task`
+Refuses a new task unless its description contains both `VERIFICATION:` and `TESTS:` (capitals do not matter).
 
-**What it enforces:** Every new task must include `VERIFICATION` and `TESTS` sections in its description. This is the T-VERIFY doctrine — a task without these sections cannot be reliably completed or reviewed.
+**Override:** none.
 
-**Required sections:**
+### enforce-video-completion-visual
 
-```
-VERIFICATION:
-- [ ] <specific check that proves the work is done>
-- [ ] <second check if applicable>
+For a task about video, the completion note should show that frames were looked at, for example by citing at least three image files.
 
-TESTS:
-- [ ] <concrete test command or action>
-```
+**Override:** `// allow-no-visual-check: <reason, at least 15 characters>` in the note.
 
-**What it blocks:** Tasks whose `description` field lacks `VERIFICATION:` and `TESTS:` markers.
+### enforce-create-task-with-send-message
 
-**Example passing task description:**
-```
-Implement Bearer token rotation endpoint.
+Records each `urgent` or `high` task you create, and warns at the next task creation if no message was sent to its assignee.
 
-VERIFICATION:
-- [ ] POST /rotate-token returns 200 with new bearer
-- [ ] Old bearer returns 401 after rotation
+**Override:** `// allow-no-notify: <reason, at least 15 characters>` in the task description.
 
-TESTS:
-- [ ] npm test -- --grep "bearer rotation"
-```
+## Messages
 
----
+### enforce-no-task-in-message
+
+Refuses a message that asks for work (an action verb such as "fix" or "deploy", in English or French, or a numbered list of actions) without a task reference. The work should be in a task.
+
+It accepts the message if it contains `task k…` with the task ID, `taskId:` or `task ID:`, or a line starting with `[INFO ONLY]`, `[STATUS]`, `[DONE]`, `Info:` or `Status:`. Messages on the `human` and `operator` channels, and short notes with no action verb, are accepted too.
+
+**Override:** none beyond the markers above.
+
+### enforce-no-standby-when-queue-non-empty
+
+Flags a message saying the agent is on standby while it still has unblocked tasks. It can only count them if the environment variable `VP_ACTIVE_TODOS_UNBLOCKED` or a local cache file provides the number; otherwise it lets the message through.
+
+**Override:** `// allow-standby: <reason, at least 15 characters>` in the message.
+
+## Writing, missions and sub-agents
 
 ### block-time-estimates
 
-**Trigger:** `PreToolUse` — matches `Edit`, `Write`, `mcp__vantage-peers__send_message`, `mcp__vantage-peers__create_task`, `mcp__vantage-peers__update_task`, `mcp__vantage-peers__create_mission`
+Refuses text that contains an effort or duration estimate, in files being written and in messages, tasks and missions.
 
-**What it enforces:** Effort and duration estimates in content are blocked. Vague duration phrases in tasks, messages, missions, and written files are not allowed.
-
-**Override for legitimate config values:** Add `// allow-time-estimate: <reason>` on the line. Valid: factual configuration values (cron intervals, animation durations, TTL constants). Not valid: work effort estimates.
-
-**Why this rule exists:** Effort estimates in tasks and messages have a poor track record of accuracy and anchor expectations incorrectly. Work is scoped by VERIFICATION criteria, not by estimated duration.
-
----
-
-### auto-compact-reminder
-
-**Trigger:** `PostToolUse` — matches `.*` (all tools)
-
-**What it enforces:** Tracks tool call count per session. Reminds to compact at 35 tool calls, then every 15 tool calls thereafter. // allow-time-estimate: factual tool-call count thresholds
-
-**What it does:** Outputs a reminder message when the threshold is reached: "Context is growing — consider running the `pre-compact` skill before context window is full."
-
-**Scope:** Session-level counter. Resets on session start.
-
-**Why this rule exists:** Claude Code context windows are finite. Running `pre-compact` before hitting the limit ensures session state is preserved and the next context can resume without loss.
-
-**No opt-out needed** — reminders are advisory, not blocking.
-
----
+**Override:** `// allow-time-estimate: <reason>` on the same line, for a real setting such as a polling interval.
 
 ### enforce-mission-template
 
-**Trigger:** `PreToolUse` — matches `mcp__vantage-peers__create_mission`
+Refuses a new mission unless its `brief` names one of the templates the hook knows, in the form `Template: <name>`: `hook-development-v1`, `plugin-dev-v1`, `infra-change-v1`, `mission-generic-v1`, `issue-resolution-v2`, `site-launch-v1`, `diary-perfectaiagent-v1`.
 
-**What it enforces:** Every `create_mission` call must reference a Mission Template via the `templateId` field. Missions without structured templates degrade fast — they drift from their stated outcome.
-
-**What it blocks:** Calls to `mcp__vantage-peers__create_mission` where `templateId` is absent or empty. Output: a clear refusal pointing to the template requirement.
-
-**Fix:** Pick a Mission Template (`mcp__vantage-registry__list_templates` or your local catalogue), pass its ID in `templateId`. If genuinely freeform, create your own template first via `upsert_template`, then reference it.
-
-**Why this rule exists:** Templated missions ship at predictable cadence and survive handoffs. Untemplated ones don't.
-
----
+**Override:** `templateOptOut: <reason>` in the brief.
 
 ### enforce-brief-template
 
-**Trigger:** `PreToolUse` — matches `Task` (Claude Code subagent dispatch tool)
+Refuses a sub-agent launch whose prompt carries no sign of a brief template, such as a `## TASK`, `## FILES`, `## EXACT CHANGES` or `## ACCEPTANCE CRITERIA` heading. It also requires some sub-agent types to run in the background. The `Explore`, `Plan`, `claude-code-guide` and `statusline-setup` types are exempt.
 
-**What it enforces:** Every Task tool brief (subagent delegation) must include a `Template reference:` line near the top, pointing at the brief template you derived the prompt from (e.g. `resources/templates/brief-backend.md`).
+**Override:** none.
 
-**What it blocks:** Task calls whose `prompt` body has no `Template reference:` marker. Output: a refusal with the expected format.
+## Git and pull requests
 
-**Fix:** Add a single line like `Template reference: resources/templates/brief-backend.md` at the top of the prompt. If no template applies (rare), reference `resources/templates/agent-brief-template.md` as the generic fallback and adapt the brief.
+### enforce-pr-docs-sync
 
-**Why this rule exists:** Subagents work on briefs they did not write. A `Template reference:` makes the brief auditable and reproducible — and gives subagents the structure they actually need (FILES / EXACT CHANGES / ACCEPTANCE CRITERIA).
+Refuses `gh pr create` when the branch changes code but no `README.md`, `CHANGELOG.md` or `docs/` file.
 
----
+**Override:** `# docs-skip: <trivial-fix|chore|hotfix-urgent> <reason, at least 15 characters>` in the pull request body or the latest commit message.
 
-## Hook Trigger Reference
+### enforce-no-merge-conflict-resolution
 
-| Hook | Trigger type | Matched tools |
-|------|-------------|---------------|
-| `enforce-evidence-bound-completion` | PreToolUse | `complete_task`, `update_task` |
-| `enforce-no-task-in-message` | PreToolUse | `send_message` |
-| `enforce-task-quality` | PreToolUse | `create_task` |
-| `block-time-estimates` | PreToolUse | `Edit`, `Write`, `send_message`, `create_task`, `update_task`, `create_mission` |
-| `auto-compact-reminder` | PostToolUse | All tools (`.*`) |
-| `enforce-mission-template` | PreToolUse | `create_mission` |
-| `enforce-brief-template` | PreToolUse | `Task` (subagent dispatch) |
+Flags a Git command that would resolve a merge conflict. It acts only in a session marked as a sub-agent by the environment (`CLAUDE_SUBAGENT_TYPE` set, or `BASH_SUBSHELL` above zero).
+
+**Override:** `# allow-merge-conflict-resolution: <reason, at least 20 characters>` in the command.
+
+### enforce-scope-strict
+
+Flags a `git commit` whose staged files fall outside the paths listed in the current task. It acts only in a session marked as a sub-agent, and only if the current task and its description are available locally.
+
+**Override:** `# allow-scope-elargi: <reason, at least 15 characters>` in the commit command.
+
+## Session
+
+### auto-compact-reminder
+
+Counts tool calls and suggests `/compact` after 35, then every 15. It never blocks and needs no opt-in.
+
+<Callout type="info">
+The hooks your installed version declares are listed in the plugin's `hooks/hooks.json`.
+</Callout>

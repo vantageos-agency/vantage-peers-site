@@ -1,6 +1,6 @@
 ---
 title: Installation
-description: Installez le plugin Claude Code vantage-peers, configurez .mcp.json, complétez CLAUDE.md et vérifiez votre configuration en 5 étapes.
+description: Installez le plugin vantage-peers dans Claude Code, connectez-le à VantagePeers Cloud ou Self-host, et vérifiez la configuration.
 ---
 
 import { Callout } from 'fumadocs-ui/components/callout'
@@ -8,35 +8,40 @@ import { Steps, Step } from 'fumadocs-ui/components/steps'
 
 # Installation
 
-## Prérequis
+Cette page concerne Claude Code. Pour Google Antigravity, voir [Plugin](/docs/fr/cloud/plugin).
 
-Avant d'installer le plugin :
+## Avant de commencer
 
-- Un serveur MCP VantagePeers opérationnel. Déployez sur Railway : [vantagepeers.com/railway](https://vantagepeers.com/railway). Notez votre URL (ex. `https://vantage-peers-abc123.railway.app`) et `BEARER_SECRET`.
-- Claude Code installé et fonctionnel dans votre workspace.
+- Claude Code avec la prise en charge des plugins.
+- Un accès au dépôt du plugin, qui est privé. Demandez-le à votre contact VantagePeers si vous ne l'avez pas.
+- **Cloud** : votre compte VantagePeers.
+- **Self-host** : votre propre serveur, déployé comme décrit dans [Déployer sur Railway](/docs/fr/self-host/railway-http), avec son URL et son secret Bearer.
 
 <Steps>
 <Step>
 **Installer le plugin**
 
+```bash
+claude plugin marketplace add vantageos-agency/vantage-peers-plugin
+claude plugin install vantage-peers@vantage-peers-plugin
 ```
-claude plugin install vantage-peers
-```
-
-Cela installe les skills, hooks, commandes et l'agent `vantage-peers-expert` dans votre workspace Claude Code.
 </Step>
 
 <Step>
-**Configurer .mcp.json**
+**Se connecter à votre serveur**
 
-Copiez le template du plugin :
+Les skills et les hooks désignent des outils nommés `mcp__vantage-peers__…` : enregistrez donc votre serveur sous le nom `vantage-peers`.
+
+**Cloud.** L'adresse du serveur est `https://mcp.vantagepeers.com/mcp`. Le plugin la déclare déjà. Pour ajouter l'entrée `vantage-peers` et vous identifier, suivez [Se connecter](/docs/fr/cloud/connect).
+
+**Self-host.** Ajoutez votre serveur dans `.mcp.json`, à la racine de votre workspace, avec votre URL et votre secret :
 
 ```json
 {
   "mcpServers": {
     "vantage-peers": {
       "type": "http",
-      "url": "https://votre-déploiement.railway.app/mcp",
+      "url": "https://votre-serveur.example.com/mcp",
       "headers": {
         "Authorization": "Bearer votre-secret-bearer"
       }
@@ -45,81 +50,77 @@ Copiez le template du plugin :
 }
 ```
 
-Enregistrez en tant que `.mcp.json` à la racine de votre workspace. Redémarrez Claude Code après l'enregistrement.
+Le secret est celui que vous avez défini sur votre serveur, voir [Tokens Bearer](/docs/fr/auth/bearer-tokens). Ne le versionnez pas. Le plugin déclare aussi le serveur Cloud ; vous n'avez pas besoin de vous y identifier. La commande `/mcp` de Claude Code montre les serveurs connectés.
 
-Consultez [Tokens Bearer](/docs/auth/bearer-tokens) pour le format du secret Bearer et comment en obtenir un.
+Redémarrez Claude Code après toute modification de `.mcp.json`.
 </Step>
 
 <Step>
-**Compléter le template CLAUDE.md**
+**Choisir vos réglages (facultatif)**
 
-Le plugin inclut un fichier `templates/CLAUDE.md.append` avec les protocoles de workflow VP (recall-before-assumptions, protocole de tâches, conventions de namespace). Ajoutez son contenu à la fin de votre `CLAUDE.md` de workspace :
+Définissez ces variables d'environnement dans votre shell, ou dans le bloc `env` de `.claude/settings.json`.
 
-```bash
-cat "$(claude plugin path vantage-peers)/templates/CLAUDE.md.append" >> CLAUDE.md
-```
+| Variable | Signification | Si elle n'est pas définie |
+|---|---|---|
+| `VANTAGE_PEERS_MODE` | `human` si une personne est au clavier, `autonomous` pour un agent sans surveillance | `autonomous` |
+| `VANTAGE_PEERS_COORDINATOR` | L'agent qui reçoit les blocages et les remontées | Le créateur de la tâche concernée ; personne s'il n'y a pas de tâche |
+| `VANTAGE_PEERS_REVIEWER` | L'agent qui relit les pull requests et les livraisons | Aucun relecteur automatique |
 
-Cela installe le contexte de protocole VP dont les skills dépendent (détection d'identité d'orchestrateur, basculement de mode, conventions de namespace).
+<Callout type="warn">
+Si vous travaillez vous-même avec Claude Code, définissez `VANTAGE_PEERS_MODE=human`. Dans le mode `autonomous` par défaut, `/check-messages` et `/daily-start` peuvent prendre votre prochaine tâche et la commencer sans vous demander.
+</Callout>
 </Step>
 
 <Step>
-**Exécuter l'init et vérifier**
+**Ajouter le bloc CLAUDE.md (facultatif)**
+
+Le plugin fournit `templates/CLAUDE.md.append`, un ensemble de règles de travail pour la mémoire, les tâches et les messages. Ajoutez-le au `CLAUDE.md` de votre workspace, après l'avoir adapté : il contient des réglages de connexion et des valeurs donnés à titre d'exemple.
+</Step>
+
+<Step>
+**Vérifier la configuration**
 
 ```
 /vantage-peers-init
 ```
 
-Cela exécute 3 vérifications :
+La commande contrôle trois points et rend compte de chacun :
 
-1. Enregistrement MCP — confirme que le serveur `vantage-peers` est visible dans la liste d'outils de Claude Code
-2. Connectivité — appelle `/health` sur votre URL de déploiement, attend `{ status: "ok" }`
-3. Auth — teste l'authentification Bearer via un appel `recall`
-
-Les 3 vérifications doivent afficher `PASS`. En cas d'échec, le skill fournit une suggestion de correction pour chaque échec.
+1. Un serveur `vantage-peers` est déclaré dans `.mcp.json` ou `~/.claude.json`.
+2. L'adresse `/health` du serveur répond.
+3. Un appel `recall` réussit, ce qui montre que vous êtes authentifié.
 </Step>
 
 <Step>
-**Premières commandes**
+**Essayer**
 
 ```
 /check-messages
 /check-tasks
 /daily-start
 ```
-
-- `/check-messages` — interroge votre boîte de réception ; attendez-vous à "No new messages" sur un déploiement vierge
-- `/check-tasks` — liste vos tâches assignées
-- `/daily-start` — charge le contexte VP et présente votre plan de session
 </Step>
 </Steps>
 
-## Vérifier que les skills et hooks sont actifs
+## À propos des hooks
 
-Après l'installation, confirmez que le plugin est chargé :
+En dehors d'un rappel pour compacter les longues sessions, les hooks du plugin ne font rien tant que votre workspace ne les a pas activés. Voir [Hooks](/docs/fr/toolkit/hooks).
 
-```
+## Vérifier ce qui est installé
+
+```bash
 claude plugin list
+claude plugin details vantage-peers@vantage-peers-plugin
 ```
 
-Vous devriez voir `vantage-peers` avec la version `2.4.0`.
-
-Pour vérifier que les hooks fonctionnent, essayez de créer une tâche de test sans blocs VERIFICATION/TESTS :
-
-```
-/vantage-peers-init
-```
-
-Le hook `enforce-task-quality` bloquera tout appel `create_task` sans la structure requise.
-
-<Callout type="info">
-Les hooks s'exécutent silencieusement sur chaque appel d'outil correspondant. Ils n'apparaissent pas dans la conversation sauf s'ils bloquent une action. Si un hook bloque, il affiche la raison et le correctif — lisez le message avant de réessayer.
-</Callout>
+La première commande affiche la version installée, la seconde les éléments qu'elle contient.
 
 ## Dépannage
 
-| Symptôme | Cause | Correction |
-|---------|-------|-----------|
-| `/vantage-peers-init` échoue vérification 1 (enregistrement MCP) | `.mcp.json` introuvable ou malformé | Vérifiez que `.mcp.json` existe à la racine du workspace et que le JSON est valide |
-| `/vantage-peers-init` échoue vérification 2 (connectivité) | URL incorrecte ou service Railway en veille | Vérifiez le tableau de bord Railway — réveillez le service, vérifiez que l'URL se termine par `/mcp` |
-| `/vantage-peers-init` échoue vérification 3 (auth) | Mauvais secret Bearer | Vérifiez que `BEARER_SECRET` correspond à la variable d'env `BEARER_SECRET_MASTER` sur Railway |
-| Hook bloque de façon inattendue | Le contenu correspond à un pattern de hook | Lisez le message de blocage — il explique la règle et le correctif |
+| Symptôme | À vérifier |
+|---|---|
+| La commande de marketplace est refusée | Votre accès au dépôt privé |
+| Le contrôle 1 échoue | L'entrée s'appelle exactement `vantage-peers` et le fichier JSON est valide |
+| Le contrôle 2 échoue | L'URL du serveur, et que votre serveur fonctionne (Self-host) |
+| Le contrôle 3 échoue | Votre identification (Cloud) ou votre secret Bearer (Self-host) |
+| Une modification de `.mcp.json` est sans effet | Redémarrez Claude Code |
