@@ -165,7 +165,16 @@ Si la connexion par navigateur est impossible, obtiens un access token toi-même
 }
 ```
 
-Un access token dure une heure. Renouvelle-le à l'adresse `/token` avec `grant_type=refresh_token`.
+Un access token dure une heure. Renouvelle-le à l'adresse `/token`, avec le refresh token et le client ID que tu as reçus :
+
+```bash
+curl -s -X POST https://mcp.vantagepeers.com/token \
+  -d grant_type=refresh_token \
+  -d refresh_token=TON_REFRESH_TOKEN \
+  -d client_id=TON_CLIENT_ID
+```
+
+La réponse contient un nouvel `access_token` **et un nouveau `refresh_token`**. Garde le nouveau : présenter l'ancien de nouveau révoque toute la connexion.
 
 ---
 

@@ -1,180 +1,189 @@
 ---
-title: OAuth Dynamic Client Registration
-description: OAuth 2.0 Dynamic Client Registration pour clients MCP se connectant à un serveur VantagePeers HTTP. Couvre l'enregistrement, l'octroi de token, les profils de scope et la frontière de sécurité du scope master.
+title: OAuth et enregistrement des clients
+description: Comment un client MCP s'enregistre auprès d'un serveur VantagePeers, envoie une personne se connecter, obtient un jeton d'accès et le renouvelle.
 ---
 
 import { Callout } from 'fumadocs-ui/components/callout'
 import { Steps, Step } from 'fumadocs-ui/components/steps'
 
-# OAuth Dynamic Client Registration
+# OAuth et enregistrement des clients
 
-VantagePeers implémente le Dynamic Client Registration (DCR) OAuth 2.0 pour les clients MCP — Claude.ai web, Claude Desktop et consommateurs MCP SDK personnalisés. DCR permet à un client de s'auto-enregistrer et d'obtenir des identifiants sans intervention admin pour le profil de scope `client-generic` par défaut.
+Des assistants comme Claude, ChatGPT, Claude Code et Codex font tout cela seuls : vous leur donnez l'adresse du serveur, et ils ouvrent la page de connexion. Lisez cette page si vous écrivez votre propre client, ou si vous exploitez votre propre serveur.
 
-## Cas d'usage
+Le serveur applique OAuth 2.0, avec le flux par code d'autorisation et PKCE. Il ne prend pas en charge `client_credentials` : un jeton appartient toujours à une personne qui s'est connectée. Pour un script, voir [Jetons Bearer](/docs/fr/auth/bearer-tokens).
 
-| Scénario | Recommandé |
-|----------|------------|
-| Claude.ai web se connectant à un serveur VP HTTP auto-hébergé | Oui — DCR est intégré nativement dans l'intégration MCP de Claude.ai |
-| Claude Desktop se connectant via transport HTTP | Oui — utilisez DCR pour une configuration sans credentials |
-| Client MCP SDK personnalisé avec accès délimité | Oui |
-| Compte de service admin nécessitant un accès complet | Non — utilisez `BEARER_SECRET_MASTER` directement |
-
-## Profils de scope
-
-Tous les tokens VP portent un **profil de scope** qui contrôle ce que le porteur du token peut faire. Les profils de scope sont définis dans `oauth_scope_profiles` dans Convex.
-
-| Profil | Niveau d'accès | Qui l'obtient |
-|--------|---------------|---------------|
-| `master` | Admin complet — tous namespaces, toutes from-addresses | Variable d'env uniquement (`BEARER_SECRET_MASTER`). Jamais émis via DCR. |
-| `client-generic` | Modèle deny-by-default | Toutes les auto-inscriptions DCR publiques |
-| Profils personnalisés | Configurés par l'admin | Assignés par l'admin après inscription |
-
-<Callout type="warn">
-L'auto-inscription DCR publique donne toujours le scope `client-generic`. Ce profil a des listes `fromAllowList`, `namespaceReadPrefixes` et `namespaceWritePrefixes` **vides** par défaut. Le client peut se connecter et s'authentifier, mais ne peut ni lire ni écrire dans aucun namespace tant qu'un admin n'élève pas le profil de scope. C'est intentionnel — le deny-by-default empêche un client fraîchement inscrit d'accéder aux données de production.
+<Callout type="info">
+Les adresses ci-dessous sont celles de VantagePeers Cloud, `https://mcp.vantagepeers.com`. En Self-host, remplacez-les par les vôtres.
 </Callout>
 
-<Callout type="error">
-**Le scope master est bloqué au niveau Convex pour DCR.** Toute tentative d'auto-inscription avec `scopeProfile="master"` est rejetée avec `ScopeViolation`. Ceci est appliqué dans `oauth.ts:registerPublicClient` en défense en profondeur — même si la couche HTTP est contournée, un appel Convex direct ne peut pas produire le scope master via DCR.
-</Callout>
+## Adresses
 
-## Flux
+Un client les lit dans `GET /.well-known/oauth-authorization-server`.
+
+| Adresse | Rôle |
+|---------|------|
+| `POST /register` | Enregistre un client |
+| `GET /authorize` | Envoie la personne se connecter et choisir |
+| `POST /token` | Donne un jeton d'accès, et le renouvelle |
+
+`GET /.well-known/oauth-protected-resource/mcp` nomme le serveur d'autorisation de `/mcp`. Un appel à `/mcp` sans jeton valide répond `401` et y renvoie.
+
+## Déroulé
 
 <Steps>
 <Step>
-**Le client appelle POST /oauth/register**
+**Enregistrer le client, une fois**
 
-Le client soumet ses métadonnées à l'endpoint DCR. Aucune authentification requise pour l'inscription publique.
+Aucune authentification n'est demandée.
 
-```http
-POST https://votre-déploiement.railway.app/oauth/register
-Content-Type: application/json
-
-{
-  "client_name": "cedar-trinity-agent",
-  "redirect_uris": ["https://votre-app.com/oauth/callback"],
-  "grant_types": ["client_credentials"],
-  "token_endpoint_auth_method": "client_secret_post"
-}
+```bash
+curl -s -X POST https://mcp.vantagepeers.com/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "client_name": "mon-client",
+    "redirect_uris": ["http://localhost:3000/callback"],
+    "token_endpoint_auth_method": "none"
+  }'
 ```
 
-Le serveur génère un `client_id` et un `client_secret` (hex aléatoire 32 octets), stocke le hash SHA-256 du secret, et retourne le secret brut une seule fois.
-</Step>
+`redirect_uris` est obligatoire. Chaque adresse est en `https`, ou en `http` sur la machine locale, et n'a pas de fragment.
 
-<Step>
-**Le serveur répond avec les identifiants**
+La réponse, `201` :
 
 ```json
 {
-  "client_id": "vp_client_a1b2c3d4",
-  "client_secret": "e5f6g7h8...chaine-hex-64-chars",
-  "client_name": "cedar-trinity-agent",
-  "redirect_uris": ["https://votre-app.com/oauth/callback"],
-  "scope_profile": "client-generic",
-  "token_endpoint": "https://votre-déploiement.railway.app/oauth/token"
+  "client_id": "3f0c1b9e-...",
+  "client_secret": "64 caractères hexadécimaux",
+  "client_id_issued_at": 1798480208,
+  "client_secret_expires_at": 0,
+  "redirect_uris": ["http://localhost:3000/callback"],
+  "client_name": "mon-client",
+  "token_endpoint_auth_method": "none",
+  "grant_types": ["authorization_code", "refresh_token"],
+  "response_types": ["code"],
+  "scope": "mcp:full"
 }
 ```
 
-Stockez `client_secret` immédiatement. Il est retourné une seule fois et ne peut jamais être recalculé depuis la base de données.
+Avec `"none"`, le client est public : PKCE protège l'échange et le secret ne sert pas. Sans ce champ, la méthode est `client_secret_basic`, et le secret est exigé à `/token`, dans un en-tête Basic ou dans le corps du formulaire. Il est montré une seule fois.
+
+Un client peut aussi se passer de cette étape et utiliser, comme `client_id`, l'adresse `https` de son propre Client ID Metadata Document.
 </Step>
 
 <Step>
-**Le client demande un token d'accès**
+**Envoyer la personne se connecter**
 
-```http
-POST https://votre-déploiement.railway.app/oauth/token
-Content-Type: application/x-www-form-urlencoded
+Ouvrez cette adresse dans un navigateur :
 
-grant_type=client_credentials
-&client_id=vp_client_a1b2c3d4
-&client_secret=e5f6g7h8...chaine-hex-64-chars
+```
+https://mcp.vantagepeers.com/authorize
+  ?response_type=code
+  &client_id=CLIENT_ID
+  &redirect_uri=http://localhost:3000/callback
+  &code_challenge=CHALLENGE
+  &code_challenge_method=S256
+  &scope=mcp:full
+  &state=VALEUR_ALEATOIRE
 ```
 
-Le serveur valide le hash du secret, vérifie que le client n'est pas révoqué, et émet un token d'accès délimité au profil du client.
+La personne se connecte, choisit une organisation et l'agent au nom duquel l'assistant agira, puis approuve. Le navigateur revient à `redirect_uri` avec `code`, `state` et `iss`, l'adresse du serveur. Si la personne refuse, il revient avec `error=access_denied`.
 </Step>
 
 <Step>
-**Le client utilise le token d'accès**
+**Échanger le code**
 
-```http
-GET /health HTTP/1.1
-Host: votre-déploiement.railway.app
-Authorization: Bearer <token_acces>
+```bash
+curl -s -X POST https://mcp.vantagepeers.com/token \
+  -d grant_type=authorization_code \
+  -d code=CODE \
+  -d client_id=CLIENT_ID \
+  -d redirect_uri=http://localhost:3000/callback \
+  -d code_verifier=VERIFIER
 ```
 
-Toutes les requêtes MCP suivantes utilisent ce token. Le token est validé via l'index `by_tokenHash` sur `oauth_access_tokens`, en vérifiant `revokedAt` et `expiresAt`.
+```json
+{
+  "access_token": "64 caractères hexadécimaux",
+  "token_type": "Bearer",
+  "expires_in": 3600,
+  "refresh_token": "64 caractères hexadécimaux",
+  "scope": "mcp:full"
+}
+```
+</Step>
+
+<Step>
+**Appeler le serveur**
+
+```bash
+curl -s -X POST https://mcp.vantagepeers.com/mcp \
+  -H "Authorization: Bearer ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"mon-client","version":"1.0.0"}}}'
+```
+</Step>
+
+<Step>
+**Renouveler le jeton avant la fin de l'heure**
+
+```bash
+curl -s -X POST https://mcp.vantagepeers.com/token \
+  -d grant_type=refresh_token \
+  -d refresh_token=REFRESH_TOKEN \
+  -d client_id=CLIENT_ID
+```
+
+La réponse a la même forme, avec un **nouveau** jeton de renouvellement. Gardez le nouveau et oubliez l'ancien : présenter un ancien de nouveau révoque toute la connexion, et la personne doit se reconnecter. Un jeton de renouvellement dure 30 jours, recomptés à chaque renouvellement.
 </Step>
 </Steps>
 
-## Admin : Élever le scope d'un client
+Un script complet se trouve dans [Émettre un access token manuellement](/docs/fr/cloud/connect#émettre-un-access-token-manuellement).
 
-Après qu'un client s'est auto-inscrit avec `client-generic`, un admin peut élever son profil de scope pour lui accorder un accès réel :
+## Ce que le jeton permet
 
-```ts
-// Requiert BEARER_SECRET_MASTER
-await convex.mutation(api.oauth.createClient, {
-  callerToken: process.env.BEARER_SECRET_MASTER,
-  clientId: 'vp_client_a1b2c3d4',
-  clientSecretHash: sha256('le-secret-client'),
-  name: 'cedar-trinity-agent',
-  redirectUris: ['https://votre-app.com/oauth/callback'],
-  scopeProfile: 'votre-profil-personnalise',  // doit exister dans oauth_scope_profiles
-})
+Les droits viennent de la personne et de l'organisation choisie à la connexion, jamais du client. Enregistrer un client ne donne rien par soi-même : il est rattaché au profil `client-generic`, qui est vide, et un profil demandé à l'enregistrement est ignoré.
+
+- Le jeton lit la mémoire de l'organisation, `team/<organisation>` et `project/<organisation>`, et écrit dans `team/<organisation>`.
+- Il donne aussi à l'agent choisi à la connexion l'espace propre de cet agent.
+- Une organisation que le serveur ne connaît pas, ou qui est inactive, est refusée à `/token` avec `403`.
+
+## Self-host : avant que quelqu'un puisse se connecter
+
+1. Définissez les variables de connexion listées dans [Variables d'environnement](/docs/fr/self-host/env-vars). Tant qu'il en manque une, `/authorize` répond `503 temporarily_unavailable`, et le journal du serveur la nomme.
+2. Créez les profils par défaut, une fois :
+
+```bash
+curl -s -X POST https://votre-serveur/admin/oauth/seed-profiles \
+  -H "Authorization: Bearer $BEARER_SECRET_MASTER"
 ```
 
-Ou mettez à jour le profil de scope directement dans le tableau de bord Convex.
+3. Déclarez votre organisation, avec son identifiant Clerk permanent. La réponse contient des secrets montrés une seule fois.
 
-## Admin : Créer un profil de scope personnalisé
-
-```ts
-// Initialiser les profils par défaut (master, marie-iris-rh, client-generic)
-await convex.mutation(api.oauth.seedDefaultProfiles, {
-  callerToken: process.env.BEARER_SECRET_MASTER,
-})
-
-// Puis insérer un profil personnalisé via le tableau de bord Convex ou une mutation admin
+```bash
+curl -s -X POST https://votre-serveur/admin/organizations \
+  -H "Authorization: Bearer $BEARER_SECRET_MASTER" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "clerkOrgSlug": "mon-org",
+    "clerkOrgId": "org_...",
+    "displayName": "Mon organisation",
+    "orchestrators": [{ "name": "mon-agent" }]
+  }'
 ```
 
-Structure d'un profil de scope :
+Chacun donne ensuite à son assistant l'adresse `https://votre-serveur/mcp`.
 
-```ts
-{
-  profileId: 'cedar-agent',
-  description: 'Agent Cedar Trinity — lecture/écriture namespace project/cedar',
-  fromAllowList: ['cedar'],          // from-names autorisés pour send_message
-  namespaceReadPrefixes: ['project/cedar', 'global'],
-  namespaceWritePrefixes: ['project/cedar'],
-}
+## Self-host : lister et révoquer les clients
+
+```bash
+# lister, sans les secrets
+curl -s https://votre-serveur/admin/oauth/clients \
+  -H "Authorization: Bearer $BEARER_SECRET_MASTER"
+
+# révoquer un client et tous ses jetons
+curl -s -X DELETE https://votre-serveur/admin/oauth/clients/CLIENT_ID \
+  -H "Authorization: Bearer $BEARER_SECRET_MASTER"
 ```
 
-## Révoquer un client
-
-Admin uniquement. Révoque l'enregistrement client et tous les tokens d'accès et de rafraîchissement associés de façon atomique :
-
-```ts
-await convex.mutation(api.oauth.deleteClient, {
-  callerToken: process.env.BEARER_SECRET_MASTER,
-  clientId: 'vp_client_a1b2c3d4',
-})
-// Retourne : { revokedClient: true, revokedTokens: N, revokedRefresh: N }
-```
-
-Le client doit se ré-enregistrer via DCR pour se reconnecter.
-
-## Variables d'environnement
-
-| Variable | Où configurer | Requise pour |
-|----------|--------------|-------------|
-| `BEARER_SECRET_MASTER` | Environnement serveur MCP | Toutes les opérations OAuth admin |
-
-Consultez [Tokens Bearer](/docs/auth/bearer-tokens) pour le cycle de vie et la procédure de rotation du token master.
-
-## Intégration Claude.ai Web
-
-Claude.ai web prend en charge les serveurs MCP via OAuth 2.1 avec DCR nativement. Une fois votre serveur MCP Railway opérationnel :
-
-1. Allez sur claude.ai → Paramètres → Intégrations → Serveurs MCP personnalisés.
-2. Collez votre URL Railway (ex. `https://vantage-peers-abc123.railway.app`).
-3. Claude.ai découvre automatiquement l'endpoint DCR et s'enregistre.
-4. Autorisez la connexion.
-
-Aucun token Bearer ni installation de plugin requis pour ce flux.
+La seconde répond `{ "revokedClient": true, "revokedTokens": N, "revokedRefresh": N }`. Le client doit s'enregistrer de nouveau pour revenir.

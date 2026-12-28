@@ -123,7 +123,7 @@ Railway injects `PORT` automatically — you do not need to set it manually in R
 |---|---|---|
 | `CONVEX_URL_INTERNAL` | Yes | Convex deployment URL for the internal orchestrator client used by OAuth state mutations. |
 | `BEARER_SECRET_MASTER` | Yes | Master bearer token for admin endpoints (`/admin/*`). Must be kept secret. |
-| `PUBLIC_BASE_URL` | Recommended | Public URL of this server, used as the OAuth `issuer` in discovery metadata. Defaults to `https://vantage-peers-production.up.railway.app` if not set. |
+| `PUBLIC_BASE_URL` | Yes, for sign-in | Public URL of this server, with no default. Without it, `/authorize` answers `503`. See [Environment Variables](/docs/self-host/env-vars). |
 | `PORT` | No | HTTP port. Default: `3000`. |
 | `NODE_ENV` | No | Set to `production` on Railway. Controls error verbosity. |
 

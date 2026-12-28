@@ -76,16 +76,16 @@ Ouvrez [dashboard.convex.dev](https://dashboard.convex.dev), sélectionnez votre
 | Variable | Exemple | Rôle |
 |---|---|---|
 | `AI_GATEWAY_API_KEY` | `sk-proj-...` | Clé API OpenAI pour les embeddings RAG `text-embedding-3-small`. Sans cette clé, `recall` retourne des résultats vides. |
-| `BEARER_SECRET_MASTER` | _(chaîne hex 32 octets)_ | Token d'authentification maître pour le serveur MCP. Tous les appels d'outils sont rejetés sans lui. Générez-le avec `openssl rand -hex 32`. |
+| `BEARER_SECRET_MASTER` | _(chaîne hex 32 octets)_ | Secret maître. C'est le serveur MCP qui le vérifie, définissez-le là. Dans Convex, seule l'adresse `POST /api/eta/verify-publish-token` le lit. Générez-le avec `openssl rand -hex 32`. |
 
 ### Optionnelles — Authentification basée sur Clerk
 
-À définir uniquement si vous activez le flux d'émission de credentials Clerk JWT (`POST /issueBearerFromClerk`). Non requis pour les déploiements agent-only.
+Seule l'adresse `POST /issueBearerFromClerk` lit ces deux variables. La connexion des personnes au serveur MCP n'en a pas besoin : ses propres réglages Clerk sont dans [Variables d'environnement](./env-vars).
 
 | Variable | Exemple | Rôle |
 |---|---|---|
 | `CLERK_JWT_ISSUER_DOMAIN` | `https://clerk.votre-app.com` | URL de base JWKS pour la vérification JWT Clerk. Requis uniquement si vous utilisez l'endpoint web d'émission de credentials. |
-| `VP_ALLOWED_EXT_IDS` | `ext_abc123,ext_def456` | Liste d'IDs d'extensions Clerk autorisées, séparées par des virgules. Restreint quelles extensions navigateur peuvent échanger un JWT Clerk contre un token bearer VantagePeers. |
+| `VP_ALLOWED_EXT_IDS` | `ext_abc123,ext_def456` | Liste d'IDs d'extensions Clerk autorisées, séparées par des virgules. Restreint quelles extensions navigateur peuvent appeler cette adresse. |
 
 ### Optionnelles — Intégration GitHub
 
@@ -180,7 +180,7 @@ Les mémoires sont stockées correctement mais `recall` retourne des résultats 
 
 **"Unauthorized" à chaque appel d'outil**
 
-`BEARER_SECRET_MASTER` est absent ou incohérent entre le tableau de bord Convex et l'`env` du serveur MCP. Régénérez et définissez de manière cohérente.
+Le jeton envoyé n'est pas le `BEARER_SECRET_MASTER` du serveur MCP, ou cette variable n'y est pas définie.
 
 **Erreurs de désaccord de schéma après un `git pull`**
 

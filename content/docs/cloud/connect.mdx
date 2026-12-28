@@ -171,7 +171,16 @@ If the browser sign-in is not possible, get an access token yourself (see [Issue
 }
 ```
 
-An access token lasts one hour. Renew it at the `/token` address with `grant_type=refresh_token`.
+An access token lasts one hour. Renew it at the `/token` address, with the refresh token and the client ID you received:
+
+```bash
+curl -s -X POST https://mcp.vantagepeers.com/token \
+  -d grant_type=refresh_token \
+  -d refresh_token=YOUR_REFRESH_TOKEN \
+  -d client_id=YOUR_CLIENT_ID
+```
+
+The response contains a new `access_token` **and a new `refresh_token`**. Keep the new one: presenting the old one again revokes the whole connection.
 
 ---
 

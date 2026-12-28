@@ -14,11 +14,11 @@ Ces variables sont définies dans [dashboard.convex.dev](https://dashboard.conve
 | Variable | Obligatoire | Exemple | Rôle |
 |---|---|---|---|
 | `AI_GATEWAY_API_KEY` | Oui | `sk-proj-abc123...` | Clé API OpenAI utilisée exclusivement pour les embeddings RAG `text-embedding-3-small`. Sans cette clé, `storeMemory` fonctionne mais `recall` ne retourne aucun résultat. Coût typique : moins de 1€/mois. |
-| `BEARER_SECRET_MASTER` | Oui | _(hex 32 octets)_ | Token bearer d'administration maître. Le serveur MCP présente ce token à chaque requête pour s'authentifier auprès de Convex. Générez-le avec `openssl rand -hex 32`. Ne jamais exposer aux utilisateurs finaux. |
+| `BEARER_SECRET_MASTER` | Non | _(hex 32 octets)_ | Utile ici seulement pour `POST /api/eta/verify-publish-token`. C'est sur le serveur MCP qu'il compte, voir [Où définir le secret maître](#où-définir-le-secret-maître). |
 | `GITHUB_WEBHOOK_SECRET` | Non | _(hex aléatoire)_ | Secret HMAC-SHA256 pour valider les payloads de webhook GitHub entrants (`X-Hub-Signature-256`). Requis uniquement si vous synchronisez des issues GitHub via l'endpoint webhook (`POST /webhooks/github`). |
 | `GITHUB_TOKEN` | Non | `ghp_...` | Token d'accès personnel GitHub ou token d'installation GitHub App. Requis pour poster des commentaires IRP automatiques sur les issues GitHub et appeler l'API REST GitHub depuis les actions `githubComments`. Nécessite la portée `issues:write`. |
-| `CLERK_JWT_ISSUER_DOMAIN` | Non | `https://clerk.mon-app.com` | URL de base de l'endpoint JWKS de votre instance Clerk. Utilisée par `credentials.ts` pour vérifier les JWT Clerk avant d'émettre des tokens bearer VantagePeers. Requis uniquement si vous exposez l'endpoint de credentials `POST /issueBearerFromClerk` aux utilisateurs finaux. |
-| `VP_ALLOWED_EXT_IDS` | Non | `ext_abc123,ext_def456` | Liste d'IDs d'extensions Clerk autorisées, séparées par des virgules. Restreint quelles extensions navigateur peuvent échanger un JWT Clerk contre un token bearer VantagePeers via l'endpoint d'émission de credentials. Si non défini, aucune extension n'est autorisée. |
+| `CLERK_JWT_ISSUER_DOMAIN` | Non | `https://clerk.mon-app.com` | URL de base de l'endpoint JWKS de votre instance Clerk. Utilisée par `credentials.ts` par `POST /issueBearerFromClerk` seulement. Le serveur MCP n'accepte pas le jeton émis par cette adresse, voir [Jetons de session Clerk](/docs/fr/auth/clerk-flow). |
+| `VP_ALLOWED_EXT_IDS` | Non | `ext_abc123,ext_def456` | Liste d'IDs d'extensions Clerk autorisées, séparées par des virgules. Restreint quelles extensions navigateur peuvent appeler `POST /issueBearerFromClerk`. Si non défini, aucune extension n'est autorisée. |
 
 ## Variables du serveur MCP
 
@@ -28,20 +28,18 @@ Ces variables sont définies dans l'environnement où le processus du serveur MC
 |---|---|---|---|
 | `CONVEX_URL` | Oui (stdio) | `https://slug.convex.cloud` | URL de votre déploiement Convex. Le serveur MCP stdio (`server.js`) l'utilise pour connecter un `ConvexHttpClient` à chaque appel d'outil. Non utilisé par le serveur HTTP — celui-ci utilise `CONVEX_URL_INTERNAL`. |
 | `CONVEX_URL_INTERNAL` | Oui (HTTP) | `https://slug.convex.cloud` | URL Convex pour le déploiement interne VantagePeers. Utilisée par le serveur MCP HTTP (`server-http.js`) pour résoudre le routage des tenants et valider les tokens OAuth. Doit être définie pour que le transport HTTP fonctionne. |
-| `BEARER_SECRET_MASTER` | Oui | _(hex 32 octets)_ | Doit correspondre à la valeur définie dans le tableau de bord Convex. Le serveur MCP HTTP vérifie les en-têtes `Authorization: Bearer <token>` entrants contre cette valeur comme chemin rapide d'administration. |
-| `PUBLIC_BASE_URL` | Non | `https://vantage-peers-production.up.railway.app` | URL publique du serveur MCP. Utilisée dans les en-têtes `WWW-Authenticate` (RFC 6750) pour diriger les clients OAuth vers l'endpoint de découverte. Par défaut, l'URL de production Railway si non définie. |
+| `BEARER_SECRET_MASTER` | Oui | _(hex 32 octets)_ | Secret maître. Le serveur MCP HTTP lui compare les en-têtes `Authorization: Bearer <token>` entrants. Il ouvre tous les espaces et les adresses `/admin`. Voir [Jetons Bearer](/docs/fr/auth/bearer-tokens). |
+| `PUBLIC_BASE_URL` | Oui, pour la connexion (HTTP) | `https://mcp.mon-app.com` | URL publique du serveur MCP. Aucune valeur par défaut. Sans elle, les pages de connexion (`/authorize`) répondent `503` ; elle sert aussi d'adresse quand une requête n'a pas d'en-tête `Host`. |
+| `CLERK_SECRET_KEY` | Oui | `sk_live_...` | Clé secrète de la Backend API de votre instance Clerk. Sans elle, le serveur ne peut pas appeler Convex. |
+| `CLERK_SERVICE_ACCOUNT_USER_ID` | Oui | `user_...` | Identifiant Clerk d'un utilisateur réservé au serveur lui-même. Sans lui, le serveur ne peut pas appeler Convex. |
 | `CLERK_DOMAIN` | Oui (émission du jeton de compte de service, couche JWT Clerk, `whoami`, jeton d'administration d'organisation) | `https://clerk.mon-app.com` | Origine de l'API Frontend de l'instance Clerk qui a émis `CLERK_SECRET_KEY`. Aucune valeur par défaut (depuis la 6.0.0) : une valeur absente, vide ou composée d'espaces est refusée avant tout appel à Clerk, avec une erreur qui nomme `CLERK_DOMAIN`. Requis pour l'émission du jeton de compte de service et, depuis la 7.0.0, pour la couche JWT Clerk, `whoami` et le jeton d'administration d'organisation : à définir avant de passer à la 7.0.0, sinon tout JWT Clerk est refusé. |
 | `PORT` | Non | `3000` | Port HTTP sur lequel le serveur écoute. Par défaut `3000`. Railway définit cette variable automatiquement via la variable d'environnement `PORT`. |
 | `NODE_ENV` | Non | `production` | Flag d'environnement Node.js standard. Défini à `production` automatiquement par Railway. Affecte la verbosité des logs et l'exposition des détails d'erreur. |
 | `VP_EMIT_UI_MARKERS` | Non | `true` | Lorsque défini à `true`, le serveur MCP émet des marqueurs de flux `__VP_TOOL_RESULT__` dans les réponses d'outils. Utilisé par l'iframe embed Gen UI VantagePeers pour distinguer la sortie d'outil structurée de la prose. Désactivé par défaut. |
 
-## Notes sur les variables partagées
+## Où définir le secret maître
 
-`BEARER_SECRET_MASTER` apparaît des deux côtés car :
-- Le **côté Convex** stocke la valeur pour que le backend puisse la valider lorsqu'elle est présentée comme credential.
-- Le **côté serveur MCP** présente cette valeur dans les requêtes sortantes. Les deux valeurs doivent être identiques.
-
-En pratique, définissez-la une fois dans le tableau de bord Convex, copiez la valeur, et collez-la dans l'environnement du serveur MCP.
+`BEARER_SECRET_MASTER` appartient au serveur MCP : c'est là que les jetons entrants sont vérifiés. Dans Convex, seule l'adresse `POST /api/eta/verify-publish-token` le lit. Si vous utilisez cette adresse, définissez la même valeur des deux côtés.
 
 ## Générer des secrets
 
@@ -55,14 +53,29 @@ Cela produit une chaîne hex de 64 caractères (256 bits d'entropie). Utilisez u
 
 ## Variables OAuth (Avancé)
 
-L'infrastructure de tokens OAuth (`oauth.ts`, `oauthDcr.ts`) persiste toutes les enregistrements de clients, les tokens d'accès et les tokens de rafraîchissement dans les tables Convex. Aucune variable d'environnement supplémentaire n'est requise pour le système OAuth lui-même. La seule variable adjacente à OAuth est `PUBLIC_BASE_URL` (côté serveur MCP), qui est intégrée dans les métadonnées de découverte OAuth.
+Les clients, les jetons d'accès et les jetons de renouvellement sont gardés dans des tables Convex. Pour que des personnes puissent se connecter, le serveur HTTP a besoin de `PUBLIC_BASE_URL`, `CLERK_DOMAIN` et `CLERK_SECRET_KEY`, ci-dessus, et de celles-ci :
+
+| Variable | Requis | Exemple | Rôle |
+|---|---|---|---|
+| `AUTHORIZE_STATE_SECRET` | Oui | _(32 caractères ou plus)_ | Clé qui signe l'état d'une connexion en cours. |
+| `AUTHORIZE_SIGN_IN_URL` | Oui | `https://accounts.mon-app.com/sign-in` | Page de connexion Clerk où les personnes sont envoyées. |
+| `AUTHORIZE_CALLBACK_URL` | Oui | `https://mcp.mon-app.com/authorize/callback` | Adresse de votre serveur où Clerk renvoie les personnes. |
+| `CLERK_PUBLISHABLE_KEY` | Oui | `pk_live_...` | Clé publiable de la même instance Clerk, utilisée au retour de Clerk. |
+| `AUTHORIZE_AUTHORIZED_PARTIES` | Non | `https://mon-app.com` | Autres origines acceptées sur une session Clerk, séparées par des virgules. |
+| `AUTHORIZE_DASHBOARD_URL` | Non | `https://mon-app.com` | Page proposée à une personne qui n'a pas d'organisation. |
+| `CLERK_JWT_AUDIENCE` | Non | `convex` | Audience attendue des jetons Clerk. Défaut : `convex`. |
+| `CLERK_JWT_TEMPLATE` | Non | `convex` | Modèle de JWT Clerk que le serveur utilise pour lui-même. Défaut : `convex`. |
+| `MCP_ALLOWED_ORIGINS` | Non | `https://mon-app.com` | Origines de navigateur autorisées à appeler `/mcp`, séparées par des virgules. `claude.ai`, `chatgpt.com` et l'origine du serveur le sont toujours. |
+| `MCP_TOOL_RATE_LIMIT_PER_MIN` | Non | `600` | Requêtes par minute et par appelant. Défaut : `600`. |
+
+La suite des étapes est dans [OAuth](/docs/fr/auth/oauth-dcr#self-host--avant-que-quelquun-puisse-se-connecter).
 
 ## Résumé des variables par côté
 
 | Variable | Tableau de bord Convex | Serveur MCP |
 |---|---|---|
 | `AI_GATEWAY_API_KEY` | Oui | Non |
-| `BEARER_SECRET_MASTER` | Oui | Oui |
+| `BEARER_SECRET_MASTER` | Facultatif | Oui |
 | `GITHUB_WEBHOOK_SECRET` | Oui | Non |
 | `GITHUB_TOKEN` | Oui | Non |
 | `CLERK_JWT_ISSUER_DOMAIN` | Oui | Non |
@@ -71,6 +84,12 @@ L'infrastructure de tokens OAuth (`oauth.ts`, `oauthDcr.ts`) persiste toutes les
 | `CONVEX_URL_INTERNAL` | Non | Oui (HTTP) |
 | `PUBLIC_BASE_URL` | Non | Oui (HTTP) |
 | `CLERK_DOMAIN` | Non | Oui (HTTP) |
+| `CLERK_SECRET_KEY` | Non | Oui |
+| `CLERK_SERVICE_ACCOUNT_USER_ID` | Non | Oui |
+| `CLERK_PUBLISHABLE_KEY` | Non | Oui (HTTP) |
+| `AUTHORIZE_STATE_SECRET` | Non | Oui (HTTP) |
+| `AUTHORIZE_SIGN_IN_URL` | Non | Oui (HTTP) |
+| `AUTHORIZE_CALLBACK_URL` | Non | Oui (HTTP) |
 | `PORT` | Non | Oui (HTTP) |
 | `NODE_ENV` | Non | Oui |
 | `VP_EMIT_UI_MARKERS` | Non | Oui |

@@ -123,7 +123,7 @@ Railway injecte `PORT` automatiquement — vous n'avez pas besoin de le définir
 |---|---|---|
 | `CONVEX_URL_INTERNAL` | Oui | URL du déploiement Convex pour le client orchestrateur interne utilisé par les mutations d'état OAuth. |
 | `BEARER_SECRET_MASTER` | Oui | Token Bearer master pour les endpoints admin (`/admin/*`). À garder secret. |
-| `PUBLIC_BASE_URL` | Recommandé | URL publique de ce serveur, utilisée comme `issuer` OAuth dans les métadonnées de découverte. |
+| `PUBLIC_BASE_URL` | Oui, pour la connexion | URL publique de ce serveur, sans valeur par défaut. Sans elle, `/authorize` répond `503`. Voir [Variables d'environnement](/docs/fr/self-host/env-vars). |
 | `PORT` | Non | Port HTTP. Défaut : `3000`. |
 | `NODE_ENV` | Non | Définir à `production` sur Railway. Contrôle la verbosité des erreurs. |
 
