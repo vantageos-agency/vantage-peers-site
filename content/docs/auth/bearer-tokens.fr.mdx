@@ -1,141 +1,95 @@
 ---
-title: Tokens Bearer
-description: Format des tokens Bearer, modèle de stockage SHA-256, TTL, chemin de validation, rotation, révocation et format du header Authorization pour VantagePeers.
+title: Jetons Bearer
+description: Comment un serveur VantagePeers vérifie un jeton, comment l'administrateur d'un serveur Self-host en émet un pour un script, le révoque, et change le secret maître.
 ---
 
 import { Callout } from 'fumadocs-ui/components/callout'
 
-# Tokens Bearer
+# Jetons Bearer
 
-Les tokens Bearer sont les identifiants principaux pour tous les appels au serveur MCP VantagePeers. Cette page couvre le format des tokens, le modèle de sécurité, le chemin de validation et comment effectuer une rotation ou une révocation.
-
-## Format du token
-
-Un token Bearer VP est une **chaîne hexadécimale minuscule de 64 caractères** générée à partir de 32 octets cryptographiquement aléatoires :
+Chaque appel à `/mcp` porte cet en-tête :
 
 ```
-a1b2c3d4e5f67890abcdef1234567890abcdef1234567890abcdef1234567890
+Authorization: Bearer <token>
 ```
 
-Génération :
-```ts
-const rawBytes = new Uint8Array(32)
-crypto.getRandomValues(rawBytes)
-const bearer = Array.from(rawBytes).map(b => b.toString(16).padStart(2, '0')).join('')
-```
+`/health` ne demande pas de jeton.
 
-## Modèle de stockage
+## Comment le serveur vérifie un jeton
 
-<Callout type="error">
-Le token Bearer brut n'est **jamais stocké** dans Convex. Seul son hash SHA-256 est persisté. Le token est retourné à l'appelant exactement une fois lors de l'émission. S'il est perdu, il ne peut pas être récupéré — révoquez et réémettez-en un nouveau.
+Dans cet ordre :
+
+1. **Secret maître.** La valeur est comparée à `BEARER_SECRET_MASTER`, en temps constant.
+2. **Jeton d'accès.** Le serveur calcule son empreinte SHA-256 et la cherche. Un jeton expiré ou révoqué est refusé.
+3. **Jeton de session Clerk.** Voir [Jetons de session Clerk](/docs/fr/auth/clerk-flow).
+
+Tout le reste répond `401`.
+
+Un jeton d'accès est 32 octets aléatoires, écrits en 64 caractères hexadécimaux. Seule son empreinte est gardée : un jeton perdu ne se récupère pas.
+
+## Durée
+
+| Jeton | Durée |
+|-------|-------|
+| Jeton d'accès obtenu en se connectant | 1 heure |
+| Jeton de renouvellement | 30 jours, recomptés à chaque renouvellement |
+| Jeton d'accès émis par un administrateur | 24 heures par défaut, 30 jours au plus |
+| `BEARER_SECRET_MASTER` | Jusqu'à ce que vous le changiez |
+
+Sur VantagePeers Cloud, votre assistant obtient et renouvelle son jeton seul, voir [Connecter](/docs/fr/cloud/connect). La suite de cette page s'adresse à l'administrateur d'un serveur **Self-host**.
+
+## Le secret maître
+
+`BEARER_SECRET_MASTER` est une variable du serveur MCP. Il ouvre tous les espaces et les adresses `/admin`.
+
+<Callout type="warn">
+Ne mettez jamais le secret maître dans un navigateur, une extension ou un dépôt. Pour un script, émettez un jeton d'accès avec moins de droits.
 </Callout>
 
-À l'émission :
-
-1. 32 octets aléatoires sont générés.
-2. `sha256(token_brut)` est calculé sous forme de chaîne hex 64 caractères.
-3. Le hash est écrit dans `userBearerTokens.tokenHash` (flux Clerk) ou `oauth_access_tokens.tokenHash` (flux OAuth).
-4. Le token brut est retourné dans le corps de la réponse HTTP et supprimé côté serveur.
-
-## Durée de vie des tokens
-
-| Type de token | TTL par défaut | Configurable ? |
-|---------------|---------------|----------------|
-| Émis par Clerk (niveau utilisateur) | `TTL_7_DAYS` (7 × 24 × 60 × 60 × 1000 ms) | Non — codé en dur dans `credentials.ts` | // allow-time-estimate: factual TTL constant
-| Token d'accès OAuth | Configurable par l'admin | Oui — défini à l'appel `createAccessToken` |
-| `BEARER_SECRET_MASTER` | Sans expiration | Rotation manuelle via mise à jour de la variable d'env |
-
-## Chemin de validation
-
-Quand le serveur MCP reçoit une requête avec `Authorization: Bearer <token>` :
-
-1. La valeur brute du token est extraite du header.
-2. `sha256(token)` est calculé.
-3. Le hash est recherché dans Convex via l'index `by_token_hash` sur `userBearerTokens` (tokens Clerk) ou `by_tokenHash` sur `oauth_access_tokens` (tokens OAuth).
-4. Si trouvé : vérification du flag `revoked` et de l'horodatage `expiresAt`.
-5. Si tous les contrôles passent : la requête est autorisée.
-
-Référence source : `mcp-server/src/auth.ts:275` — recherche Bearer sha256 via l'index `by_token_hash`.
-
-Le token `BEARER_SECRET_MASTER` suit un chemin plus simple : comparaison de chaîne en temps constant contre la valeur de la variable d'environnement (sans accès base de données).
-
-## Format du header
-
-Toutes les requêtes au serveur MCP doivent inclure :
-
-```
-Authorization: Bearer <token-hex-64-chars>
-```
-
-Exemple :
-
-```http
-GET /health HTTP/1.1
-Host: votre-déploiement.railway.app
-Authorization: Bearer a1b2c3d4e5f67890abcdef1234567890abcdef1234567890abcdef1234567890
-```
-
-Pour la configuration `.mcp.json` de Claude Code :
+Dans Claude Code, l'entrée de `.mcp.json` est :
 
 ```json
 {
   "mcpServers": {
     "vantage-peers": {
       "type": "http",
-      "url": "https://votre-déploiement.railway.app/mcp",
+      "url": "https://votre-serveur/mcp",
       "headers": {
-        "Authorization": "Bearer votre-secret-bearer"
+        "Authorization": "Bearer ${VANTAGE_PEERS_TOKEN}"
       }
     }
   }
 }
 ```
 
-## BEARER_SECRET_MASTER
+Claude Code remplace `${VANTAGE_PEERS_TOKEN}` par la variable de ce nom dans votre environnement.
 
-`BEARER_SECRET_MASTER` est le token master admin. Il :
+### Le changer
 
-- Est défini comme variable d'environnement sur le serveur MCP (variables d'env Railway ou équivalent)
-- Sert aux opérations admin : provisionnement de clients OAuth, contrôle d'émission de tokens, mutations admin Convex
-- Est validé par comparaison en temps constant (sans accès base de données) pour prévenir les attaques temporelles
-- Est requis pour toutes les mutations admin de `oauth.ts` (`createClient`, `listClients`, `deleteClient`, `seedDefaultProfiles`)
+1. Générez une valeur : `openssl rand -hex 32`.
+2. Remplacez `BEARER_SECRET_MASTER` dans les variables du serveur MCP.
+3. Redémarrez le serveur. L'ancienne valeur cesse de fonctionner à ce moment-là.
+4. Mettez à jour les scripts et les clients qui l'utilisaient.
 
-<Callout type="warn">
-`BEARER_SECRET_MASTER` octroie un accès admin complet. Ne l'exposez jamais dans du code côté client, des extensions navigateur ou le contrôle de version. Utilisez plutôt le flux d'échange JWT Clerk pour émettre des tokens utilisateur à portée limitée.
-</Callout>
+## Émettre un jeton pour un script
 
-### Procédure de rotation de BEARER_SECRET_MASTER
+Le jeton tire ses droits d'un profil qui existe sur votre serveur.
 
-1. Générez un nouveau secret : `openssl rand -hex 32`
-2. Mettez à jour `BEARER_SECRET_MASTER` dans les variables d'environnement Railway (ou votre hôte MCP).
-3. Redémarrez le processus MCP pour prendre en compte la nouvelle valeur.
-4. Mettez à jour les comptes de service ou automatisations qui utilisent le token master.
-5. L'ancienne valeur est immédiatement invalide une fois la variable d'env mise à jour et le processus redémarré.
-
-## Révoquer un token émis par Clerk
-
-Il n'existe pas d'endpoint API pour révoquer des tokens individuels émis par Clerk en V0.0.2. Pour révoquer :
-
-1. Contactez votre admin VP ou utilisez le tableau de bord Convex pour mettre directement `userBearerTokens.revoked = true` pour le `tokenHash` correspondant.
-2. Le token échouera à la validation à la prochaine requête une fois `revoked: true`.
-
-Un endpoint de révocation est prévu pour V0.0.3.
-
-## Révoquer un token OAuth
-
-Les tokens OAuth sont révoqués via la mutation `deleteClient` dans `oauth.ts`, qui définit `revokedAt` sur l'enregistrement client et tous les tokens d'accès/rafraîchissement associés :
-
-```ts
-// Appel admin — requiert BEARER_SECRET_MASTER
-oauth.deleteClient({ callerToken: masterToken, clientId: 'votre-client-id' })
+```bash
+curl -s -X POST https://votre-serveur/admin/oauth/access-tokens \
+  -H "Authorization: Bearer $BEARER_SECRET_MASTER" \
+  -H "Content-Type: application/json" \
+  -d '{ "scopeProfile": "mon-profil", "userId": "rapport-de-nuit", "expiresInSec": 604800 }'
 ```
 
-Cela révoque le client et tous ses tokens atomiquement. Le client doit se ré-enregistrer via DCR pour obtenir de nouveaux identifiants.
+La réponse contient `access_token`, montré une seule fois, avec son échéance et ses droits. `expiresInSec` ne peut pas dépasser 30 jours. Un profil inconnu répond `400 invalid_scope_profile`.
 
-## Sources d'émission des tokens
+## Révoquer
 
-| Source | Table | Index |
-|--------|-------|-------|
-| Échange JWT Clerk (`credentials.ts`) | `userBearerTokens` | `by_token_hash` |
-| DCR OAuth + octroi de token (`oauth.ts`) | `oauth_access_tokens` | `by_tokenHash` |
-| Token master | Variable d'environnement uniquement | N/A |
+| Pour révoquer | Appel |
+|---------------|-------|
+| Un jeton | `POST /admin/oauth/access-tokens/<tokenId>/revoke` |
+| Les jetons d'accès d'un client, qui peut encore renouveler | `POST /admin/oauth/clients/<clientId>/revoke-access-tokens-only` |
+| Un client et tous ses jetons | `DELETE /admin/oauth/clients/<clientId>` |
+
+Chaque appel porte le secret maître. Les deux premiers demandent un corps avec un motif d'au moins 20 caractères : `{ "reason": "portable perdu le 12 mars" }`. `<tokenId>` est l'identifiant de la ligne dans la table `oauth_access_tokens`, lisible dans votre tableau de bord Convex.

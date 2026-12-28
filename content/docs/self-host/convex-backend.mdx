@@ -76,16 +76,16 @@ Open [dashboard.convex.dev](https://dashboard.convex.dev), select your new proje
 | Variable | Example | Purpose |
 |---|---|---|
 | `AI_GATEWAY_API_KEY` | `sk-proj-...` | OpenAI API key for `text-embedding-3-small` RAG embeddings. Without this, `recall` returns empty results. |
-| `BEARER_SECRET_MASTER` | _(32-byte hex string)_ | Master auth token for the MCP server. All tool calls are rejected without it. Generate with `openssl rand -hex 32`. |
+| `BEARER_SECRET_MASTER` | _(32-byte hex string)_ | Master secret. The MCP server is where it is checked, set it there. In Convex, only `POST /api/eta/verify-publish-token` reads it. Generate with `openssl rand -hex 32`. |
 
 ### Optional — Clerk-based authentication
 
-Only set these if you are enabling the Clerk JWT credential issuance flow (`POST /issueBearerFromClerk`). Not required for agent-only deployments.
+Only `POST /issueBearerFromClerk` reads these two. People signing in to the MCP server do not need them: its own Clerk settings are in [Environment Variables](./env-vars).
 
 | Variable | Example | Purpose |
 |---|---|---|
 | `CLERK_JWT_ISSUER_DOMAIN` | `https://clerk.your-app.com` | JWKS base URL for Clerk JWT verification. Required only if using the web credential issuance endpoint. |
-| `VP_ALLOWED_EXT_IDS` | `ext_abc123,ext_def456` | Comma-separated list of allowed Clerk extension IDs. Restricts which browser extensions may exchange a Clerk JWT for a VantagePeers bearer token. |
+| `VP_ALLOWED_EXT_IDS` | `ext_abc123,ext_def456` | Comma-separated list of allowed Clerk extension IDs. Restricts which browser extensions may call that address. |
 
 ### Optional — GitHub integration
 
@@ -180,7 +180,7 @@ Memories store correctly but `recall` returns empty results. Set `AI_GATEWAY_API
 
 **"Unauthorized" from every tool call**
 
-`BEARER_SECRET_MASTER` is missing or mismatched between the Convex dashboard and the MCP server `env`. Regenerate and set consistently.
+The token you send is not the `BEARER_SECRET_MASTER` of the MCP server, or that variable is not set there.
 
 **Schema mismatch errors after a git pull**
 

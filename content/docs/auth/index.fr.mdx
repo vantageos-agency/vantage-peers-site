@@ -1,6 +1,6 @@
 ---
 title: Vue d'ensemble de l'authentification
-description: Trois flux d'authentification dans VantagePeers — échange de JWT Clerk, tokens Bearer directs, et Dynamic Client Registration OAuth pour clients MCP.
+description: Comment une personne, un script ou une application web prouve son identité à un serveur MCP VantagePeers, en Cloud et en Self-host.
 ---
 
 import { Callout } from 'fumadocs-ui/components/callout'
@@ -8,69 +8,51 @@ import { Card, Cards } from 'fumadocs-ui/components/card'
 
 # Vue d'ensemble de l'authentification
 
-VantagePeers prend en charge trois flux d'authentification distincts. Chacun est conçu pour un contexte consommateur différent. Le choix du bon flux dépend de la façon dont votre client se connecte et de qui s'authentifie.
+Chaque appel à `/mcp` porte un en-tête `Authorization: Bearer <token>`. Le serveur accepte trois sortes de jeton.
 
-## Les trois flux
+| Jeton | Pour qui | Durée | Où |
+|-------|----------|-------|----|
+| **Jeton d'accès OAuth** | Une personne qui connecte un assistant : Claude, ChatGPT, Claude Code, Codex | Une heure, renouvelé avec un jeton de renouvellement | Cloud et Self-host |
+| **Jeton de session Clerk** | Une application web dont les utilisateurs sont déjà connectés par l'instance Clerk du serveur | Fixée par Clerk | Self-host |
+| **Secret maître** | L'administrateur d'un serveur Self-host | Jusqu'à ce que vous le changiez | Self-host |
 
-| Flux | Cas d'usage | Type de token | Durée de vie |
-|------|-------------|---------------|--------------|
-| **Échange JWT Clerk** | Extension navigateur / webapp agissant pour le compte d'un utilisateur connecté | Bearer niveau utilisateur | 7 jours |
-| **Token Bearer direct** | Clients MCP, plugins Claude Code, scripts CI | Bearer (BEARER_SECRET_MASTER ou client-issued) | Configurable |
-| **OAuth Dynamic Client Registration (DCR)** | Clients MCP SDK s'auto-enregistrant (Claude.ai, Claude Desktop) | Token d'accès OAuth | Configurable |
+Un administrateur peut aussi émettre un jeton d'accès pour un script, voir [Jetons Bearer](/docs/fr/auth/bearer-tokens).
 
-## Tableau de décision — Quel flux choisir ?
+## Lequel choisir ?
 
-| Situation | Flux recommandé |
-|-----------|----------------|
-| Vous construisez une extension navigateur qui authentifie des utilisateurs via Clerk | [Échange JWT Clerk](/docs/auth/clerk-flow) |
-| Vous configurez Claude Code `.mcp.json` avec un secret Bearer statique | [Tokens Bearer](/docs/auth/bearer-tokens) |
-| Vous hébergez un serveur VP sur Railway et souhaitez que Claude.ai web se connecte | [OAuth DCR](/docs/auth/oauth-dcr) |
-| Vous êtes administrateur et provisionnez des tokens pour un compte de service automatisé | [Tokens Bearer](/docs/auth/bearer-tokens) — utilisez `BEARER_SECRET_MASTER` |
-| Vous êtes opérateur auto-hébergé et provisionnez un nouveau client MCP | [OAuth DCR](/docs/auth/oauth-dcr) |
+| Situation | À lire |
+|-----------|--------|
+| Vous connectez un assistant à VantagePeers Cloud | [Connecter](/docs/fr/cloud/connect) |
+| Vous écrivez votre propre client MCP, ou ouvrez votre serveur Self-host aux assistants | [OAuth](/docs/fr/auth/oauth-dcr) |
+| Vous lancez un script ou un compte de service sur votre serveur Self-host | [Jetons Bearer](/docs/fr/auth/bearer-tokens) |
+| Votre application web connecte ses utilisateurs avec Clerk | [Jetons de session Clerk](/docs/fr/auth/clerk-flow) |
 
 ## Modèle de sécurité
 
 <Callout type="info">
-VantagePeers stocke **uniquement le hash SHA-256** de chaque token Bearer et secret OAuth. Le token brut est retourné exactement une fois lors de l'émission et ne peut jamais être recalculé à partir de la base de données. Si vous perdez un token, révoquez-le et émettez-en un nouveau.
+De chaque jeton d'accès, jeton de renouvellement et secret de client, le serveur ne garde que l'empreinte SHA-256. La valeur est montrée une seule fois, à l'émission. Si vous la perdez, révoquez-la et émettez-en une autre.
 </Callout>
 
-### Stockage par hash uniquement
+- Les jetons et les secrets de client sont 32 octets aléatoires, écrits en 64 caractères hexadécimaux.
+- Un code d'autorisation sert une fois. S'il est présenté une deuxième fois, les jetons qu'il a donnés sont révoqués.
+- Chaque renouvellement remplace le jeton de renouvellement. Si un ancien est présenté de nouveau, tous les jetons de cette connexion sont révoqués.
 
-- Tous les tokens Bearer sont des valeurs aléatoires cryptographiquement sûres de 32 octets (hex 64 caractères).
-- À l'émission, seul `sha256(token)` est écrit dans Convex.
-- Validation : la valeur du header `Authorization: Bearer <token>` entrant est hashée et comparée à l'index `by_token_hash` sur `userBearerTokens` (pour les tokens Clerk) ou `oauth_access_tokens` (pour les tokens OAuth).
+## Limites de débit
 
-### Limites de débit
+| Adresse | Limite |
+|---------|--------|
+| `POST /register` | 60 par minute et par adresse IP, et 10 par minute pour un même client depuis une adresse. Au-delà : `429`, avec `Retry-After: 60` |
+| `POST /token` | Pas de limite propre |
+| `/mcp` | 600 requêtes par minute et par appelant par défaut. En Self-host, réglable par `MCP_TOOL_RATE_LIMIT_PER_MIN` |
 
-| Endpoint | Limite |
-|----------|--------|
-| `POST /issueBearerFromClerk` | 5 requêtes par minute par utilisateur Clerk |
-| `POST /oauth/register` | Aucune limite (public ; la collision de client-id est le throttle naturel) |
-| `POST /oauth/token` | OAuth standard — aucune limite côté VP |
+## Réglages (Self-host)
 
-### Journaux d'audit
+En Self-host, la connexion des personnes demande une instance Clerk et plusieurs réglages. Ils sont listés dans [Variables d'environnement](/docs/fr/self-host/env-vars).
 
-Le flux d'échange JWT Clerk écrit un enregistrement d'audit dans `credentialsAuditLog` à chaque émission réussie. Champs enregistrés : `clerkUserId`, `workspaceId`, `extId`, `extVersion`, `issuedAt`, IP source, `User-Agent`.
-
-## Prérequis
-
-Avant d'utiliser un flux d'authentification, vérifiez :
-
-1. Votre déploiement Convex est opérationnel et accessible.
-2. Les variables d'environnement pertinentes sont configurées dans le tableau de bord Convex (Paramètres → Variables d'environnement) :
-
-| Variable | Requise pour |
-|----------|-------------|
-| `CLERK_JWT_ISSUER_DOMAIN` | Échange JWT Clerk |
-| `VP_ALLOWED_EXT_IDS` | Échange JWT Clerk (IDs d'extension séparés par des virgules) |
-| `BEARER_SECRET_MASTER` | Auth Bearer directe + opérations admin OAuth |
-
-3. Pour les déploiements auto-hébergés, consultez la matrice complète des variables d'environnement sur [/docs/getting-started](/docs/getting-started/index).
-
-## Explorer chaque flux
+## Chaque sorte en détail
 
 <Cards>
-  <Card title="Échange JWT Clerk" href="/docs/auth/clerk-flow" description="Extension navigateur : authentifie un utilisateur Clerk et obtient un token Bearer." />
-  <Card title="Tokens Bearer" href="/docs/auth/bearer-tokens" description="Cycle de vie, rotation, chemin de validation et format de header pour l'accès Bearer direct." />
-  <Card title="OAuth DCR" href="/docs/auth/oauth-dcr" description="Les clients MCP SDK s'auto-enregistrent via DCR pour un accès délimité." />
+  <Card title="OAuth" href="/docs/fr/auth/oauth-dcr" description="Enregistrement, connexion, jeton et renouvellement, pour les assistants et les clients MCP." />
+  <Card title="Jetons Bearer" href="/docs/fr/auth/bearer-tokens" description="Comment un jeton est vérifié, émis par un administrateur, révoqué et remplacé." />
+  <Card title="Jetons de session Clerk" href="/docs/fr/auth/clerk-flow" description="Appeler le serveur depuis une application web qui connecte ses utilisateurs avec Clerk." />
 </Cards>

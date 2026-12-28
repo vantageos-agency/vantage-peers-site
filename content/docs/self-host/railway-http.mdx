@@ -81,6 +81,8 @@ railway variables set PUBLIC_BASE_URL=https://your-project.up.railway.app
 railway variables set NODE_ENV=production
 ```
 
+The server also needs `CLERK_DOMAIN`, `CLERK_SECRET_KEY` and `CLERK_SERVICE_ACCOUNT_USER_ID` to call Convex, and the sign-in variables if people connect their assistants. They are in [Environment Variables](./env-vars).
+
 <Callout type="info">
   Do NOT set `PORT` manually — Railway injects it automatically. The server reads `process.env.PORT` and defaults to `3000` if unset.
 </Callout>
