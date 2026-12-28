@@ -210,7 +210,7 @@ Les six chemins de fonctions de mission, avec un résumé des arguments et des r
 | `update_mission_status` | `missionId`, `status` | `null` | Raccourci — définit le statut + updatedAt de manière atomique |
 | `update_mission_progress` | `missionId`, `progress` (0–100) | `null` | Raccourci — définit la progression + updatedAt de manière atomique |
 
-Pour le schéma complet des arguments et les types de retour, voir [Référence des outils](/docs/tools).
+Pour le schéma complet des arguments et les types de retour, voir [Référence des outils](/docs/fr/tools).
 
 <Callout type="warn">
 `list_missions` se limite automatiquement à `limit=30` quand `fields="full"` et qu'aucune limite explicite n'est définie. Si vous avez besoin de plus de résultats, passez un `limit` explicite ou utilisez `fields="lite"` (limite par défaut de 50).
@@ -242,4 +242,4 @@ mcp__vantage-peers__instantiate_template_into_mission({
 // retourne : { taskIds: [...], count: 9 }
 ```
 
-Voir [Templates de missions](/docs/missions/templates) pour le catalogue complet des templates.
+Voir [Templates de missions](/docs/fr/missions/templates) pour le catalogue complet des templates.

@@ -9,7 +9,7 @@ description: Historique des versions de vantage-peers-mcp.
 
 ### Modifié
 
-- **L'ordre de la file de tâches est imposé (Cloud et Self-host)** — quand la première tâche prête de l'assigné est classée, `start_task` refuse toute autre tâche avec `QUEUE_ORDER_VIOLATION`, en nommant la tâche à prendre à la place ; les agents choisissent via `next_task`. Un coordinateur de file ou un admin de l'organisation peut démarrer hors ordre en passant `outOfOrderReason` (au moins 10 caractères, enregistrés sur la tâche). Un assigné sans tâche classée ne voit aucun changement. Voir [`start_task`](/docs/tools#start_task).
+- **L'ordre de la file de tâches est imposé (Cloud et Self-host)** — quand la première tâche prête de l'assigné est classée, `start_task` refuse toute autre tâche avec `QUEUE_ORDER_VIOLATION`, en nommant la tâche à prendre à la place ; les agents choisissent via `next_task`. Un coordinateur de file ou un admin de l'organisation peut démarrer hors ordre en passant `outOfOrderReason` (au moins 10 caractères, enregistrés sur la tâche). Un assigné sans tâche classée ne voit aucun changement. Voir [`start_task`](/docs/fr/tools#start_task).
 
 ## v7.0.0 — 2026-11-27
 
@@ -18,7 +18,7 @@ La 7.0.0 est une version majeure (Cloud et Self-host) : les cinq outils de la ba
 ### Modifié (incompatible)
 
 - **Les outils de la base de connaissances refusent un bearer sans organisation vérifiée** — `store_document_chunked`, `soft_delete_document`, `claim_upload` et `generate_upload_url` (avec et sans `sha256`) refusent un bearer qui n'est ni le master ni une session Clerk et n'a aucune organisation vérifiée. Le refus est `RBAC_DENIED` avec la raison `verified-org-unresolved`, et aucun appel au backend n'est fait ([#1804](https://github.com/vantageos-agency/vantage-peers/issues/1804)). Les appelants master et session Clerk sont inchangés. Le Cloud n'est pas concerné : la production compte 0 bearer sans slug d'organisation.
-- **Self-host : `CLERK_DOMAIN` est désormais requis aussi par la couche JWT Clerk, `whoami` et le jeton d'administration d'organisation**, et plus seulement par l'émission du jeton de compte de service. Une valeur absente, vide ou composée d'espaces est refusée au lieu de retomber sur une instance Clerk de développement ([#1802](https://github.com/vantageos-agency/vantage-peers/issues/1802)). Le Cloud n'est pas concerné : `CLERK_DOMAIN` est défini sur Railway. Voir [Variables d'environnement](/docs/self-host/env-vars).
+- **Self-host : `CLERK_DOMAIN` est désormais requis aussi par la couche JWT Clerk, `whoami` et le jeton d'administration d'organisation**, et plus seulement par l'émission du jeton de compte de service. Une valeur absente, vide ou composée d'espaces est refusée au lieu de retomber sur une instance Clerk de développement ([#1802](https://github.com/vantageos-agency/vantage-peers/issues/1802)). Le Cloud n'est pas concerné : `CLERK_DOMAIN` est défini sur Railway. Voir [Variables d'environnement](/docs/fr/self-host/env-vars).
 
 ### Modifié
 
@@ -47,13 +47,13 @@ La 6.0.0 est une version majeure (Cloud et Self-host).
 
 ### Modifié (incompatible)
 
-- **`create_recurring_task` exige `project`** — un planning sans `project`, ou avec un `project` vide ou composé d'espaces, est refusé. Chaque tâche générée par le planning porte ce projet, et la facturation regroupe les tâches terminées par projet ([#1800](https://github.com/vantageos-agency/vantage-peers/issues/1800)). Voir [Tâches récurrentes](/docs/capabilities/recurring-tasks).
-- **Self-host : `CLERK_DOMAIN` est requis pour l'émission du jeton de compte de service** — il n'a aucune valeur par défaut. Une valeur absente, vide ou composée d'espaces est refusée avant tout appel à Clerk, avec une erreur qui nomme `CLERK_DOMAIN` ([#1795](https://github.com/vantageos-agency/vantage-peers/issues/1795)). La vérification des JWT Clerk applique encore une valeur par défaut pour cette variable en 6.0.0. Voir [Variables d'environnement](/docs/self-host/env-vars).
+- **`create_recurring_task` exige `project`** — un planning sans `project`, ou avec un `project` vide ou composé d'espaces, est refusé. Chaque tâche générée par le planning porte ce projet, et la facturation regroupe les tâches terminées par projet ([#1800](https://github.com/vantageos-agency/vantage-peers/issues/1800)). Voir [Tâches récurrentes](/docs/fr/capabilities/recurring-tasks).
+- **Self-host : `CLERK_DOMAIN` est requis pour l'émission du jeton de compte de service** — il n'a aucune valeur par défaut. Une valeur absente, vide ou composée d'espaces est refusée avant tout appel à Clerk, avec une erreur qui nomme `CLERK_DOMAIN` ([#1795](https://github.com/vantageos-agency/vantage-peers/issues/1795)). La vérification des JWT Clerk applique encore une valeur par défaut pour cette variable en 6.0.0. Voir [Variables d'environnement](/docs/fr/self-host/env-vars).
 - **Les lectures `ui://` transmettent l'organisation vérifiée de l'appelant** — un bearer qui ne porte aucune organisation est refusé ([#1801](https://github.com/vantageos-agency/vantage-peers/issues/1801)).
 
 ### Corrigé
 
-- **Pagination de `list_repo_mappings`** — les pages au-delà de la première se lisent en repassant le `nextCursor` retourné dans `cursor`. Une page qui contient une ligne hors périmètre est servie : sur cette ligne `orchestrator` est absent et `outOfScope.reason` en donne la raison ([#1805](https://github.com/vantageos-agency/vantage-peers/issues/1805)). Voir [list_repo_mappings](/docs/cloud/mcp-tools/list-repo-mappings) (page en anglais).
+- **Pagination de `list_repo_mappings`** — les pages au-delà de la première se lisent en repassant le `nextCursor` retourné dans `cursor`. Une page qui contient une ligne hors périmètre est servie : sur cette ligne `orchestrator` est absent et `outOfScope.reason` en donne la raison ([#1805](https://github.com/vantageos-agency/vantage-peers/issues/1805)). Voir [list_repo_mappings](/docs/fr/cloud/mcp-tools/list-repo-mappings) (page en anglais).
 - **Journal de démarrage** — le serveur journalise le port d'écoute, jamais le nom d'hôte ([#1797](https://github.com/vantageos-agency/vantage-peers/issues/1797)).
 
 ### Notes de migration
@@ -72,7 +72,7 @@ La 6.0.0 est une version majeure (Cloud et Self-host).
 
 ### Ajouté
 
-- **Ordre de la file de tâches (Cloud et Self-host)** — deux nouveaux outils, `reorder_queue` (définit l'ordre des tâches ouvertes d'un agent) et `next_task` (lecture seule : la seule tâche à prendre ensuite), ainsi qu'un paramètre optionnel `sort: "queue"` sur `list_tasks`. Aucun changement pour les appelants qui ne définissent jamais de rang. Voir la [Référence des outils](/docs/tools).
+- **Ordre de la file de tâches (Cloud et Self-host)** — deux nouveaux outils, `reorder_queue` (définit l'ordre des tâches ouvertes d'un agent) et `next_task` (lecture seule : la seule tâche à prendre ensuite), ainsi qu'un paramètre optionnel `sort: "queue"` sur `list_tasks`. Aucun changement pour les appelants qui ne définissent jamais de rang. Voir la [Référence des outils](/docs/fr/tools).
 
 La 5.0.0 est une version majeure. Ses autres changements incompatibles sont listés dans le journal des modifications du paquet (lien ci-dessous).
 
@@ -97,12 +97,12 @@ La 5.0.0 est une version majeure. Ses autres changements incompatibles sont list
 
 ### Corrigé
 
-- **CRITIQUE — `list_memories` + `list_episodes` retournaient silencieusement `items: []` à chaque appel** — L'audit Day-114 a trouvé les deux gestionnaires lisant `memories?.page` depuis la forme de retour Convex `listMemories` `{value, continueCursor, isDone}`. `.page` est indéfini → résultats vides à chaque invocation quelle que soit la donnée stockée. Corrigé dans la PR [#978](https://github.com/vantageos-agency/vantage-peers/pull/978) (squash `0db28d5`). Les appelants pré-2.13.1 DOIVENT mettre à niveau. Voir les [notes de version Day-114](/docs/release-notes/day-114).
+- **CRITIQUE — `list_memories` + `list_episodes` retournaient silencieusement `items: []` à chaque appel** — L'audit Day-114 a trouvé les deux gestionnaires lisant `memories?.page` depuis la forme de retour Convex `listMemories` `{value, continueCursor, isDone}`. `.page` est indéfini → résultats vides à chaque invocation quelle que soit la donnée stockée. Corrigé dans la PR [#978](https://github.com/vantageos-agency/vantage-peers/pull/978) (squash `0db28d5`). Les appelants pré-2.13.1 DOIVENT mettre à niveau. Voir les [notes de version Day-114](/docs/fr/release-notes/day-114).
 
 ### Ajouté
 
 - **Doctrine MCP Tools Standard v1** — doctrine de pagination `list_*` cross-fleet canonicalisée comme standard versionné. PR [#980](https://github.com/vantageos-agency/vantage-peers/pull/980) (squash `d09fc5b`). Runbook VantageRegistry `kd750j7z7tqre6hxqmfsa8s9ed89erng`. Couvre : schéma Zod obligatoire, enveloppe de retour, 7 anti-patterns bannis, modèle de matrice de couverture, tableau de conformité fleet, playbook de migration.
-- **Documentation Day-114** — [Pagination par curseur](/docs/pagination), [Sécurité d'enveloppe](/docs/envelope-safety), [Catalogue des outils](/docs/tools-catalogue), [Notes de version Day-114](/docs/release-notes/day-114).
+- **Documentation Day-114** — [Pagination par curseur](/docs/fr/pagination), [Sécurité d'enveloppe](/docs/fr/envelope-safety), [Catalogue des outils](/docs/fr/tools-catalogue), [Notes de version Day-114](/docs/fr/release-notes/day-114).
 
 ### Liens
 

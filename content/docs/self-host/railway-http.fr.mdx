@@ -20,7 +20,7 @@ Un point d'accès HTTPS public exécutant `vantage-peers-mcp` v2.4.0 avec :
 Avant de commencer :
 
 - Un compte [Railway](https://railway.app) (plan Hobby ou supérieur pour les déploiements persistants)
-- Une URL de déploiement Convex — suivez d'abord le [guide backend Convex](/docs/self-host/convex-backend)
+- Une URL de déploiement Convex — suivez d'abord le [guide backend Convex](/docs/fr/self-host/convex-backend)
 - Une valeur `BEARER_SECRET_MASTER` (voir [Configuration Bearer auth](#configuration-bearer-auth) ci-dessous)
 - `CONVEX_URL_INTERNAL` — l'URL `https://` depuis votre tableau de bord Convex
 - Node.js 20+ en local pour l'installation du CLI Railway
@@ -403,6 +403,6 @@ Si vous voyez des erreurs CORS, vérifiez que votre client n'utilise pas d'en-t�
 - Politique de rotation Bearer documentée — planifiez `openssl rand -hex 32` + redéploiement Railway
 - Profils de portée OAuth initialisés : `POST /admin/oauth/seed-profiles` exécuté après le premier déploiement
 - `CONVEX_URL_INTERNAL` pointe vers le bon déploiement Convex (pas un déploiement de développement en production)
-- Le déploiement Convex utilise l'environnement de production — voir le [guide backend Convex](/docs/self-host/convex-backend)
+- Le déploiement Convex utilise l'environnement de production — voir le [guide backend Convex](/docs/fr/self-host/convex-backend)
 - Alertes Railway configurées (notifications de défaillance CPU, mémoire, healthcheck)
 - `railway logs` confirme l'état "Running" et l'absence d'erreurs au démarrage

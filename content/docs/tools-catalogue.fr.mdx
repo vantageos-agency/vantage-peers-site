@@ -9,7 +9,7 @@ import { Callout } from 'fumadocs-ui/components/callout'
 
 Catalogue complet de chaque outil MCP enregistré dans `vantage-peers-mcp`. Dérivé des littéraux de chaîne enregistrés dans `mcp-server/src/tools.ts`. Version actuelle du package : `vantage-peers-mcp@2.13.1`.
 
-Pour la documentation complète des paramètres, voir [Référence des outils](/docs/tools). Pour le comportement de pagination des outils `list_*`, voir [Pagination par curseur](/docs/pagination).
+Pour la documentation complète des paramètres, voir [Référence des outils](/docs/fr/tools). Pour le comportement de pagination des outils `list_*`, voir [Pagination par curseur](/docs/fr/pagination).
 
 <Callout type="info">
 Le support curseur/limite (O/N/EXCEPTION) reflète l'audit Day-114. Tous les outils `list_*` portent curseur + plafond 200 lignes après la PR #978. Les outils de recherche (`search_*`) et les accesseurs d'entité unique (`get_*`) n'utilisent pas l'enveloppe de curseur.
@@ -238,10 +238,10 @@ Note : 14 alias en doublon ont été retirés de la surface enregistrée (PR #11
 
 ## Références croisées
 
-- [Référence des outils](/docs/tools) — documentation complète des paramètres par outil
-- [Pagination par curseur](/docs/pagination) — motif de boucle, contrat d'enveloppe, matrice de couverture
-- [Sécurité d'enveloppe](/docs/envelope-safety) — anti-patterns, `fields=lite`, plafonnement de limite
-- [Notes de version Day-114](/docs/release-notes/day-114)
+- [Référence des outils](/docs/fr/tools) — documentation complète des paramètres par outil
+- [Pagination par curseur](/docs/fr/pagination) — motif de boucle, contrat d'enveloppe, matrice de couverture
+- [Sécurité d'enveloppe](/docs/fr/envelope-safety) — anti-patterns, `fields=lite`, plafonnement de limite
+- [Notes de version Day-114](/docs/fr/release-notes/day-114)
 - README du dépôt principal : [vantageos-agency/vantage-peers](https://github.com/vantageos-agency/vantage-peers/blob/main/README.md)
 - npm du serveur MCP : [vantage-peers-mcp](https://www.npmjs.com/package/vantage-peers-mcp)
 - Doctrine MCP Tools Standard : runbook VantageRegistry `kd750j7z7tqre6hxqmfsa8s9ed89erng`
