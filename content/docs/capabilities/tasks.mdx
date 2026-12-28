@@ -312,6 +312,6 @@ Bad: `"Done."`
 1. Call `complete_task` with a detailed completion note
 2. Call `send_message` to the orchestrating agent with a summary
 3. Call `next_task` to get the one task to take next (queue order, dependencies done)
-4. Call `start_task` on that task — any other task is refused with `QUEUE_ORDER_VIOLATION` when the queue is ranked
+4. Call `start_task` on that task — any other task is refused with `QUEUE_ORDER_VIOLATION` when the first ready task is ranked
 
 Never wait between tasks. Chain immediately.
