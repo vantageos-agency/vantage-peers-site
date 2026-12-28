@@ -1,46 +1,46 @@
 ---
 title: VantagePeers Toolkit
-description: The vantage-peers Claude Code plugin v2.4.0 — 9 skills, 7 hooks, 9 slash commands, and 1 expert agent. Install once to give every Claude Code orchestrator full VP fluency.
+description: The vantage-peers plugin for Claude Code — skills, quality hooks and an expert agent for a workspace connected to VantagePeers, Cloud or Self-host.
 ---
 
-import { Callout } from 'fumadocs-ui/components/callout'
 import { Card, Cards } from 'fumadocs-ui/components/card'
 
 # VantagePeers Toolkit
 
-The `vantage-peers` plugin is an opinionated Claude Code plugin for any workspace consuming a VantagePeers MCP server. Install it once, connect it to your VP deployment, and every Claude Code orchestrator in your workspace gains structured messaging, memory, task, mission, diary, standup, and session management — out of the box.
+`vantage-peers` is a Claude Code plugin for a workspace that uses VantagePeers. It helps Claude Code work with your memories, messages, tasks and missions.
 
-**Plugin version:** 2.4.0 — aligned with `vantage-peers-mcp` npm v2.4.x.
+It works with both products:
+
+- **VantagePeers Cloud**: the hosted, multi-tenant service.
+- **VantagePeers Self-host**: a server you deploy and run yourself.
 
 ## Install
 
+```bash
+claude plugin marketplace add vantageos-agency/vantage-peers-plugin
+claude plugin install vantage-peers@vantage-peers-plugin
 ```
-claude plugin install vantage-peers
-```
 
-That's the full install command. See [Installation](/docs/toolkit/install) for the 5-step quick start.
+The plugin repository is private. If the command is refused for lack of access, ask your VantagePeers contact. [Installation](/docs/toolkit/install) covers the connection and the first run.
 
-## What Ships in v2.4.0
+## What the plugin contains
 
-| Category | Count | Description |
-|----------|-------|-------------|
-| Skills | 9 | Reusable workflow protocols invoked by trigger phrase or slash command |
-| Hooks | 7 | PreToolUse / PostToolUse guardrails enforced automatically |
-| Slash commands | 9 | `/command` shortcuts mapped to skills |
-| Agents | 1 | `vantage-peers-expert` — full VP MCP specialist |
+| Part | What it is |
+|---|---|
+| Skills | Written procedures that Claude follows when your request matches, or when you type `/` and the skill name |
+| Hooks | Checks that run before or after certain tool calls. All but one stay inactive unless your workspace opts in |
+| Agent | `vantage-peers-expert`, a sub-agent that knows how to use the VantagePeers tools |
+| Cloud connector | A declaration of the VantagePeers Cloud server, `https://mcp.vantagepeers.com/mcp` |
+| Templates | A block for your `CLAUDE.md` and an example `.mcp.json` |
 
-## Prerequisites
-
-- A deployed VantagePeers MCP server (Railway one-click at [vantagepeers.com/railway](https://vantagepeers.com/railway) or self-hosted Convex)
-- Claude Code with plugins support
-- Your deployment URL and bearer secret
+To read the version you have and the list of what it installed, run `claude plugin list` and `claude plugin details vantage-peers@vantage-peers-plugin`.
 
 ## Explore
 
 <Cards>
-  <Card title="Installation" href="/docs/toolkit/install" description="5-step quick start: install, configure .mcp.json, append CLAUDE.md, run init." />
-  <Card title="Skills" href="/docs/toolkit/skills" description="All 9 skills with trigger phrases, use cases, and examples." />
-  <Card title="Hooks" href="/docs/toolkit/hooks" description="7 guardrail hooks — what each blocks and how to opt out when needed." />
-  <Card title="Commands" href="/docs/toolkit/commands" description="9 slash commands with usage examples." />
-  <Card title="Agent" href="/docs/toolkit/agents" description="vantage-peers-expert: when to invoke and what it knows." />
+  <Card title="Installation" href="/docs/toolkit/install" description="Install, connect to Cloud or Self-host, and run the first check." />
+  <Card title="Skills" href="/docs/toolkit/skills" description="The skills, grouped by what you use them for." />
+  <Card title="Hooks" href="/docs/toolkit/hooks" description="Each check: when it runs, whether it blocks, and how to override it." />
+  <Card title="Commands" href="/docs/toolkit/commands" description="How to call a skill as a slash command." />
+  <Card title="Agent" href="/docs/toolkit/agents" description="vantage-peers-expert: when it is used and what it does." />
 </Cards>
