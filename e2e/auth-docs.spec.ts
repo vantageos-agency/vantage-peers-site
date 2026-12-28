@@ -20,7 +20,7 @@ test("the docs were read", () => {
 for (const [what, pattern] of [
 	["an OAuth address the server does not have", /\/oauth\/(register|token)\b/],
 	["a public URL the server does not default to", /vantage-peers-production\.up/],
-	["an internal scope profile", /marie-iris/i],
+	["a client's name", /marie-iris|\bRDV Marie\b|\b(Anthony|Pujol)\b|Cédric/],
 	["a module the server no longer has", /oauthDcr/],
 ] as const) {
 	test(`no page gives ${what}`, () => {
