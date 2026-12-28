@@ -8,6 +8,7 @@ import { getMessages, setRequestLocale } from "next-intl/server";
 import { LandingStructuredData } from "@/components/landing/structured-data";
 import { ThemeProvider } from "@/components/theme-provider";
 import { routing } from "@/i18n/routing";
+import { MCP_TOOL_COUNT } from "@/lib/product-size";
 
 const BASE_URL = "https://www.vantagepeers.com";
 
@@ -46,20 +47,20 @@ export async function generateMetadata({
 		en: {
 			title: "VantagePeers \u2014 Shared Memory for Multi-Agent Claude Code",
 			description:
-				"Open source MCP server for AI agent swarms. Shared memory, inter-agent messaging, task management. 20 tables, 82 tools. Free, self-hosted on Convex.",
+				`Open source MCP server for AI agent swarms. Shared memory, inter-agent messaging, task management. ${MCP_TOOL_COUNT} MCP tools. Free, self-hosted on Convex.`,
 			ogTitle: "VantagePeers \u2014 Shared Memory for Multi-Agent Claude Code",
 			ogDesc:
-				"Open source MCP server. 82 tools, 20 tables. Semantic memory, inter-agent messaging, task management. Free, self-hosted.",
+				`Open source MCP server. ${MCP_TOOL_COUNT} tools. Semantic memory, inter-agent messaging, task management. Free, self-hosted.`,
 		},
 		fr: {
 			title:
 				"VantagePeers \u2014 M\u00e9moire partag\u00e9e pour agents Claude Code",
 			description:
-				"Serveur MCP open source pour la m\u00e9moire, la messagerie et la gestion de t\u00e2ches multi-agents. 20 tables, 82 outils. Gratuit, auto-h\u00e9berg\u00e9 sur Convex.",
+				`Serveur MCP open source pour la m\u00e9moire, la messagerie et la gestion de t\u00e2ches multi-agents. ${MCP_TOOL_COUNT} outils MCP. Gratuit, auto-h\u00e9berg\u00e9 sur Convex.`,
 			ogTitle:
 				"VantagePeers \u2014 M\u00e9moire partag\u00e9e pour agents Claude Code",
 			ogDesc:
-				"Serveur MCP open source. 82 outils, 20 tables. M\u00e9moire s\u00e9mantique, messagerie inter-agents, gestion de t\u00e2ches. Gratuit.",
+				`Serveur MCP open source. ${MCP_TOOL_COUNT} outils. M\u00e9moire s\u00e9mantique, messagerie inter-agents, gestion de t\u00e2ches. Gratuit.`,
 		},
 	};
 

@@ -22,6 +22,7 @@ for (const [what, pattern] of [
 	["a public URL the server does not default to", /vantage-peers-production\.up/],
 	["a client's name", /marie-iris|\bRDV Marie\b|\b(Anthony|Pujol)\b|Cédric/],
 	["a module the server no longer has", /oauthDcr/],
+	["a licence key that no code of the product reads", /VP_LICENSE_KEY/],
 ] as const) {
 	test(`no page gives ${what}`, () => {
 		expect(files.filter((f) => pattern.test(read(f)))).toEqual([]);

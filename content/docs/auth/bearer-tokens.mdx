@@ -73,13 +73,13 @@ Claude Code replaces `${VANTAGE_PEERS_TOKEN}` with the variable of that name in 
 
 ## Issue a token for a script
 
-The token takes its rights from a scope profile that exists on your server.
+The token takes its rights from a scope profile. Declaring an organization creates one profile per agent, named `<agent>-<organization>`: `my-agent-my-org` for the agent `my-agent` of the organization `my-org`.
 
 ```bash
 curl -s -X POST https://your-server/admin/oauth/access-tokens \
   -H "Authorization: Bearer $BEARER_SECRET_MASTER" \
   -H "Content-Type: application/json" \
-  -d '{ "scopeProfile": "my-profile", "userId": "nightly-report", "expiresInSec": 604800 }'
+  -d '{ "scopeProfile": "my-agent-my-org", "userId": "nightly-report", "expiresInSec": 604800 }'
 ```
 
 The answer contains `access_token`, shown once, with its expiry and its rights. `expiresInSec` cannot exceed 30 days. An unknown profile answers `400 invalid_scope_profile`.

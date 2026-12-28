@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { Check, Copy, Terminal } from "lucide-react";
 import { useState } from "react";
+import { MCP_TOOL_COUNT } from "@/lib/product-size";
 
 const content = {
 	en: {
@@ -41,7 +42,7 @@ INSTANCE_ID=pi-vps   # or pi-chromebook, tau-desktop, etc.
 # Namespaces isolate memory per project
 # global   → shared across all projects
 # project/X → scoped to project X`,
-			use: `# Store memory (82 tools available via MCP)
+			use: `# Store memory (${MCP_TOOL_COUNT} tools available via MCP)
 store_memory(
   namespace="project/myapp",
   type="feedback",
@@ -108,7 +109,7 @@ INSTANCE_ID=pi-vps   # ou pi-chromebook, tau-desktop, etc.
 # Les namespaces isolent la mémoire par projet
 # global   → partage entre tous les projets
 # project/X → scope au projet X`,
-			use: `# Stocker la mémoire (82 outils disponibles via MCP)
+			use: `# Stocker la mémoire (${MCP_TOOL_COUNT} outils disponibles via MCP)
 store_memory(
   namespace="project/myapp",
   type="feedback",

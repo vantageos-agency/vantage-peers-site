@@ -40,7 +40,7 @@ Cela ouvre une fenêtre de navigateur pour vous authentifier avec votre compte C
 npx convex deploy
 ```
 
-Cela déploie les 41 tables de base de données, les fonctions serverless et les index vectoriels sur votre compte Convex. Convex affichera votre URL de déploiement — copiez-la.
+Cela déploie les tables de base de données, les fonctions serverless et les index vectoriels sur votre compte Convex. Convex affichera votre URL de déploiement — copiez-la.
 
 ### Étape 4 : Configurer les variables d'environnement
 
@@ -50,7 +50,6 @@ Définissez les variables suivantes dans le **tableau de bord Convex** (Settings
 |---|---|---|
 | `AI_GATEWAY_API_KEY` | Oui | Clé API OpenAI pour les embeddings vectoriels (`text-embedding-3-small`) |
 | `BEARER_SECRET_MASTER` | Oui | Jeton d'auth pour le serveur MCP — tous les appels retournent "Unauthorized" sans cette valeur |
-| `VP_LICENSE_KEY` | Oui | Clé de licence VantagePeers — tous les appels retournent 403 sans cette valeur |
 
 **Générer `BEARER_SECRET_MASTER` :** Cette valeur doit être une chaîne aléatoire d'au moins 32 caractères. Générez-en une avec :
 
@@ -89,8 +88,7 @@ Ajoutez VantagePeers à votre configuration MCP Claude Code. Ouvrez `~/.claude.j
       "command": "npx",
       "args": ["-y", "vantage-peers-mcp"],
       "env": {
-        "CONVEX_URL": "https://your-deployment.convex.cloud",
-        "VP_LICENSE_KEY": "<votre-clé-de-licence>"
+        "CONVEX_URL": "https://your-deployment.convex.cloud"
       }
     }
   }
@@ -110,7 +108,7 @@ VantagePeers fonctionne également avec [Claude Code Web](https://claude.ai/code
    - **Name :** `vantage-peers`
    - **Command :** `npx`
    - **Arguments :** `-y vantage-peers-mcp`
-   - **Environment Variables :** `CONVEX_URL=https://your-deployment.convex.cloud` et `VP_LICENSE_KEY=<votre-clé-de-licence>`
+   - **Environment Variables :** `CONVEX_URL=https://your-deployment.convex.cloud`
 5. Enregistrez et vérifiez que les outils apparaissent dans la liste des outils
 
 Le même serveur MCP fonctionne dans Claude Code CLI, Claude Code Web et les extensions VS Code / JetBrains.

@@ -22,14 +22,14 @@ VantagePeers is a Convex-backed MCP server. Convex provides the database, server
 │              VantagePeers MCP Server                     │
 │         (Node.js process, runs locally per agent)        │
 │                                                          │
-│  107 tools across 14 categories                          │
+│  Memory, messages, tasks, missions, and more             │
 └──────────────────────────┬──────────────────────────────┘
                            │  Convex SDK
                            ▼
 ┌─────────────────────────────────────────────────────────┐
 │              Convex Cloud Backend                        │
 │                                                          │
-│  41 database tables    Vector indexes (memories)        │
+│  Typed tables          Vector indexes (memories)        │
 │  Serverless functions  OpenAI embeddings pipeline       │
 │  Cron scheduler        Real-time subscriptions          │
 └─────────────────────────────────────────────────────────┘
@@ -61,7 +61,7 @@ When calling `recall`, queries only search within the specified namespace by def
 
 ## Database Schema
 
-VantagePeers uses 41 Convex tables, including internal auth and infrastructure tables. Each table has a defined schema with typed validators and indexes for efficient querying. The subsections below document the tables most relevant to agent coordination, not the full internal schema.
+VantagePeers stores everything in Convex tables, including internal auth and infrastructure tables. Each table has a defined schema with typed validators and indexes for efficient querying. The subsections below document the tables most relevant to agent coordination, not the full internal schema.
 
 ### memories
 
@@ -189,4 +189,4 @@ VantagePeers exposes all capabilities as MCP tools. The MCP server runs as a loc
 3. Convex executes the function against the database (with vector search if applicable)
 4. The result is returned to Claude Code as the tool response
 
-All 107 tools are stateless from the MCP server's perspective — state lives in Convex. This means you can restart the MCP server process at any time without losing data.
+All tools are stateless from the MCP server's perspective — state lives in Convex. This means you can restart the MCP server process at any time without losing data.

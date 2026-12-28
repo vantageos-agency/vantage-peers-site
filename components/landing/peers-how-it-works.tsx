@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { Download, Network, Settings } from "lucide-react";
+import { MCP_TOOL_COUNT } from "@/lib/product-size";
 
 const content = {
 	en: {
@@ -32,7 +33,7 @@ const content = {
 				icon: Network,
 				title: "Coordinate",
 				description:
-					"Agents store memory, send messages, assign tasks — all via the 82 MCP tools. Works across machines, across sessions, across agent instances.",
+					`Agents store memory, send messages, assign tasks — all via the ${MCP_TOOL_COUNT} MCP tools. Works across machines, across sessions, across agent instances.`,
 				color: "text-chart-4",
 				bgColor: "bg-chart-4/10",
 			},
@@ -68,7 +69,7 @@ const content = {
 				icon: Network,
 				title: "Coordonner",
 				description:
-					"Les agents stockent la mémoire, envoient des messages, assignent des tâches — le tout via les 82 outils MCP. Fonctionne entre machines, entre sessions, entre instances d'agents.",
+					`Les agents stockent la mémoire, envoient des messages, assignent des tâches — le tout via les ${MCP_TOOL_COUNT} outils MCP. Fonctionne entre machines, entre sessions, entre instances d'agents.`,
 				color: "text-chart-4",
 				bgColor: "bg-chart-4/10",
 			},

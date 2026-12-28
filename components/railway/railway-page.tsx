@@ -69,7 +69,7 @@ const content = {
 						desc: "A long random string (32+ chars). Authenticates all MCP client requests.",
 					},
 				],
-				note: "Then in Convex (dashboard → Settings → Environment Variables), set 3 backend vars: BEARER_SECRET_MASTER (same value as Railway), AI_GATEWAY_API_KEY for Vercel AI Gateway or OPENAI_API_KEY for direct OpenAI BYOK, and VP_LICENSE_KEY.",
+				note: "Then in Convex (dashboard → Settings → Environment Variables), set 2 backend vars: BEARER_SECRET_MASTER (same value as Railway), and AI_GATEWAY_API_KEY for Vercel AI Gateway or OPENAI_API_KEY for direct OpenAI BYOK.",
 			},
 			{
 				id: "connect",
@@ -166,7 +166,7 @@ const content = {
 						desc: "Une chaîne aléatoire longue (32+ caractères). Authentifie toutes les requêtes des clients MCP.",
 					},
 				],
-				note: "Puis dans Convex (tableau de bord → Paramètres → Variables d'environnement), définissez 3 variables backend : BEARER_SECRET_MASTER (même valeur que Railway), AI_GATEWAY_API_KEY pour Vercel AI Gateway ou OPENAI_API_KEY pour OpenAI direct BYOK, et VP_LICENSE_KEY.",
+				note: "Puis dans Convex (tableau de bord → Paramètres → Variables d'environnement), définissez 2 variables backend : BEARER_SECRET_MASTER (même valeur que Railway), et AI_GATEWAY_API_KEY pour Vercel AI Gateway ou OPENAI_API_KEY pour OpenAI direct BYOK.",
 			},
 			{
 				id: "connect",

@@ -1,3 +1,4 @@
+import { MCP_TOOL_COUNT } from "@/lib/product-size";
 export type LandingLocale = "en" | "fr";
 
 export interface HeroStat {
@@ -22,8 +23,8 @@ export const heroCopy: Record<LandingLocale, HeroCopy> = {
 		headline: "The coordination layer for AI agent teams.",
 		headlineSub: "Memory. Messaging. Tasks. Knowledge.",
 		stats: [
-			{ value: "20", label: "DB Tables" },
-			{ value: "82", label: "MCP Tools" },
+			{ value: "Cloud", label: "or Self-host" },
+			{ value: String(MCP_TOOL_COUNT), label: "MCP Tools" },
 			{ value: "Free", label: "FSL License" },
 			{ value: "<10 min", label: "Setup" },
 		],
@@ -33,8 +34,8 @@ export const heroCopy: Record<LandingLocale, HeroCopy> = {
 		headline: "La couche de coordination pour équipes d’agents IA.",
 		headlineSub: "Mémoire. Messagerie. Tâches. Connaissances.",
 		stats: [
-			{ value: "20", label: "Tables BD" },
-			{ value: "82", label: "Outils MCP" },
+			{ value: "Cloud", label: "ou auto-hébergé" },
+			{ value: String(MCP_TOOL_COUNT), label: "Outils MCP" },
 			{ value: "Gratuit", label: "Licence FSL" },
 			{ value: "<10 min", label: "Installation" },
 		],

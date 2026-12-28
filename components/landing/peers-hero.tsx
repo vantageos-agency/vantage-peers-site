@@ -1,11 +1,11 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { CircleDollarSign, Clock, Database, Wrench } from "lucide-react";
+import { CircleDollarSign, Clock, Cloud, Wrench } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { heroCopy } from "@/lib/landing-copy";
 
-const statIcons = [Database, Wrench, CircleDollarSign, Clock];
+const statIcons = [Cloud, Wrench, CircleDollarSign, Clock];
 
 const content = {
 	en: {

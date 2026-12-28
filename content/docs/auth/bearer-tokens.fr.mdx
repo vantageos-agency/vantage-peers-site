@@ -73,13 +73,13 @@ Claude Code remplace `${VANTAGE_PEERS_TOKEN}` par la variable de ce nom dans vot
 
 ## Émettre un jeton pour un script
 
-Le jeton tire ses droits d'un profil qui existe sur votre serveur.
+Le jeton tire ses droits d'un profil. Déclarer une organisation crée un profil par agent, nommé `<agent>-<organisation>` : `my-agent-my-org` pour l'agent `my-agent` de l'organisation `my-org`.
 
 ```bash
 curl -s -X POST https://votre-serveur/admin/oauth/access-tokens \
   -H "Authorization: Bearer $BEARER_SECRET_MASTER" \
   -H "Content-Type: application/json" \
-  -d '{ "scopeProfile": "mon-profil", "userId": "rapport-de-nuit", "expiresInSec": 604800 }'
+  -d '{ "scopeProfile": "my-agent-my-org", "userId": "rapport-de-nuit", "expiresInSec": 604800 }'
 ```
 
 La réponse contient `access_token`, montré une seule fois, avec son échéance et ses droits. `expiresInSec` ne peut pas dépasser 30 jours. Un profil inconnu répond `400 invalid_scope_profile`.

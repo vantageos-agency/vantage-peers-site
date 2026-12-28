@@ -15,12 +15,13 @@ import {
 	Wrench,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
+import { MCP_TOOL_COUNT } from "@/lib/product-size";
 
 const content = {
 	en: {
 		title: "Everything agents need. Nothing you pay for.",
 		subtitle:
-			"20 database tables. 82 MCP tools. One Convex deployment. All the primitives for coordinating AI agents across machines.",
+			`${MCP_TOOL_COUNT} MCP tools. One Convex deployment. All the primitives for coordinating AI agents across machines.`,
 		features: [
 			{
 				icon: Brain,
@@ -115,7 +116,7 @@ const content = {
 	fr: {
 		title: "Tout ce dont les agents ont besoin. Rien que vous ne payez.",
 		subtitle:
-			"20 tables de base de données. 82 outils MCP. Un déploiement Convex. Tous les primitifs pour coordonner des agents IA multi-machines.",
+			`${MCP_TOOL_COUNT} outils MCP. Un déploiement Convex. Tous les primitifs pour coordonner des agents IA multi-machines.`,
 		features: [
 			{
 				icon: Brain,

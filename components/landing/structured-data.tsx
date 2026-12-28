@@ -1,4 +1,5 @@
 import { version } from "@/package.json";
+import { MCP_TOOL_COUNT } from "@/lib/product-size";
 
 const BASE_URL = "https://www.vantagepeers.com";
 
@@ -21,8 +22,8 @@ function getOrganizationSchema(locale: string) {
 		},
 		description:
 			locale === "fr"
-				? "Serveur MCP open source pour la m\u00e9moire partag\u00e9e, la messagerie et la gestion de t\u00e2ches multi-agents Claude Code. 20 tables, 82 outils. Gratuit, auto-h\u00e9berg\u00e9 sur Convex."
-				: "Open source shared memory, messaging, and task management MCP server for multi-agent Claude Code. 20 database tables, 82 MCP tools. Free, self-hosted on Convex.",
+				? `Serveur MCP open source pour la m\u00e9moire partag\u00e9e, la messagerie et la gestion de t\u00e2ches multi-agents Claude Code. ${MCP_TOOL_COUNT} outils MCP. Gratuit, auto-h\u00e9berg\u00e9 sur Convex.`
+				: `Open source shared memory, messaging, and task management MCP server for multi-agent Claude Code. ${MCP_TOOL_COUNT} MCP tools. Free, self-hosted on Convex.`,
 		sameAs: [
 			"https://github.com/vantageos",
 			"https://github.com/vantageos-agency/vantage-peers",
@@ -65,7 +66,7 @@ const webPageContent = {
 	en: {
 		name: "VantagePeers — Shared Memory for Multi-Agent Claude Code",
 		description:
-			"Open source MCP server. 82 tools, 20 tables. Semantic memory, inter-agent messaging, task management. Free, self-hosted.",
+			`Open source MCP server. ${MCP_TOOL_COUNT} tools. Semantic memory, inter-agent messaging, task management. Free, self-hosted.`,
 		faq: [
 			{
 				q: "Is VantagePeers free to use?",
@@ -77,7 +78,7 @@ const webPageContent = {
 			},
 			{
 				q: "How many MCP tools does VantagePeers provide?",
-				a: "VantagePeers provides 82 MCP tools across 20 database tables, covering semantic memory recall, inter-agent messaging, task management, fix pattern knowledge base, GitHub issue tracking, business unit management, mandates, recurring tasks, missions, agent diary, component registry, and cross-machine coordination.",
+				a: `VantagePeers provides ${MCP_TOOL_COUNT} MCP tools, covering semantic memory recall, inter-agent messaging, task management, missions, recurring tasks, a fix pattern knowledge base, agent diaries, briefing notes, repository routing, and cross-machine coordination.`,
 			},
 			{
 				q: "What technology does VantagePeers run on?",
@@ -92,7 +93,7 @@ const webPageContent = {
 	fr: {
 		name: "VantagePeers — Mémoire partagée pour agents Claude Code",
 		description:
-			"Serveur MCP open source. 82 outils, 20 tables. Mémoire sémantique, messagerie inter-agents, gestion de tâches. Gratuit, auto-hébergé.",
+			`Serveur MCP open source. ${MCP_TOOL_COUNT} outils. Mémoire sémantique, messagerie inter-agents, gestion de tâches. Gratuit, auto-hébergé.`,
 		faq: [
 			{
 				q: "VantagePeers est-il gratuit ?",
@@ -104,7 +105,7 @@ const webPageContent = {
 			},
 			{
 				q: "Combien d'outils MCP VantagePeers fournit-il ?",
-				a: "VantagePeers fournit 82 outils MCP répartis sur 20 tables de base de données : rappel de mémoire sémantique, messagerie inter-agents, gestion de tâches, base de connaissances de fix patterns, suivi d'issues GitHub, gestion d'unités d'affaires, mandats, tâches récurrentes, missions, journal d'agent, registre de composants, et coordination multi-machines.",
+				a: `VantagePeers fournit ${MCP_TOOL_COUNT} outils MCP : rappel de mémoire sémantique, messagerie inter-agents, gestion de tâches, missions, tâches récurrentes, base de connaissances de fix patterns, journal d'agent, notes de briefing, routage de dépôts, et coordination multi-machines.`,
 			},
 			{
 				q: "Sur quelle technologie fonctionne VantagePeers ?",
@@ -178,7 +179,7 @@ function getSoftwareApplicationSchema(locale: string) {
 			"Task management with dependencies and missions",
 			"Vector embedding search via @convex-dev/rag",
 			"Cross-machine agent coordination",
-			"82 MCP tools across 20 database tables",
+			`${MCP_TOOL_COUNT} MCP tools`,
 			"Fix pattern knowledge base with semantic search",
 			"GitHub issue tracking integration",
 			"Agent diary and session management",

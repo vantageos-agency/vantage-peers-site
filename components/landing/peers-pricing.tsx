@@ -6,6 +6,7 @@ import { PeersCompareTracks } from "./peers-compare-tracks";
 import { PeersPricingCloud } from "./peers-pricing-cloud";
 import { PeersPricingFaq } from "./peers-pricing-faq";
 import { BOOKING_URL } from "@/lib/booking";
+import { MCP_TOOL_COUNT } from "@/lib/product-size";
 
 interface PricingTier {
 	name: string;
@@ -40,7 +41,7 @@ const content: Record<"en" | "fr", PricingContent> = {
 				period: "forever",
 				description: "Full VantagePeers. Your Convex. Your data.",
 				features: [
-					"82 MCP tools, 20 tables",
+					`${MCP_TOOL_COUNT} MCP tools`,
 					"Semantic memory + RAG search",
 					"Cross-machine messaging",
 					"Task coordination + missions",
@@ -113,7 +114,7 @@ const content: Record<"en" | "fr", PricingContent> = {
 				period: "pour toujours",
 				description: "VantagePeers complet. Votre Convex. Vos données.",
 				features: [
-					"82 outils MCP, 20 tables",
+					`${MCP_TOOL_COUNT} outils MCP`,
 					"Mémoire sémantique + recherche RAG",
 					"Messagerie cross-machine",
 					"Coordination de tâches + missions",

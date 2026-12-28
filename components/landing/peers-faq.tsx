@@ -9,6 +9,7 @@ import {
 	CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
+import { MCP_TOOL_COUNT } from "@/lib/product-size";
 
 const faqs = {
 	en: [
@@ -25,12 +26,12 @@ const faqs = {
 		{
 			question: "How is this different from just using a SQLite file locally?",
 			answer:
-				"Three key differences: (1) Cross-machine — your agents on different computers can share memory. (2) Real-time — messages and task updates arrive instantly without polling. (3) Structured — 20 typed tables with relationships, not flat key-value storage. SQLite works until your second machine.",
+				"Three key differences: (1) Cross-machine — your agents on different computers can share memory. (2) Real-time — messages and task updates arrive instantly without polling. (3) Structured — typed tables with relationships, not flat key-value storage. SQLite works until your second machine.",
 		},
 		{
 			question: "Can I use this with any AI agent, not just Claude?",
 			answer:
-				"VantagePeers exposes 82 MCP tools. Any MCP-compatible agent can use them. Claude is the primary use case because of the Claude Code / Claude Desktop MCP support, but the protocol is open.",
+				`VantagePeers exposes ${MCP_TOOL_COUNT} MCP tools. Any MCP-compatible agent can use them. Claude is the primary use case because of the Claude Code / Claude Desktop MCP support, but the protocol is open.`,
 		},
 		{
 			question: "What happens to my data if Convex changes pricing?",
@@ -88,13 +89,13 @@ const faqs = {
 			question:
 				"En quoi est-ce différent d'un simple fichier SQLite en local ?",
 			answer:
-				"Trois différences clés : (1) Cross-machine — vos agents sur différentes machines partagent la mémoire. (2) Temps réel — les messages et mises à jour de tâches arrivent instantanément sans polling. (3) Structure — 20 tables typées avec relations, pas de stockage clé-valeur plat. SQLite fonctionne jusqu'à la deuxième machine.",
+				"Trois différences clés : (1) Cross-machine — vos agents sur différentes machines partagent la mémoire. (2) Temps réel — les messages et mises à jour de tâches arrivent instantanément sans polling. (3) Structure — des tables typées avec relations, pas de stockage clé-valeur plat. SQLite fonctionne jusqu'à la deuxième machine.",
 		},
 		{
 			question:
 				"Puis-je l'utiliser avec n'importe quel agent IA, pas seulement Claude ?",
 			answer:
-				"VantagePeers expose 82 outils MCP. N'importe quel agent compatible MCP peut les utiliser. Claude est le cas d'utilisation principal en raison du support MCP de Claude Code / Claude Desktop, mais le protocole est ouvert.",
+				`VantagePeers expose ${MCP_TOOL_COUNT} outils MCP. N'importe quel agent compatible MCP peut les utiliser. Claude est le cas d'utilisation principal en raison du support MCP de Claude Code / Claude Desktop, mais le protocole est ouvert.`,
 		},
 		{
 			question:

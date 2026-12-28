@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { MCP_TOOL_COUNT } from "../lib/product-size";
 
 test.describe("VantagePeers landing page", () => {
 	test.beforeEach(async ({ page }) => {
@@ -24,17 +25,14 @@ test.describe("VantagePeers landing page", () => {
 		expect(bodyText).not.toContain("Persistent memory");
 	});
 
-	// Test 3: Hero stats show "20" tables and "82" tools
-	test("hero stats show 20 tables and 82 tools", async ({ page }) => {
+	// Test 3: Hero stat and description give the tool count (e2e/product-size.spec.ts holds the rest)
+	test("the hero and the description give the tool count", async ({ page }) => {
 		const bodyText = await page.locator("body").textContent();
-		expect(bodyText).toMatch(/20/);
-		expect(bodyText).toMatch(/82/);
-		// Verify via meta description which is always present
+		expect(bodyText).toContain(`${MCP_TOOL_COUNT} MCP tools`);
 		const metaDesc = await page
 			.locator('meta[name="description"]')
 			.getAttribute("content");
-		expect(metaDesc).toContain("20 tables");
-		expect(metaDesc).toContain("82 tools");
+		expect(metaDesc).toContain(`${MCP_TOOL_COUNT} MCP tools`);
 	});
 
 	// Test 4: FSL license badge visible (not MIT)
