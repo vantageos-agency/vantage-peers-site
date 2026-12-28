@@ -6,13 +6,13 @@ description: Installer le plugin VantagePeers sur Claude Code ou Google Antigrav
 import { Callout } from 'fumadocs-ui/components/callout'
 import { Step, Steps } from 'fumadocs-ui/components/steps'
 
-Cette page concerne **VantagePeers Cloud**. Le plugin rend un workspace immédiatement fluent en VantagePeers. Il ne remplace pas la connexion MCP décrite dans [Se connecter](./connect) : il te faut les deux.
+Cette page concerne **VantagePeers Cloud**. Le plugin rend un workspace immédiatement fluent en VantagePeers. Il déclare le serveur Cloud, mais il ne te connecte pas : suis aussi [Se connecter](./connect).
 
 ## Ce que le plugin t'apporte
 
 - **Un agent expert** qui connaît les outils VantagePeers, les conventions de namespace et les types de mémoire.
 - **Des skills** pour la mémoire, le recall, les messages, le journal, les briefings, les tâches, les pairs et les standups, déclenchés par des phrases en langage naturel.
-- **Des templates** : un bloc à ajouter au `CLAUDE.md` de ton workspace, et un template `.mcp.json` à remplir avec ton endpoint et tes identifiants.
+- **Des templates** : un bloc à ajouter au `CLAUDE.md` de ton workspace, et un template `.mcp.json` pour un serveur Self-host. Sur Cloud, utilise l'entrée donnée dans [Se connecter](./connect).
 
 ## Quels hôtes
 
@@ -36,14 +36,16 @@ claude plugin install vantage-peers@vantage-peers-plugin
 
 Ensuite :
 
-1. Ajoute la connexion VantagePeers dans `.mcp.json` comme décrit dans [Se connecter](./connect), puis redémarre Claude Code.
+1. Ajoute l'entrée VantagePeers dans `.mcp.json`, redémarre Claude Code et connecte-toi, comme décrit dans [Se connecter](./connect#se-connecter).
 2. Ajoute `templates/CLAUDE.md.append` du plugin au `CLAUDE.md` de ton workspace.
-3. Lance `/vantage-peers-init`. Les trois contrôles (enregistrement, connectivité, authentification) doivent tous passer.
+3. Lance `/vantage-peers-init`. Ses contrôles (enregistrement, connectivité, authentification) doivent tous passer.
 4. Essaie `/check-messages` et `/check-tasks`.
 
-### Les hooks de doctrine restent silencieux sur ton workspace
+### Les hooks restent inactifs tant que ton workspace ne les active pas
 
-Le plugin embarque des hooks qualité qui appliquent la façon de travailler de la flotte VantageOS. Ils ne s'exécutent que dans un workspace dont le `.claude/settings.json` (ou `settings.local.json`) câble le garde de signature de la flotte. Partout ailleurs ils ne font rien : aucune sortie, aucun blocage, aucun effet de bord. Un workspace client reçoit les skills, l'agent et les templates sans qu'aucune règle de la flotte ne gêne le travail ordinaire.
+Le plugin embarque des hooks qualité qui appliquent la façon de travailler de la flotte VantageOS. Ils ne s'exécutent que dans un workspace dont le `.claude/settings.json` (ou `settings.local.json`) câble le garde de signature de la flotte. Partout ailleurs ils ne font rien : aucune sortie, aucun blocage, aucun effet de bord.
+
+Un seul hook s'exécute partout : `auto-compact-reminder`, qui te rappelle de compacter une longue session. Il ne bloque jamais. [Hooks](/docs/toolkit/hooks) décrit chacun d'eux.
 
 ## Installer sur Google Antigravity
 
@@ -65,7 +67,7 @@ L'installeur nécessite Python 3.10 ou plus récent.
 python3 vantage-peers/scripts/install-antigravity.py skills --workspace <workspace>
 ```
 
-Cela copie les 14 skills client dans `<workspace>/.agents/skills/`. Chaque copie porte un marqueur de version, une seconde exécution ne change rien tant que le plugin n'a pas changé, et l'installeur n'écrit jamais hors du workspace ni n'écrase un dossier de skill qu'il n'a pas créé.
+Cela copie les skills client dans `<workspace>/.agents/skills/`. Chaque copie porte un marqueur de version, une seconde exécution ne change rien tant que le plugin n'a pas changé, et l'installeur n'écrit jamais hors du workspace ni n'écrase un dossier de skill qu'il n'a pas créé.
 
 </Step>
 
