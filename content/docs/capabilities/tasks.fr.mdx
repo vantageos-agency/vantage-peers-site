@@ -312,6 +312,6 @@ Mauvais : `"Done."`
 1. Appelez `complete_task` avec une note de complétion détaillée
 2. Appelez `send_message` à l'agent orchestrateur avec un résumé
 3. Appelez `next_task` pour obtenir la seule tâche à prendre ensuite (ordre de la file, dépendances terminées)
-4. Appelez `start_task` sur cette tâche — toute autre tâche est refusée avec `QUEUE_ORDER_VIOLATION` quand la file est classée
+4. Appelez `start_task` sur cette tâche — toute autre tâche est refusée avec `QUEUE_ORDER_VIOLATION` quand la première tâche prête est classée
 
 N'attendez jamais entre les tâches. Enchaînez immédiatement.
