@@ -90,9 +90,9 @@ La réponse doit nommer l'agent choisi sur la page de consentement et ton organi
 
 **Public cible :** développeurs avec Claude Code installé localement.
 
-La façon recommandée de connecter Claude Code est d'utiliser le marketplace de plugins Claude Code. Le plugin te donne la connexion au backend MCP **plus** les skills, hooks et l'agent expert VantagePeers — sans édition manuelle de `.mcp.json`. [Skills](./skills) liste ce qu'il installe sur chaque assistant.
+La façon recommandée est le plugin VantagePeers. Il apporte les skills VantagePeers, un agent expert et des hooks, et il déclare le serveur Cloud. Tu te connectes ensuite une fois. [Skills](./skills) liste ce qu'il installe sur chaque assistant, et [Toolkit](/docs/toolkit) le décrit en détail.
 
-Le plugin (`vantage-peers`, du marketplace `vantage-peers-plugin` sur [vantageos-agency/vantage-peers-plugin](https://github.com/vantageos-agency/vantage-peers-plugin)) embarque un manifeste `.claude-plugin/plugin.json` à la racine, ainsi que les répertoires `skills/`, `agents/`, `commands/` et `hooks/`. Il câble le serveur MCP VantagePeers automatiquement et enregistre la suite complète d'outils de mémoire, messagerie et tâches dans ton workspace Claude Code.
+Le plugin s'appelle `vantage-peers` et vient du marketplace `vantage-peers-plugin`, sur [vantageos-agency/vantage-peers-plugin](https://github.com/vantageos-agency/vantage-peers-plugin). Ce dépôt est privé : demande l'accès à ton contact VantagePeers si la commande ci-dessous est refusée.
 
 ### Installer
 
@@ -103,26 +103,24 @@ claude plugin install vantage-peers@vantage-peers-plugin
 
 Pour la documentation et la découverte du marketplace, voir la référence [Claude Code plugin marketplaces](https://code.claude.com/docs/fr/plugin-marketplaces).
 
-### Configurer les identifiants Cloud
+### Se connecter
 
-Après l'installation, renseigne tes identifiants dans `.mcp.json` à la racine du workspace :
+Ajoute le serveur dans `.mcp.json` à la racine du workspace, sous le nom exact `vantage-peers` :
 
 ```json
 {
   "mcpServers": {
     "vantage-peers": {
       "type": "http",
-      "url": "https://vantage-peers-production.up.railway.app/mcp",
-      "oauth": {
-        "client_id": "YOUR_CLIENT_ID",
-        "client_secret": "YOUR_CLIENT_SECRET"
-      }
+      "url": "https://mcp.vantagepeers.com/mcp"
     }
   }
 }
 ```
 
-Redémarre Claude Code (`exit` puis relance depuis ton workspace). Au premier appel, le client exécute le flux PKCE contre `/authorize` et `/token`, met en cache l'access token et le rafraîchit automatiquement.
+Redémarre ensuite Claude Code, tape `/mcp`, choisis `vantage-peers` et connecte-toi dans le navigateur. Termine par la [page de consentement](#la-page-de-consentement-tous-les-assistants). Il n'y a ni identifiant client, ni secret, ni token à coller : Claude Code s'enregistre lui-même auprès du serveur, conserve l'access token et le renouvelle.
+
+Le plugin déclare la même adresse. Ta propre entrée reste nécessaire : les skills et `/vantage-peers-init` cherchent un serveur nommé `vantage-peers`. Claude Code voit que les deux pointent vers la même adresse et ne se connecte qu'une fois, par ton entrée.
 
 ### Vérifier
 
@@ -130,41 +128,35 @@ Redémarre Claude Code (`exit` puis relance depuis ton workspace). Au premier ap
 /vantage-peers-init
 ```
 
-La commande exécute 3 vérifications (enregistrement MCP, connectivité `/health`, auth Bearer via `recall`). Les 3 doivent afficher `PASS`. Puis enchaîne avec :
+La commande vérifie que le serveur est déclaré, que son adresse `/health` répond, et qu'un appel `recall` réussit. Chaque vérification doit afficher `PASS`. Essaie ensuite :
 
 ```
-/daily-start
 /check-messages
 /check-tasks
 ```
 
-### Fallback manuel (sans plugin)
+<Callout type="warning">
+Si tu travailles toi-même avec Claude Code, définis d'abord `VANTAGE_PEERS_MODE=human`. Dans le mode par défaut, `autonomous`, `/check-messages` et `/daily-start` peuvent démarrer ta tâche suivante sans demander. Voir [Installation](/docs/toolkit/install).
+</Callout>
 
-Si ton build Claude Code ne supporte pas les plugins, ou si tu travailles dans un environnement contraint, configure le serveur MCP manuellement — ajoute `vantage-peers` à ton `.mcp.json` projet (ou global `~/.claude.json`) :
+### Sans le plugin
 
-```json
-{
-  "mcpServers": {
-    "vantage-peers": {
-      "type": "http",
-      "url": "https://vantage-peers-production.up.railway.app/mcp",
-      "oauth": {
-        "client_id": "YOUR_CLIENT_ID",
-        "client_secret": "YOUR_CLIENT_SECRET"
-      }
-    }
-  }
-}
+Ajoute la même entrée dans `.mcp.json`, ou lance :
+
+```bash
+claude mcp add --transport http vantage-peers https://mcp.vantagepeers.com/mcp
 ```
 
-Si ton build Claude Code ne supporte pas encore le champ `oauth`, pré-émets un access token via PKCE (voir [Émettre un access token manuellement](#émettre-un-access-token-manuellement) ci-dessous) et utilise-le ainsi :
+Connecte-toi ensuite par `/mcp`, comme ci-dessus.
+
+Si la connexion par navigateur est impossible, obtiens un access token toi-même (voir [Émettre un access token manuellement](#émettre-un-access-token-manuellement) ci-dessous) et envoie-le dans un header. Ne le committe pas.
 
 ```json
 {
   "mcpServers": {
     "vantage-peers": {
       "type": "http",
-      "url": "https://vantage-peers-production.up.railway.app/mcp",
+      "url": "https://mcp.vantagepeers.com/mcp",
       "headers": {
         "Authorization": "Bearer YOUR_ACCESS_TOKEN"
       }
@@ -173,31 +165,28 @@ Si ton build Claude Code ne supporte pas encore le champ `oauth`, pré-émets un
 }
 ```
 
-Les access tokens sont de courte durée. Refresh via le endpoint `/token` avec `grant_type=refresh_token` quand ils expirent.
+Un access token dure une heure. Renouvelle-le à l'adresse `/token` avec `grant_type=refresh_token`.
 
 ---
 
 ## Codex (CLI OpenAI)
 
-Codex supporte MCP via son `~/.codex/config.toml` (ou équivalent au niveau projet) :
-
-```toml
-[[mcp_servers]]
-name = "vantage-peers"
-url = "https://vantage-peers-production.up.railway.app/mcp"
-type = "http"
-
-[mcp_servers.oauth]
-client_id = "YOUR_CLIENT_ID"
-client_secret = "YOUR_CLIENT_SECRET"
+```bash
+codex mcp add vantage-peers --url https://mcp.vantagepeers.com/mcp
+codex mcp login vantage-peers
 ```
 
-Si ton build Codex ne supporte pas encore le bloc `oauth`, fallback sur un access token pré-émis dans les headers (même pattern que Claude Code manuel ci-dessus).
+La première commande écrit le serveur dans `~/.codex/config.toml`, la seconde ouvre la connexion dans le navigateur. Termine par la [page de consentement](#la-page-de-consentement-tous-les-assistants). Écrite à la main, l'entrée est :
 
-1. Enregistre la config.
-2. Redémarre `codex` pour qu'il prenne le nouveau serveur.
-3. Lister les outils : `codex mcp list` doit inclure `vantage-peers`.
-4. Test : demande à Codex *« appelle recall avec query=hello »*.
+```toml
+[mcp_servers.vantage-peers]
+url = "https://mcp.vantagepeers.com/mcp"
+```
+
+Codex s'enregistre lui-même auprès du serveur : il n'y a ni identifiant client ni secret à saisir. Voir la [page MCP](https://learn.chatgpt.com/docs/extend/mcp?surface=cli) d'OpenAI (en anglais).
+
+1. `codex mcp list` doit inclure `vantage-peers`.
+2. Test : demande à Codex *« appelle whoami et dis-moi le nom de l'agent »*.
 
 ---
 
@@ -266,26 +255,28 @@ La [documentation des plugins](https://antigravity.google/docs/plugins) de Googl
 Si ton client ne peut pas exécuter OAuth automatiquement, tu peux exécuter le flux PKCE toi-même et coller l'access token résultant dans un header `Bearer`. Bash :
 
 ```bash
-BASE="https://vantage-peers-production.up.railway.app"
-CLIENT_ID="YOUR_CLIENT_ID"
-CLIENT_SECRET="YOUR_CLIENT_SECRET"
+BASE="https://mcp.vantagepeers.com"
 REDIRECT="http://localhost:3000/callback"
 
+# 0. Enregistre un client une seule fois, et garde son identifiant
+CLIENT_ID=$(curl -s -X POST "$BASE/register" \
+  -H "Content-Type: application/json" \
+  -d "{\"client_name\":\"my-client\",\"redirect_uris\":[\"$REDIRECT\"],\"token_endpoint_auth_method\":\"none\"}" | jq -r .client_id)
+
 # 1. Verifier + challenge PKCE (S256)
-VERIFIER=$(openssl rand -base64 64 | tr -d "=+/" | head -c 64)
+VERIFIER=$(openssl rand -hex 32)
 CHALLENGE=$(printf "%s" "$VERIFIER" | openssl dgst -sha256 -binary | openssl base64 | tr -d "=" | tr "+/" "-_")
 
 # 2. Affiche l'URL d'authorize — ouvre dans un navigateur, accepte, copie le `code` depuis l'URL de callback
-echo "$BASE/oauth/authorize?response_type=code&client_id=$CLIENT_ID&redirect_uri=$REDIRECT&code_challenge=$CHALLENGE&code_challenge_method=S256&scope=mcp:full"
+echo "$BASE/authorize?response_type=code&client_id=$CLIENT_ID&redirect_uri=$REDIRECT&code_challenge=$CHALLENGE&code_challenge_method=S256&scope=mcp:full"
 
 # 3. Après consentement, échange le code contre un access_token
 read -p "Colle le code depuis l'URL de callback : " CODE
-curl -s -X POST "$BASE/oauth/token" \
+curl -s -X POST "$BASE/token" \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "grant_type=authorization_code" \
   -d "code=$CODE" \
   -d "client_id=$CLIENT_ID" \
-  -d "client_secret=$CLIENT_SECRET" \
   -d "redirect_uri=$REDIRECT" \
   -d "code_verifier=$VERIFIER" | jq .
 ```
@@ -299,8 +290,8 @@ La réponse contient `access_token` (courte durée) et `refresh_token`. Envoie `
 - [VantagePeers Cloud — aperçu](./index)
 - [Premiers pas](./first-steps) — première identité, première mémoire, première tâche
 - [Compétences & Skills](./skills) — Compétences Claude.ai (Onboard + Agent) + skills plugin Claude Code
-- [Toolkit — Installation](/docs/toolkit/install) — démarrage rapide plugin en 5 étapes
-- [Toolkit — Skills](/docs/toolkit/skills) — référence complète des skills plugin
+- [Toolkit — Installation](/docs/toolkit/install) — installer le plugin pas à pas
+- [Toolkit — Skills](/docs/toolkit/skills) — les skills du plugin, par groupe
 
 ## Aide
 

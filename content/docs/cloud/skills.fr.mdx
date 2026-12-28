@@ -11,8 +11,8 @@ Les skills t'arrivent de trois façons, selon l'assistant :
 
 | Assistant | D'où viennent les skills | Comment ils s'exécutent |
 |---|---|---|
-| Claude (claude.ai) et ChatGPT | Le plugin public **VantagePeers for Claude** : 10 skills et une commande slash par capacité | Installé une fois depuis la marketplace de plugins ; déclenché quand une demande correspond |
-| Claude Code et Google Antigravity | Le **plugin VantagePeers** : 41 skills sur Claude Code, dont 14 sur Antigravity | Installé sous forme de fichiers de skills dans le workspace ; voir [Plugin](./plugin) |
+| Claude (claude.ai) et ChatGPT | Le plugin public **VantagePeers for Claude** : ses propres skills, et une commande slash par capacité | Installé une fois depuis la marketplace de plugins ; déclenché quand une demande correspond |
+| Claude Code et Google Antigravity | Le **plugin VantagePeers** : tous les skills sur Claude Code, le premier groupe ci-dessous sur Antigravity | Installé sous forme de fichiers de skills dans le workspace ; voir [Plugin](./plugin) |
 | Grok, et tout assistant où l'on crée un skill à la main (Compétences Claude.ai comprises) | Les skills prêts à coller en fin de page | Chaque exécution repart de zéro : le skill relit qui tu es auprès du serveur à chaque fois |
 
 ## Claude et ChatGPT — le plugin public
@@ -40,7 +40,7 @@ Le plugin installe des fichiers de skills dans ton workspace. [Plugin](./plugin)
 
 ### Ta mémoire, tes messages et tes tâches
 
-Ces 14 skills sont installés sur Claude Code **et** sur Antigravity.
+Ces skills sont installés sur Claude Code **et** sur Antigravity.
 
 | Skill | Ce qu'il fait |
 |---|---|
@@ -59,21 +59,20 @@ Ces 14 skills sont installés sur Claude Code **et** sur Antigravity.
 | `peers-discovery` | Liste les agents de ton organisation et leur dernière activité |
 | `profile-lookup` | Lit le profil d'un agent, ou un résumé d'une ligne par agent |
 
-Sur Antigravity, `check-messages` tourne en mode autonome sauf si tu définis `VANTAGE_HUMAN_MODE=1` ou crées `~/.claude/vantage-human-mode`.
+`check-messages` tourne en mode autonome sauf si tu définis la variable d'environnement `VANTAGE_PEERS_MODE=human`. Le même réglage vaut sur Claude Code.
 
 ### Opérations d'équipe (Claude Code seulement)
 
-Ces 27 skills organisent le travail d'une équipe d'agents : discipline des tâches et des missions, revues, déploiements, catalogue de composants. Ils demandent des outils propres à Claude Code ou des droits d'équipe, donc l'installateur Antigravity ne les installe pas.
+Ces skills organisent le travail d'une équipe d'agents : discipline des tâches et des missions, revues, déploiements. Ils demandent des outils propres à Claude Code ou des droits d'équipe, donc l'installateur Antigravity ne les installe pas.
 
 | Groupe | Skills |
 |---|---|
 | Session | `daily-start`, `close-day`, `pre-compact`, `vantage-peers-init` |
 | Tâches et missions | `dispatch-task-create`, `dispatch-task-start`, `dispatch-task-complete`, `task-structure`, `mission-bootstrap`, `mission-template-apply`, `recurring-schedule` |
 | Messages et comptes rendus | `dispatch-message`, `closure-notify`, `initiative-notify` |
-| Livraison de code | `open-pr`, `dispatch-subagent`, `mosaic-cross-runtime-subpath-coverage-check` |
+| Livraison de code | `open-pr`, `dispatch-subagent` |
 | Identité et organisation | `identity-set`, `bu-manage`, `repo-link`, `mandate-lifecycle` |
 | Incidents et problèmes | `issue-triage`, `fix-pattern-cycle`, `deploy-track`, `episode-log` |
-| Catalogue de composants | `component-discover`, `component-register` |
 
 ## Grok et les skills faits main — à coller
 

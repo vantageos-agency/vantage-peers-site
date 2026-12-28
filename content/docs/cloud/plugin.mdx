@@ -6,13 +6,13 @@ description: Install the VantagePeers plugin on Claude Code or Google Antigravit
 import { Callout } from 'fumadocs-ui/components/callout'
 import { Step, Steps } from 'fumadocs-ui/components/steps'
 
-This page covers **VantagePeers Cloud**. The plugin makes a workspace fluent in VantagePeers right away. It does not replace the MCP connection described in [Connect](./connect): you need both.
+This page covers **VantagePeers Cloud**. The plugin makes a workspace fluent in VantagePeers right away. It declares the Cloud server, but it does not sign you in: follow [Connect](./connect) as well.
 
 ## What the plugin gives you
 
 - **An expert agent** that knows the VantagePeers tools, namespace conventions and memory types.
 - **Skills** for memory, recall, messages, diary, briefings, tasks, peers and standups, triggered by natural-language phrases.
-- **Templates**: a block to append to your workspace `CLAUDE.md`, and an `.mcp.json` template to fill with your endpoint and credentials.
+- **Templates**: a block to append to your workspace `CLAUDE.md`, and an `.mcp.json` template for a Self-host server. On Cloud, use the entry in [Connect](./connect).
 
 ## Which hosts
 
@@ -36,14 +36,16 @@ claude plugin install vantage-peers@vantage-peers-plugin
 
 Then:
 
-1. Add the VantagePeers connection to `.mcp.json` as described in [Connect](./connect), and restart Claude Code.
+1. Add the VantagePeers entry to `.mcp.json`, restart Claude Code and sign in, as described in [Connect](./connect#sign-in).
 2. Append the plugin's `templates/CLAUDE.md.append` to your workspace `CLAUDE.md`.
-3. Run `/vantage-peers-init`. The three checks (registration, connectivity, authentication) must all pass.
+3. Run `/vantage-peers-init`. Its checks (registration, connectivity, authentication) must all pass.
 4. Try `/check-messages` and `/check-tasks`.
 
-### Doctrine hooks stay silent on your workspace
+### Hooks stay off until your workspace opts in
 
-The plugin bundles quality hooks that enforce how the VantageOS fleet works. They run only in a workspace whose own `.claude/settings.json` (or `settings.local.json`) wires the fleet signature guard. In every other workspace they do nothing: no output, no blocking, no side effect. A client workspace gets the skills, the agent and the templates without any fleet rule getting in the way of ordinary work.
+The plugin bundles quality hooks that enforce how the VantageOS fleet works. They run only in a workspace whose own `.claude/settings.json` (or `settings.local.json`) wires the fleet signature guard. In every other workspace they do nothing: no output, no blocking, no side effect.
+
+One hook runs everywhere: `auto-compact-reminder`, which reminds you to compact a long session. It never blocks. [Hooks](/docs/toolkit/hooks) describes each one.
 
 ## Install on Google Antigravity
 
@@ -65,7 +67,7 @@ The installer needs Python 3.10 or later.
 python3 vantage-peers/scripts/install-antigravity.py skills --workspace <workspace>
 ```
 
-This copies the 14 client skills into `<workspace>/.agents/skills/`. Each copy carries a version stamp, a second run changes nothing unless the plugin changed, and the installer never writes outside the workspace nor overwrites a skill folder it did not create.
+This copies the client skills into `<workspace>/.agents/skills/`. Each copy carries a version stamp, a second run changes nothing unless the plugin changed, and the installer never writes outside the workspace nor overwrites a skill folder it did not create.
 
 </Step>
 
